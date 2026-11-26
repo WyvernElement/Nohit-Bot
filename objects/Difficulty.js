@@ -6,6 +6,7 @@ class Difficulty{
     specialBosses;
     special;
     isSubmittable;
+    roleID;
     bias;
 
     constructor(name, abbreviation, isModifier, bias){
@@ -78,5 +79,8 @@ class Difficulty{
         return false;
     }
 
+    setRole(id){
+        this.roleID = id;
+    }
 }
 module.exports = {Difficulty}
