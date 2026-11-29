@@ -33,21 +33,37 @@ class User{
 
     getResponse(key, ...args){
         const iteration = this.responseBehavior(key, args);
-        return LanguageDataAccess.getResponse(this.Language, key, iteration.value, iteration.args);
+        return LanguageDataAccess.getResponse(this.Language, key, iteration.value, iteration.args) ?? LanguageDataAccess.getResponse("English", key, iteration.value, iteration.args);
     }
 
     responseBehavior(key, args){
-        let value = this.ResponseTable.get(key);
+        let value = this.ResponseTable.get(key) ?? 0;
         let transArgs = args;
         switch (key)
         {
+            case "lfn":
+            case "nfb":
+            case "lfu":
+                value = this.random(6);
+                break;
+            case "lfd":
+                value = this.random(10);
+                break;
+            case "lfsnarky":
+                value = this.random(3);
+                break;
+            case "nfnull":
+            case "jfnull":
+                value = this.random(2);
+                break
+
             case "buh":
                 value = this.increment(value, 13);
                 transArgs = [13 - value];
-                console.log(value + transArgs)
                 break;
+
             default:
-                return;
+                break;
         }
         this.ResponseTable.set(key, value);
         return { value, args: transArgs };
@@ -62,5 +78,13 @@ class User{
         }
         return val;
     }
+
+    random(max){ // inclusive - 0 based
+        return Math.floor(Math.random()*max) + 1;
+    }
+
+    /*random(min, max){ // inclusive
+        return Math.floor(Math.random()*(max - min)) + min + 1;
+    }*/
 }
 module.exports = {User};

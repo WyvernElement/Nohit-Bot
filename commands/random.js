@@ -9,7 +9,7 @@ async function run(message, args, client, user){
     const parsed = parseForKeywords(message.guildId, args);
 
     if (!parsed.Boss || !parsed.Diff){
-        return message.reply("Hey, you need to give a difficulty AND a boss alias.");
+        return message.reply(user.getResponse("lfdb"));
     }
     const bossName = parsed.Boss.textName;
     const verif = parseVerification(args[0]);

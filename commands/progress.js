@@ -1,6 +1,6 @@
 const DiscordService = require("../service/DiscordService");
 const NohitService = require("../service/NohitService.js");
-const {parseForKeywords} = require("../discord/argument_util");
+const {getJourneyAndReply} = require("../discord/argument_util");
 const {v, dq} = require("../discord/emoji_util");
 
 const Description = "Displays a journey by ID or boss, difficulty, and user."; 
@@ -56,24 +56,12 @@ async function run(message, args, client, user){
         return message.reply( "Usage: `!progress <id>` or `!progress <difficulty> <user>`.\nExample: `!progress 101`, `!p d 1233943368426328094`")
     }
 
-    const parsed = parseForKeywords(message.guildId, args);
+    const { journey, parsed } = await getJourneyAndReply(message, user, args, true);
+    if (!parsed){
+        return;
+    }
 
-    let journey;
-    if (parsed.num){
-        journey = await NohitService.lookupJourney(message.guildId, parsed.num)
-        if (!journey){
-            return message.reply("That ID isn't any good, try again.");
-        }
-    }
-    else{
-        if (!parsed.Diff){
-            return message.reply("Try again, love. You're not making sense here.");
-        }
-        journey = await NohitService.lookupByUser(message.guildId, parsed.ID ?? message.author.id, parsed.Diff);
-        if (!journey){
-            return message.reply(`${parsed.ID ? "That user hasn't" : "You haven't"} submitted any nohits for that difficulty.`);
-        }
-    }
+
     let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**
 ID: ${journey.ID}${journey.Playlist ? "\nPlaylist: <" + journey.Playlist + ">" : ""}
 ${v} = Verified

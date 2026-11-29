@@ -41,7 +41,7 @@ async function run(message, args, client, user) {
 
     const rrMsg = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId, parsed.bias), parsed.reviewChannel);
     rrMsg.pin();
-    const qMsg = await DiscordService.sendMessageInChannel(`Temporary queue placeholder for ${parsed.bias}, still trying to think of how to handle updating this`, parsed.reviewChannel);
+    const qMsg = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId, parsed.bias), parsed.reviewChannel);
     qMsg.pin();
 
     await moderation.addReviewChannel(

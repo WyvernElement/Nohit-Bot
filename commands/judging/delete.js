@@ -2,7 +2,7 @@ const DiscordService = require("../../service/DiscordService");
 const NohitService = require("../../service/NohitService.js");
 const ModerationService = require("../../service/ModerationService");
 
-const {parseForKeywords} = require("../../discord/argument_util");
+const { getNohitAndReply } = require("../../discord/argument_util");
 
 const Description = "Deletes a nohit. Do **__NOT__** use this without proper discretion. It is restricted to judges-only specifically for this reason.";
 
@@ -11,28 +11,12 @@ async function run(message, args, client, user) {
         return message.reply("Usage: `!delete <id>` or `!delete <boss> <difficulty> <userid>`");
     }
 
-    const parsed = parseForKeywords(message.guildId, args);
-    let nohit;
-    if (parsed.num){
-        nohit = await NohitService.lookup(message.guildId, parsed.num);
-        if (!nohit){
-            return message.reply("That's not a valid nohit ID.");
-        }
+    const { nohit, parsed } = await getNohitAndReply(message, user, args, true, true, true, false);
+    if (!parsed){
+        return;
     }
-    else{
-        if (!parsed.Diff){
-            return message.reply("Difficulty misspelling.");
-        }
-        if (!parsed.Boss){
-            return message.reply("Boss misspelling.");
-        }
-        if (!parsed.ID){
-            return message.reply("Please provide a user ID. Yes, even if it's *your* nohit you want to delete. This is judge-locked for a reason.");
-        }
-        nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID, parsed.Diff, parsed.Boss.name);
-        if (!nohit){
-            return message.reply("That nohit does not exist.");
-        }
+    if (!nohit && !parsed.ID){
+        return message.reply("Please provide a user ID. Yes, even if it's *your* nohit you want to delete. This is judge-locked for a reason.");
     }
 
     if(nohit.UserComment === "Deleted" && nohit.UserID === 0){

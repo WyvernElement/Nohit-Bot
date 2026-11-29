@@ -249,6 +249,11 @@ class NohitService {
             }
             if (obj.Nohit){
                 const nohit = await this.lookup(guildId, obj.ID);
+                if (nohit.UserID === 0){
+                    this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
+                    map.push(false);
+                    continue;
+                }
                 if (filterMisc || !filterDQs){
                     map.push(false);
                     continue;
@@ -262,7 +267,12 @@ class NohitService {
                 continue;
             }
             if (filterMisc != undefined){
-                const diff = this.resolveDifficulty(guildId, journey.Difficulty).base;
+                const diff = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
+                if (!diff){
+                    this.nohitData.removeCompletedJourney(guildId, journey.ID, false);
+                    map.push(false);
+                    continue;
+                }
                 if (diff.special === filterMisc){
                     map.push(false);
                     continue;

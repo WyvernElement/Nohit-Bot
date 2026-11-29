@@ -1,4 +1,74 @@
 {
+    "v": "Here!\nhttps://docs.google.com/document/d/1wclpNP2bOqETwiKO-24YqX0MMFsPJfsFOUAlhQyWl2I/\n\nThis list is occasionally updated by the judging team; if your name isn't on here and it should be, check back soon!",
+    "sf": "This {0} is not currently accepting submissions.",
+    "sfu": "You need to submit a video link as well!",
+
+    "urlf": "Video links must be from **YouTube** or **Bilibili**.",
+
+    "lfdb": "Hey, you need to give a difficulty AND a boss alias.",
+
+
+
+
+    "lfn": "That's not a valid {0} ID!",
+    "lfn1": "That ID isn't any good, try again.",
+    "lfn2": "Not... sure what you're looking for.",
+    "lfn3": "There's no {0} to be found with that ID, dear.",
+    "lfn4": "I can't find anything with that ID, I think you made a typo.",
+    "lfn5": "That isn't an existing {0} ID.",
+    "lfn6": "That isn't a usable {0} ID!",
+
+    "lfd": "I dunno what that difficulty is, did you spell it right?",
+    "lfd1": "Try again with that difficulty, love. You're not making sense here.",
+    "lfd2": "Ehh, what? You got something wrong with the difficulty, there.",
+    "lfd3": "Uh, what difficulty?",
+    "lfd4": "I, uh, have no idea what you're talking about. Try typing out the full difficulty name.",
+    "lfd5": "You typed the difficulty wrong.",
+    "lfd6": "What... difficulty, exactly?",
+    "lfd7": "Sorry, I don't recognize that difficulty.",
+    "lfd8": "You'll have to be more specific than that.\nThe difficulty, I mean.",
+    "lfd9": "I think you made a misspelling with the difficulty there.",
+    "lfd10": "Difficulty misspelling.",
+
+    "nfb": "That's not a valid boss name.",
+    "nfb1": "Check your boss submission and try again.",
+    "nfb2": "That's not a boss. Are you using an alias that doesn't exist?",
+    "nfb3": "I think you spelled the name wrong.",
+    "nfb4": "Boss misspelling.",
+    "nfb5": "Uhhh... I got nothing. I think you put the boss info in wrong.",
+    "nfb6": "Try a different alias, I'm not sure what that one is for.",
+
+    "lfu": "Hey, that one isn't yours.",
+    "lfu1": "Think you got the wrong {0} there, that's not yours.",
+    "lfu2": "Sorry, you can't do that. You have the wrong {0}.",
+    "lfu3": "This command can only be used on your own {0}s, dear.",
+    "lfu4": "Hey, now, that isn't yours!",
+    "lfu5": "Lovely, you're trying to use this on someone else's {0}. I can't do that.",
+    "lfu6": "You sure you put the right ID in? Because that one isn't yours. Well, I think it was ID, I wasn't actually looking.",
+
+    "lfsnarky": "Get out of here, you can't do that.",
+    "lfsnarky1": "Really, love? I know it's probably funny to you, but come on.",
+    "lfsnarky2": "I don't get paid enough for this",
+    "lfsnarky3": "That one isn't yours. Try again.",
+
+    "nfnull": "I'm afraid that nohit doesn't exist.",
+    "nfnull1": "{0}",
+    "nfnull2": "That nohit does not exist.",
+
+    "jfnull": "That journey does not exist.",
+    "jfnull1": "{0} submitted any nohits for that difficulty.",
+    "jfnull2": "I cannot find anything under those identifiers. Try something else, I guess.",
+
+    "rrfi": "Lovely thought, but no, you can't submit someone else's nohits for review. At least I'm going to assume you're doing it out of benevolence. If not... well, I'd have to kill you.",
+    "rrrfi": "You can't do that. Stop trying.",
+    "rrfn": "Are you asking for a review on a boss you haven't done yet?",
+    "rrrfn": "Removing a request for a nohit that doesn't even exist. Amazing.",
+    "rrrfnj": "Sorry, dear, that nohit doesn't seem to exist. Did you forget the user ID?",
+    "rcfn": "You rewriting a comment from the future? Lemme know how that goes.",
+    "rcfsn": "Points for being funny, but you're not allowed to change other people's comments.",
+
+
+
     "buh": "thats sooooo true bestie",
     "buh1": "thats soooooooo truer bestie",
     "buh2": "do i need to repeat this again",
