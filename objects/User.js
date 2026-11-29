@@ -39,7 +39,7 @@ class User{
 
     addRole(role){
         if(!this.hasRole(role)) {
-            this.roles.add(role);
+            this.roles.push(role);
             return true;
         }
         return false;

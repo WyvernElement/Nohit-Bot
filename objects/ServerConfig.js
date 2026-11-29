@@ -10,6 +10,7 @@ class ServerConfig{
     rrQueueMessage;
     reviewChannels = null;
     submissionsAllowed;
+    assignableRoles = [];
 
     constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
@@ -47,6 +48,13 @@ class ServerConfig{
 
     toggleSubmissions(){
         this.submissionsAllowed = !this.submissionsAllowed;
+    }
+
+    allowRole(role){
+        if(!this.assignableRoles.includes(role)){
+            this.assignableRoles.push(role);
+
+        }
     }
 
 
