@@ -37,28 +37,28 @@ async function run(message, args, client, user) {
     }
 
     if(!await ModerationService.getSubmissionsAllowed(message.guildId)){
-        return message.reply("This server is not currently accepting submissions.");
+        return message.reply(user.getResponse("sf", "server"));
     }
 
     const parsed = parseForKeywords(message.guildId, args);
-
-    if (!parsed.DiffObj.isSubmittable){
-        return message.reply("This difficulty is not currently accepting submissions.");
-    }
+    
     if (!parsed.Diff){
-        return message.reply("You typed the difficulty wrong.");
+        return message.reply(user.getResponse("lfd"));
+    }
+    if (!parsed.DiffObj.isSubmittable){
+        return message.reply(user.getResponse("sf", "difficulty"));
     }
     if (!parsed.Boss){
-        return message.reply("That's not a valid boss name!");
+        return message.reply(user.getResponse("nfb"));
     }
     
     const url = args.shift();
     if (!url){
-        return message.reply("You need to submit a video link as well!");
+        return message.reply(user.getResponse("sfu"));
     }
 
     if (!isAllowedVideoUrl(url)) {
-        return message.reply("Video links must be from **YouTube** or **Bilibili**.");
+        return message.reply(user.getResponse("urlf"));
     }
 
     const existing = await NohitService.lookupByBoss(
@@ -90,9 +90,6 @@ async function run(message, args, client, user) {
         : `Submitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}).`;
 
     if(config.submissionLogChannel){
-        if (existing){
-            await NohitService.updateJourneys(message.guildId);
-        }
         const journey = await NohitService.lookupByUser(message.guildId,  nohit.UserID, nohit.Difficulty);
         const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
         const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);

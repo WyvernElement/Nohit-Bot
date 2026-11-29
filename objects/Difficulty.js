@@ -64,6 +64,21 @@ class Difficulty{
         return this.bosses.some(boss => boss.name === name);
     }
 
+    removeBoss(name){
+        let index = this.bosses.indexOf(name);
+        if (index != -1){
+            this.bosses.splice(index, 1);
+        }
+        else{
+            index = this.specialBosses.indexOf(name);
+            if (index === -1){
+                return false;
+            }
+            this.specialBosses.splice(index, 1);
+        }
+        return true;
+    }
+
     addModifier(modifier){
         if(!this.isModifier){
             this.allowedModifiers.push(modifier);

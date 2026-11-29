@@ -17,10 +17,10 @@ async function run(message, args, client, user){
     const parsed = parseForKeywords(message.guildId, args);
     
     if (!parsed.Diff){
-        return message.reply("You'll have to be more specific than that.");
+        return message.reply(user.getResponse("lfd"));
     }
     if (!parsed.Boss){
-        return message.reply("I think you spelled the name wrong.");
+        return message.reply(user.getResponse("nfb"));
     }
 
     parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 5) ? 5 : parsed.num ?? 5;

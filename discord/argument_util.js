@@ -1,6 +1,6 @@
 const NohitService = require("../service/NohitService.js");
 
-function parseForKeywords(guild, args){
+function parseForKeywords(guild, args, skipBoss){
     let ID;
     let num;
     for (let i = 0; i < args.length; i++){
@@ -48,24 +48,87 @@ function parseForKeywords(guild, args){
     }
     
     let boss;
-    for (let l = 0; l < args.length; l++){
-        let name = "";
-        for (let m = l; m < args.length; m++){
-            name += args[m];
-            const b = NohitService.resolveBoss(guild, difObj, name);
-            if (b){
-                boss = { b: b, s: l, e: m };
+    if (!skipBoss){
+        for (let l = 0; l < args.length; l++){
+            let name = "";
+            for (let m = l; m < args.length; m++){
+                name += args[m];
+                const b = NohitService.resolveBoss(guild, difObj, name);
+                if (b){
+                    boss = { b: b, s: l, e: m };
+                }
+            }
+            if (boss){
+                break;
             }
         }
         if (boss){
-            break;
+            args.splice(boss.s, ++boss.e);
+            boss = boss.b;
         }
-    }
-    if (boss){
-        args.splice(boss.s, ++boss.e);
-        boss = boss.b;
     }
 
     return { ID, num, Diff: dif, DiffObj: difObj, Boss: boss};
 }
-module.exports = { parseForKeywords }
+
+async function getNohitAndReply(message, user, args, diffWarn, bossWarn, idWarn, self, notyours, nfnull, snarky){
+    const parsed = parseForKeywords(message.guildId, args, !bossWarn);
+    let nohit;
+    if (parsed.num){
+        nohit = await NohitService.lookup(message.guildId, parsed.num);
+        if (!nohit){
+            return message.reply(user.getResponse("lfn", "nohit"));
+        }
+    }
+    else{
+        if (diffWarn && !parsed.Diff){
+            return message.reply(user.getResponse("lfd"));
+        }
+        if (bossWarn && !parsed.Boss){
+            return message.reply(user.getResponse("nfb"));
+        }
+        if (idWarn && !parsed.ID){
+            return { nohit, parsed };
+        }
+        if (self && parsed.ID && parsed.ID != message.author.id){
+            return message.reply(user.getResponse(snarky ?? "lfsnarky"));
+        }
+        nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID ?? message.author.id, parsed.Diff, parsed.Boss.name);
+        if (!nohit){
+            return message.reply(user.getResponse(nfnull ?? "nfnull", (parsed.ID && parsed.ID != message.author.id) ? "That user hasn't submitted a nohit for this boss!" : "You haven't submitted anything for this boss lol"));
+        }
+    }
+    if (self && nohit.UserID != message.author.id){
+        return message.reply(user.getResponse(notyours ?? "lfu", "nohit"));
+    }
+    return { nohit, parsed };
+}
+
+async function getJourneyAndReply(message, user, args, diffWarn, self){ // self indicates that the command cannot be used on other people's journeys
+    const parsed = parseForKeywords(message.guildId, args, true);
+    let journey;
+    if (parsed.num){
+        journey = await NohitService.lookupJourney(message.guildId, parsed.num)
+        if (!journey){
+            return message.reply(user.getResponse("lfn", "journey"));
+        }
+    }
+    else{
+        if (diffWarn && !parsed.Diff){
+            return message.reply(user.getResponse("lfd"));
+        }
+        if (self && parsed.ID && parsed.ID != message.author.id){
+            return message.reply(user.getResponse("lfsnarky"));
+        }
+        journey = await NohitService.lookupByUser(message.guildId, parsed.ID ?? message.author.id, parsed.Diff);
+        if (!journey){
+            return message.reply(user.getResponse("jfnull", (parsed.ID && parsed.ID != message.author.id) ? "That user hasn't" : "You haven't"));
+        }
+    }
+    if (self && journey.UserID != message.author.id){
+        return message.reply(user.getResponse("lfu", "journey"));
+    }
+    return { journey, parsed };
+}
+
+module.exports = { parseForKeywords, getNohitAndReply, getJourneyAndReply }
