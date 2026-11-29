@@ -622,6 +622,24 @@ class NohitService {
         return success;
     }
 
+    async revokeUserRole(guildId, userId, difficulty){
+        const user = this.userData.getUser(guildId, userId);
+        const role = await this.getRole(guildId, difficulty);
+        let success = user.removeRole(role);
+        await this.userData.updateUser(guildId, user);
+        return success;
+    }
+
+    async setRole(guildId, roleId, difficulty){
+        const difficultyObj = this.findDifficulty(guildId, difficulty);
+        if(!difficultyObj){
+            return false;
+        }
+        difficultyObj.setRole(roleId);
+        this.nohitData.addDifficulty(guildId, difficultyObj);
+        return true;
+    }
+
     async checkUserRole(guildId, userId, difficulty){
         const user = this.userData.getUser(guildId, userId);
         const role = await this.getRole(guildId, difficulty);

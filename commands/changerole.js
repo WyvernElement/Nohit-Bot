@@ -20,3 +20,8 @@ async function run(message, args, client){
     await DiscordService.setRole(message.guildId, message.author.id, roleId, roles);
     return message.reply("Role granted! Now you can go flex your accomplishments, or whatever.");
 }
+
+module.exports = {
+    run,
+    Description
+};
