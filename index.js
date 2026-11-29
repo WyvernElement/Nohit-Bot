@@ -52,6 +52,7 @@ addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
 addJudgeAlias("togglemisc", ["tm"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("createdifficulty", ["cd"]);
+addJudgeAlias("remove");
 addJudgeAlias("copydifficulty", ["cpd"]);
 addJudgeAlias("addboss", ["ab"]);
 

@@ -501,6 +501,10 @@ class NohitService {
         return difficulty;
     }
 
+    deleteDifficulty(guildId, name){
+        this.nohitData.deleteDifficulty(guildId, name);
+    }
+
     async addBoss(guildId, difficultyToken, bossName, order, textName){
         if (typeof bossName !== "string" || bossName.trim() === "") {
             return undefined;
@@ -524,6 +528,14 @@ class NohitService {
         difficulty.addBoss(boss);
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
+    }
+
+    deleteBoss(guildId, difficulty, name){
+        if (difficulty.removeBoss(name)){
+            this.nohitData.addDifficulty(guildId, difficulty);
+            return true;
+        }
+        return false;
     }
 
     async addModifiers(guildId, difficulty, modifiers){

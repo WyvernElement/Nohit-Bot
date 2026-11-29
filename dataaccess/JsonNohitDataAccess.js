@@ -233,6 +233,11 @@ class JsonNohitDataAccess {
         this.saveDifficulties(guildId);
     }
 
+    deleteDifficulty(guildId, name){
+        this.difficulties.get(guildId).delete(name);
+        this.saveDifficulties(guildId);
+    }
+
     async submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
         this.saveNohits(guildId);

@@ -16,7 +16,7 @@ function parseCreateDifficultyArgs(args) {
     const name = args[0];
     const abbreviation = args[1];
     const isModifier = parseBoolean(args[2]);
-    const bias = args[3];
+    const bias = args[3].toLowerCase();
     if (isModifier === undefined || !name || !abbreviation) {
         return undefined;
     }
