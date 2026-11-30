@@ -1,10 +1,25 @@
 const NohitService = require("../../service/NohitService.js");
 
+function completedJourneyBias(guildId, difficultyText){
+    const resolved = NohitService.resolveDifficulty(guildId, difficultyText);
+    if (resolved?.base){
+        return resolved.base.bias;
+    }
+    if (typeof difficultyText !== "string"){
+        return undefined;
+    }
+    const baseToken = difficultyText.split("-").map(part => part.trim()).filter(Boolean).at(-1);
+    const found = baseToken ? NohitService.findDifficulty(guildId, baseToken, false) : undefined;
+    if (!found || found.isModifier || found.bias == null){
+        return undefined;
+    }
+    return found.bias;
+}
+
 async function run(message, args, client, user){
     for (const nohit of NohitService.nohitData.nohits.get(message.guildId).values()){
         const boss = NohitService.resolveBoss(message.guildId, NohitService.resolveDifficulty(message.guildId, nohit.Difficulty)?.base, nohit.Boss);
         nohit.Boss = boss?.textName ?? nohit.Boss;
-        
     }
     NohitService.nohitData.saveNohits(message.guildId);
 
@@ -22,9 +37,13 @@ async function run(message, args, client, user){
                 list.splice(i--, 1);
             }
             else{
-                const diff = NohitService.resolveDifficulty(message.guildId, journey?.Difficulty).base;
+                const bias = completedJourneyBias(message.guildId, journey?.Difficulty);
+                if (bias == null){
+                    list.splice(i--, 1);
+                    continue;
+                }
                 const ignored = ignore.some((e) => e.Key === journey.UserID && e.Value === journey.Difficulty);
-                list[i] = { ID: journey?.ID, Bias: diff.bias, Ignored: ignored, Nohit: false };
+                list[i] = { ID: journey?.ID, Bias: bias, Ignored: ignored, Nohit: false };
             }
         }
         NohitService.nohitData.saveCompleteJourneys(message.guildId);

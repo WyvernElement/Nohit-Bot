@@ -8,7 +8,7 @@ class ServerConfig{
     databaseBackupChannel;
     journeyQueueMessage;
     rrQueueMessage;
-    reviewChannels = null;
+    reviewChannels = new Map();
     submissionsAllowed;
     assignableRoles = [];
 

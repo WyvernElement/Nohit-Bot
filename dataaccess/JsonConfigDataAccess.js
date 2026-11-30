@@ -59,7 +59,10 @@ function parser(value) {
     if (value?.dataType === 'Map') {
         return new Map(value.value);
     }
-    return value;
+    if (value instanceof Map) {
+        return value;
+    }
+    return new Map();
 }
 
 module.exports = JsonConfigDataAccess;
