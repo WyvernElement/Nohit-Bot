@@ -69,6 +69,17 @@ class ModerationService{
         config.addReviewChannel(bias, reviewChannel, queueMessageId, rrMessageId);
         await this.configData.setConfig(guildId, config);
     }
+
+    async addAssignableRole(guildId, role){
+        const config = await this.getConfig(guildId);
+        config.allowRole(role);
+        await this.configData.setConfig(guildId, config);
+    }
+
+    async getAssignableRoles(guildId){
+        const config = await this.getConfig(guildId);
+        return config.assignableRoles;
+    }
 }
 const moderation = new ModerationService();
 module.exports = moderation;

@@ -65,5 +65,21 @@ class DiscordService{
         return message.edit(edit);
     }
 
+    async setRole(guildId, userId, roleId, assignableRoles){
+        const guild = await this.client.guilds.fetch(guildId);
+        const user = await guild.members.fetch(userId);
+        const role = await guild.roles.fetch(roleId);
+        if(!user.roles.cache.has(roleId)){
+            await user.roles.add(role);
+        }
+        for(const assignableRoleId of assignableRoles){
+            const assignable = await guild.roles.fetch(assignableRoleId);
+            const comparison = assignable.comparePositionTo(role);
+            if(comparison > 0 && user.roles.cache.has(assignableRoleId)){
+                await user.roles.remove(assignable);
+            }
+        }
+    }
+
 }
 module.exports = new DiscordService();

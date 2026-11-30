@@ -614,6 +614,24 @@ class NohitService {
         id: nohit.ID};
     }
 
+    async grantUserRole(guildId, userId, difficulty){
+        const user = this.userData.getUser(guildId, userId);
+        const role = await this.getRole(guildId, difficulty);
+        let success = user.addRole(role);
+        await this.userData.updateUser(guildId, user);
+        return success;
+    }
+
+    async checkUserRole(guildId, userId, difficulty){
+        const user = this.userData.getUser(guildId, userId);
+        const role = await this.getRole(guildId, difficulty);
+        return user.hasRole(role);
+    }
+
+    async getRole(guildId, difficulty){
+        return this.findDifficulty(guildId, difficulty, false);
+    }
+
 }
 const service = new NohitService();
 module.exports = service;

@@ -7,6 +7,7 @@ class User{
     Language = "English";
     ResponseTable = new Map();
     recentGuildId;
+    roles = [];
 
     constructor(id){
         this.ID = id
@@ -34,6 +35,22 @@ class User{
     getResponse(key, ...args){
         const iteration = this.responseBehavior(key, args);
         return LanguageDataAccess.getResponse(this.Language, key, iteration.value, iteration.args, key === "ping") ?? LanguageDataAccess.getResponse("English", key, iteration.value, iteration.args, key === "ping");
+    }
+
+    addRole(role){
+        if(!this.hasRole(role)) {
+            this.roles.push(role);
+            return true;
+        }
+        return false;
+    }
+
+    removeRole(role){
+        this.roles.remove(role);
+    }
+
+    hasRole(role){
+        return this.roles.includes(role);
     }
 
     responseBehavior(key, args){
