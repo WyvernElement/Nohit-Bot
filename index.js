@@ -3,6 +3,7 @@ const{Client, GatewayIntentBits, Partials, ActivityType} = require('discord.js')
 const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
+const { messageInteractions } = require("./discord/interactions");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates], partials: [ Partials.Channel ]});
 client.on('clientReady', () => {
@@ -72,7 +73,7 @@ client.on('messageCreate', async (message) => {
       userInstances.push(map.get(message.author.id));
     }
     if (!message.guildId){
-      const newId = userInstances[0].recentGuildId
+      const newId = userInstances[0]?.recentGuildId;
       if (newId){
         message.guildId = newId;
       }
@@ -87,10 +88,10 @@ client.on('messageCreate', async (message) => {
     }
     
 
+    const user = NohitService.userData.getUser(message.guildId, message.author.id);
     if (message.content.startsWith("!")){
       const args = message.content.slice(1).split(" ");
       const commandAlias = args.shift().toLowerCase();
-      const user = NohitService.userData.getUser(message.guildId, message.author.id);
       let folderExtension = "";
       let commandName;
 
@@ -132,6 +133,10 @@ client.on('messageCreate', async (message) => {
         }
       }
     }
+
+    if (message.mentions.has(client.user, { ignoreEveryone: true })) {
+      messageInteractions(message, client, user);
+  }
   }
 });
 

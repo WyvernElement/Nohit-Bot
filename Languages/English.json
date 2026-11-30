@@ -9,7 +9,6 @@
 
 
 
-
     "lfn": "That's not a valid {0} ID!",
     "lfn1": "That ID isn't any good, try again.",
     "lfn2": "Not... sure what you're looking for.",
@@ -73,5 +72,41 @@
     "buh1": "thats soooooooo truer bestie",
     "buh2": "do i need to repeat this again",
     "buh3": "maybe if you do this {0} more times ill say something new",
-    "buh13": "buh"
+    "buh13": "buh",
+
+
+
+    "ping": "Huh? Whatcha want",
+    "ping1": "{0}",
+    "ping2": "You need something, love?",
+    "ping3": "Need something from me?",
+    "ping4": "What's up, need help?",
+    "ping5": "I hope your plan isn't to ping me like 500 times.",
+    "ping6": "Gonna be real here, I don't know what you're saying. So I'll probably just, stop responding. No need to clog the channel.",
+    "ping7": "Oh, it *so* is, isn't it.",
+    "ping8": "Unfortunately for you, I am not going to be saying anything else.\n...Or will I?",
+    "ping9": "{0}",
+    "ping17": "Go submit something, why don't ya?",
+    "ping19": "Ehm. Right. Not sure what I expected.",
+    "ping23": "You value my words that much?",
+    "ping24": "No, I'm probably just a toy. You want to see how far I can go.",
+    "ping30": "Don't you have something better to do?",
+    "ping31": "Well, that's sweet of you to say. You're still doing it though.",
+    "ping40": "Aren't you going to get tired of this?",
+    "ping50": "Yikes.",
+    "ping70": "*Still??*",
+    "ping75": "Go outside",
+    "ping100": "This is getting ridiculous",
+    "ping130": "Holy shit are you still on with this",
+    "ping150": "???",
+    "ping200": "You piss me off",
+    "ping250": "I'm almost impressed, honestly",
+    "ping300": "Fine, fine, I give up, you win.",
+    "ping1000": "Rude!",
+
+    "hi": "Heya!",
+    "hi1": "Yeah, what's up?",
+    "hi2": "Er, nice to meet you.",
+    "hi3": "Hey",
+    "hi4": "Well hi there."
 }

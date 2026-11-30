@@ -33,7 +33,7 @@ class User{
 
     getResponse(key, ...args){
         const iteration = this.responseBehavior(key, args);
-        return LanguageDataAccess.getResponse(this.Language, key, iteration.value, iteration.args) ?? LanguageDataAccess.getResponse("English", key, iteration.value, iteration.args);
+        return LanguageDataAccess.getResponse(this.Language, key, iteration.value, iteration.args, key === "ping") ?? LanguageDataAccess.getResponse("English", key, iteration.value, iteration.args, key === "ping");
     }
 
     responseBehavior(key, args){
@@ -60,6 +60,44 @@ class User{
             case "buh":
                 value = this.increment(value, 13);
                 transArgs = [13 - value];
+                break;
+
+            case "ping":
+                value = this.increment(value, Infinity);
+                if (args[4]){
+                    value = 1000;
+                }
+                if (value < 3){
+                    if (value === 2){
+                        value = args[1] ? 5 : this.random(2) + 2;
+                    }
+                }
+                else{
+                    if (value < 5){
+                        value = args[1] ? 7 : 6;
+                    }
+                    else if (args[2]){
+                        value = 9;
+                    }
+                    else if (value === 6){
+                        value = 7;
+                    }
+                    else if (value === 8 && args[3]){
+                        value = 31;
+                    }
+                    else if (value === 7 || value === 8){
+                        value = 10;
+                    }
+                    else if (value > 24 && value < 30 && args[3]){
+                        value = 31;
+                    }
+                    else if (value === 31){
+                        value++;
+                    }
+                }
+                break;
+            case "hi":
+                value = this.random(4);
                 break;
 
             default:
