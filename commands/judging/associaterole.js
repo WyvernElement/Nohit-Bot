@@ -1,5 +1,5 @@
-const NohitService = require("../service/NohitService.js");
-const ModerationService = require("../service/ModerationService");
+const NohitService = require("../../service/NohitService.js");
+const ModerationService = require("../../service/ModerationService");
 
 const Description = "";
 
@@ -12,6 +12,7 @@ async function run(message, args, client){
         return message.reply("Failed! Check the difficulty and try again");
     }
     await ModerationService.addAssignableRole(message.guildId, role);
+    return message.reply("Role associated!");
 }
 
 module.exports = {

@@ -8,6 +8,47 @@ const {Journey} = require("../objects/Journey");
 const DiscordService = require("../service/DiscordService.js");
 const ModerationService = require("../service/ModerationService");
 
+// Helps us to determine when a journey is completed.
+const REVENGEANCE_DEATH_CUTOFFS = [
+    { before: Date.UTC(2020, 3, 1), count: 39 },
+    { before: Date.UTC(2021, 10, 16), count: 40 },
+    { before: Date.UTC(2022, 7, 4), count: 41 },
+    { before: Date.UTC(2024, 0, 25), count: 43 }
+];
+
+function fitDiscordMessage(message, limit = 2000) {
+    if (typeof message !== "string" || message.length <= limit) {
+        return message;
+    }
+    const note = "\n…";
+    const max = limit - note.length;
+    let end = message.lastIndexOf("\n", max);
+    if (end <= 0) {
+        end = max;
+    }
+    return message.slice(0, end) + note;
+}
+
+function revengeanceDeathCount(latestMs) {
+    if (latestMs == null) {
+        return 44;
+    }
+    for (const cutoff of REVENGEANCE_DEATH_CUTOFFS) {
+        if (latestMs < cutoff.before) {
+            return cutoff.count;
+        }
+    }
+    return 44;
+}
+
+function isBossRushName(boss) {
+    return typeof boss === "string" && boss.toLowerCase().replace(/[\s_-]+/g, "") === "bossrush";
+}
+
+function difficultyParts(difficultyText) {
+    return String(difficultyText ?? "").split("-").map(part => part.trim()).filter(Boolean);
+}
+
 class NohitService {
 
     constructor(
@@ -228,7 +269,7 @@ class NohitService {
             message += `\n\t֎ None! :3 ֎`;
         }
         message += `\n✿•∘ɷ∘•✿••✿•∘ɷ∘•✿•✿•∘ɷ∘•✿••✿•∘ɷ∘•✿`
-        return message;
+        return fitDiscordMessage(message);
     }
 
     async checkJourneyCompletion(guildId, id, nohit){
@@ -261,7 +302,17 @@ class NohitService {
                 map.push(true);
                 continue;
             }
-            const journey = await this.lookupJourney(guildId, obj.ID);
+            let journey = await this.lookupJourney(guildId, obj.ID);
+            if (!journey && obj.UserID != null && obj.Difficulty) {
+                journey = await this.lookupByUser(guildId, obj.UserID, obj.Difficulty);
+                if (journey) {
+                    obj.ID = journey.ID;
+                }
+            }
+            if (!journey) {
+                map.push(false);
+                continue;
+            }
             if (bias && obj.Bias != bias){
                 map.push(false);
                 continue;
@@ -614,11 +665,116 @@ class NohitService {
         id: nohit.ID};
     }
 
+    async assignCompletedRoleIDs(guildId){
+        const journeys = this.nohitData.journeys.get(guildId);
+        const nohits = this.nohitData.nohits.get(guildId);
+        if (!journeys || !nohits){
+            return { rolesAdded: 0 };
+        }
+        let rolesAdded = 0;
+        for (const journey of journeys.values()){
+            const summary = await this.verifiedBossSummary(guildId, journey);
+            const required = this.completionThreshold(journey.Difficulty, summary.latest);
+            if (required == null || summary.count < required){
+                continue;
+            }
+            const baseName = difficultyParts(journey.Difficulty).at(-1);
+            const resolved = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
+            const roleName = resolved?.name?.toLowerCase() === baseName?.toLowerCase() ? resolved.name : baseName;
+            if (roleName && await this.grantUserRole(guildId, journey.UserID, roleName)){
+                rolesAdded++;
+            }
+        }
+        for (const nohit of nohits.values()){
+            if (!isBossRushName(nohit.Boss) || nohit.Verification !== "Verified" || nohit.UserComment === "Deleted"){
+                continue;
+            }
+            const base = difficultyParts(nohit.Difficulty).at(-1)?.toLowerCase();
+            const names = base === "infernum"
+                ? ["Infernum Boss Rush", "Infernum-BossRush"]
+                : (base === "death" || base === "revengeance")
+                    ? ["Boss Rush", "BossRush"]
+                    : [];
+            for (const name of names){
+                if (!await this.getRole(guildId, name)){
+                    continue;
+                }
+                if (await this.grantUserRole(guildId, nohit.UserID, name)){
+                    rolesAdded++;
+                }
+                break;
+            }
+        }
+        if (rolesAdded > 0){
+            await this.userData.saveUsers(guildId);
+        }
+        return { rolesAdded };
+    }
+
+    completionThreshold(difficultyText, latestMs){
+        const parts = difficultyParts(difficultyText);
+        const base = parts.at(-1)?.toLowerCase();
+        if (base === "bossrush"){
+            const mode = parts.at(-2)?.toLowerCase();
+            if (parts.length === 1 || mode === "infernum"){
+                return 1;
+            }
+            return undefined;
+        }
+        if (base === "empyreal"){
+            return 3;
+        }
+        if (base === "infernum"){
+            return 47;
+        }
+        if (base === "malice"){
+            return 41;
+        }
+        if (base === "death" || base === "revengeance"){
+            return revengeanceDeathCount(latestMs);
+        }
+        return undefined;
+    }
+
+    async verifiedBossSummary(guildId, journey){
+        const bosses = new Set();
+        let latest = null;
+        const base = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
+        const skipBossRush = difficultyParts(journey.Difficulty).at(-1)?.toLowerCase() !== "bossrush";
+        for (const id of journey.NohitIDs ?? []){
+            const nohit = await this.lookup(guildId, id);
+            if (!nohit || nohit.Verification !== "Verified" || nohit.UserComment === "Deleted"){
+                continue;
+            }
+            if (skipBossRush && isBossRushName(nohit.Boss)){
+                continue;
+            }
+            const resolvedBoss = base && this.resolveBoss(guildId, base, nohit.Boss);
+            if (resolvedBoss && base.specialBosses?.includes(resolvedBoss)){
+                continue;
+            }
+            bosses.add(nohit.Boss);
+            const time = Date.parse(nohit.Timestamp);
+            if (!Number.isNaN(time) && (latest == null || time > latest)){
+                latest = time;
+            }
+        }
+        return { count: bosses.size, latest };
+    }
+
     async grantUserRole(guildId, userId, difficulty){
+        const roleId = await this.getRole(guildId, difficulty);
+        if (!roleId){
+            return false;
+        }
         const user = this.userData.getUser(guildId, userId);
-        const role = await this.getRole(guildId, difficulty);
-        let success = user.addRole(role);
-        await this.userData.updateUser(guildId, user);
+        if (!Array.isArray(user.roles)){
+            user.roles = [];
+        }
+        const success = user.addRole(roleId);
+        if (success){
+            await this.userData.updateUser(guildId, userId, user);
+        }
         return success;
     }
 
@@ -647,7 +803,13 @@ class NohitService {
     }
 
     async getRole(guildId, difficulty){
-        return this.findDifficulty(guildId, difficulty, false);
+        const found = this.findDifficulty(guildId, difficulty, false);
+        const wanted = String(difficulty ?? "").toLowerCase();
+        const named = found?.name?.toLowerCase() === wanted || found?.abbreviation === wanted;
+        if (!named || found.roleID == null || found.roleID === ""){
+            return undefined;
+        }
+        return String(found.roleID);
     }
 
 }

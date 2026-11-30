@@ -40,7 +40,7 @@ class JsonUserDataAccess{
                 const userMap = new Map();
                 if ([...Object.values(parsedJson)].length > 0){
                     for (const item of parsedJson) {
-                        userMap.set(item.ID, Object.assign(new User(), item));
+                        userMap.set(item.ID, rehydrateUser(item));
                     }
                 }
                 usersMap.set(id, userMap);
@@ -83,7 +83,7 @@ class JsonUserDataAccess{
     }
 
     async saveUsers(guildId){
-        const items = Array.from(this.users.get(guildId).values());
+        const items = Array.from(this.users.get(guildId).values()).map(serializeUser);
         fs.writeFileSync(this.userPath(guildId), JSON.stringify(items, null, 2));
     }
 
@@ -106,4 +106,24 @@ class JsonUserDataAccess{
 
 
 }
+
+function rehydrateUser(item){
+    const user = Object.assign(new User(), item);
+    user.OwnedNohits = item.OwnedNohits instanceof Map ? item.OwnedNohits : new Map(Object.entries(item.OwnedNohits ?? {}));
+    user.ResponseTable = item.ResponseTable instanceof Map ? item.ResponseTable : new Map(Object.entries(item.ResponseTable ?? {}));
+    user.roles = Array.isArray(item.roles) ? [...item.roles] : [];
+    return user;
+}
+
+function serializeUser(user){
+    return {
+        ID: user.ID,
+        OwnedNohits: user.OwnedNohits instanceof Map ? Object.fromEntries(user.OwnedNohits) : (user.OwnedNohits ?? {}),
+        Language: user.Language,
+        ResponseTable: user.ResponseTable instanceof Map ? Object.fromEntries(user.ResponseTable) : (user.ResponseTable ?? {}),
+        recentGuildId: user.recentGuildId,
+        roles: Array.isArray(user.roles) ? user.roles : []
+    };
+}
+
 module.exports = JsonUserDataAccess;

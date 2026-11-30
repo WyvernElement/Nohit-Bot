@@ -38,6 +38,7 @@ addAlias("recomment", ["rewritecomment", "rc"]);
 addAlias("catalogue", ["cat"]);
 addAlias("catalogueall", ["catall"]);
 addAlias("veterans", "v");
+addAlias("changerole", ["cr"]);
 
 const jokeAliases = ["await", "buh", "kill"];
 
@@ -55,6 +56,7 @@ addJudgeAlias("createdifficulty", ["cd"]);
 addJudgeAlias("remove");
 addJudgeAlias("copydifficulty", ["cpd"]);
 addJudgeAlias("addboss", ["ab"]);
+addJudgeAlias("associaterole", ["ar"]);
 
 const ADMIN = new Map();
 addAdminAlias("config");
