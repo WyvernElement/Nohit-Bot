@@ -1,11 +1,15 @@
 require('dotenv').config();
-const{Client, GatewayIntentBits, Partials, ActivityType} = require('discord.js');
+const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType} = require('discord.js');
+const cron  = require('node-cron');
 const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
 const { messageInteractions } = require("./discord/interactions");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates], partials: [ Partials.Channel ]});
+
+client.astraToggle = true;
+
 client.on('clientReady', () => {
   console.log(`Logged in as ${client.user.tag}!`);
   client.user.setPresence({
@@ -16,6 +20,22 @@ client.on('clientReady', () => {
     }],
     status: 'online'
   });
+
+  cron.schedule('0 0 * * *', async () => {
+    if (client.astraToggle){
+      const guild = await client.guilds.fetch('512925739012849676');
+      const astraRole = await guild.roles.fetch('606430144755924992');
+      const primary = Math.floor(Math.random()*(16777215 + 1));
+      const secondary = Math.random() < 0.5 ? null : Math.floor(Math.random()*(16777215 + 1));
+      const tertiary = Math.random() < 0.9 ? null : 0;// This is quite literally just a flag, it cannot be changed, so no need to randomize it
+      if (guild.features.includes('ENHANCED_ROLE_COLORS')){
+        astraRole.setColors({ primaryColor: primary, secondaryColor: secondary, tertiaryColor: tertiary });
+      }
+      else{
+        astraRole.setColors({ primaryColor: primary});
+      }
+    }
+  })
 });
 
 const COMMANDS = new Map();
@@ -40,8 +60,6 @@ addAlias("catalogue", ["cat"]);
 addAlias("catalogueall", ["catall"]);
 addAlias("veterans", "v");
 
-const jokeAliases = ["await", "buh", "kill"];
-
 const JUDGING = new Map();
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
 addJudgeAlias("review", "r");
@@ -61,6 +79,7 @@ const ADMIN = new Map();
 addAdminAlias("config");
 addAdminAlias("addreviewchannel", ["arc"]);
 addAdminAlias("setup");
+addAdminAlias("astra");
 
 
 service.setClient(client);
@@ -104,8 +123,9 @@ client.on('messageCreate', async (message) => {
         commandName = JUDGING.get(commandAlias);
       }
       else if(ADMIN.has(commandAlias)){
-        if (false){
-          message.reply("only registered bot admins can use this command")
+        const mem = message.member;
+        if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id != '549451313553997825' && mem.id != '1233943368426328094'){
+          return;
         }
         folderExtension = `admin/`;
         commandName = ADMIN.get(commandAlias); 
@@ -138,6 +158,10 @@ client.on('messageCreate', async (message) => {
       messageInteractions(message, client, user);
   }
   }
+});
+
+client.on('error', (error) => {
+  console.error('Client encountered error:', error);
 });
 
 function addAlias(command, aliases){

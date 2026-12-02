@@ -34,8 +34,13 @@ SHOVED INTO A HYDRAULIC PRESS! TWICE!!
     }
 }
 
+async function ghouls(message, args, client, user){
+    return message.reply("Oh, how spooky! There are **GHOULS** in your house! No, I didn't put them there, stop asking");
+}
+
 module.exports = {
     await,
     buh,
-    kill
+    kill,
+    ghouls
 };
