@@ -678,11 +678,18 @@ class NohitService {
             if (required == null || summary.count < required){
                 continue;
             }
-            const baseName = difficultyParts(journey.Difficulty).at(-1);
-            const resolved = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
-            const roleName = resolved?.name?.toLowerCase() === baseName?.toLowerCase() ? resolved.name : baseName;
-            if (roleName && await this.grantUserRole(guildId, journey.UserID, roleName)){
-                rolesAdded++;
+            const parts = difficultyParts(journey.Difficulty);
+            const roleNames = [];
+            for (const part of parts) {
+                const found = this.findDifficulty(guildId, part, false);
+                if (found) {
+                    roleNames.push(found.name);
+                }
+            }
+            for (const roleName of roleNames){
+                if(await this.grantUserRole(guildId, journey.UserID, roleName)){
+                    rolesAdded++;
+                }
             }
         }
         for (const nohit of nohits.values()){
