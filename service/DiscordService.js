@@ -79,32 +79,34 @@ class DiscordService{
         const user = await guild.members.fetch(userId);
         const role = await guild.roles.fetch(roleId);
         if(user.roles.cache.has(roleId)){
-            await user.roles.add(role);
+            await user.roles.remove(role);
         }
     }
 
     async displayRole(guildId, user, difficulty, rolesList){
-        const guild = await this.client.guilds.fetch(guildId);
-        const displayRole = rolesList.get(difficulty).display;
-        const baseRole = rolesList.get(difficulty).base;
-
-        await this.removeRole(guildId, user.ID, baseRole);
-        await this.setRole(guildId, user.ID, displayRole);
-
-        for(const role of user.roles){
-            const displayRole = rolesList.get(role).display;
-            const baseRole = rolesList.get(role).base;
-            if(role !== difficulty){
-                await this.removeRole(guildId, user.ID, displayRole);
-                await this.setRole(guildId, user.ID, baseRole);
-            }
-            else{
-                await this.removeRole(guildId, user.ID, baseRole);
-                await this.setRole(guildId, user.ID, displayRole);
-            }
+        const selected = rolesList?.get(difficulty);
+        if (!selected){
+            return false;
         }
 
+        await this.removeRole(guildId, user.ID, selected.base);
+        await this.setRole(guildId, user.ID, selected.display);
 
+        for (const role of user.roles ?? []){
+            const entry = rolesList.get(role);
+            if (!entry){
+                continue;
+            }
+            if (role !== difficulty){
+                await this.removeRole(guildId, user.ID, entry.display);
+                await this.setRole(guildId, user.ID, entry.base);
+            }
+            else{
+                await this.removeRole(guildId, user.ID, entry.base);
+                await this.setRole(guildId, user.ID, entry.display);
+            }
+        }
+        return true;
     }
 }
 module.exports = new DiscordService();

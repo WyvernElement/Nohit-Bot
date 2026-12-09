@@ -4,7 +4,7 @@ const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates], partials: [ Partials.Channel ]});
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers], partials: [ Partials.Channel ]});
 client.on('clientReady', () => {
   console.log(`Logged in as ${client.user.tag}!`);
   client.user.setPresence({

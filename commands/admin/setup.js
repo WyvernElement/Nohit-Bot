@@ -21,9 +21,8 @@ async function run(message, args, client, user){
         const boss = NohitService.resolveBoss(message.guildId, NohitService.resolveDifficulty(message.guildId, nohit.Difficulty)?.base, nohit.Boss);
         nohit.Boss = boss?.textName ?? nohit.Boss;
     }
-    NohitService.nohitData.saveNohits(message.guildId);
-
-    await NohitService.nohitData.buildJourneysFromNohitBotv2(message.guildId);
+    await NohitService.nohitData.saveNohits(message.guildId);
+    await NohitService.nohitData.buildJourneysFromNohitBotv2();
     await NohitService.addJourneyAssociation(message.guildId);
     await NohitService.updateJourneys(message.guildId);
     const roles = await NohitService.assignCompletedRoleIDs(message.guildId);

@@ -703,7 +703,7 @@ class NohitService {
                     ? ["Boss Rush", "BossRush"]
                     : [];
             for (const name of names){
-                if (!await this.getRole(guildId, name)){
+                if (!this.findDifficulty(guildId, name, false)){
                     continue;
                 }
                 if (await this.grantUserRole(guildId, nohit.UserID, name)){
@@ -770,7 +770,7 @@ class NohitService {
     }
 
     async grantUserRole(guildId, userId, difficulty){
-        const found = this.findDifficulty(guildId, difficulty, false);
+        const found = this.findDifficulty(guildId, difficulty, false)?.name;
         if (!found){
             return false;
         }
@@ -787,7 +787,7 @@ class NohitService {
 
     async revokeUserRole(guildId, userId, difficulty){
         const user = this.userData.getUser(guildId, userId);
-        const found = this.findDifficulty(guildId, difficulty, false);
+        const found = this.findDifficulty(guildId, difficulty, false)?.name;
         if (!found){
             return false;
         }
@@ -796,19 +796,9 @@ class NohitService {
         return success;
     }
 
-    async setRole(guildId, roleId, displayRoleId, difficulty){
-        const difficultyObj = this.findDifficulty(guildId, difficulty);
-        if(!difficultyObj){
-            return false;
-        }
-        difficultyObj.setRoles(roleId, displayRoleId);
-        this.nohitData.addDifficulty(guildId, difficultyObj);
-        return true;
-    }
-
     async checkUserRole(guildId, userId, difficulty){
         const user = this.userData.getUser(guildId, userId);
-        const found = this.findDifficulty(guildId, difficulty, false);
+        const found = this.findDifficulty(guildId, difficulty, false)?.name;
         return user.hasRole(found);
     }
 

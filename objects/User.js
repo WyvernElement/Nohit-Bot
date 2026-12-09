@@ -46,7 +46,7 @@ class User{
     }
 
     removeRole(role){
-        this.roles.remove(role);
+        this.roles = this.roles.filter(r => r !== role);
     }
 
     hasRole(role){
