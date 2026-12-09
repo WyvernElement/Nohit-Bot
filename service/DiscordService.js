@@ -65,21 +65,46 @@ class DiscordService{
         return message.edit(edit);
     }
 
-    async setRole(guildId, userId, roleId, assignableRoles){
+    async setRole(guildId, userId, roleId){
         const guild = await this.client.guilds.fetch(guildId);
         const user = await guild.members.fetch(userId);
         const role = await guild.roles.fetch(roleId);
         if(!user.roles.cache.has(roleId)){
             await user.roles.add(role);
         }
-        for(const assignableRoleId of assignableRoles){
-            const assignable = await guild.roles.fetch(assignableRoleId);
-            const comparison = assignable.comparePositionTo(role);
-            if(comparison > 0 && user.roles.cache.has(assignableRoleId)){
-                await user.roles.remove(assignable);
-            }
+    }
+
+    async removeRole(guildId, userId, roleId){
+        const guild = await this.client.guilds.fetch(guildId);
+        const user = await guild.members.fetch(userId);
+        const role = await guild.roles.fetch(roleId);
+        if(user.roles.cache.has(roleId)){
+            await user.roles.add(role);
         }
     }
 
+    async displayRole(guildId, user, difficulty, rolesList){
+        const guild = await this.client.guilds.fetch(guildId);
+        const displayRole = rolesList.get(difficulty).display;
+        const baseRole = rolesList.get(difficulty).base;
+
+        await this.removeRole(guildId, user.ID, baseRole);
+        await this.setRole(guildId, user.ID, displayRole);
+
+        for(const role of user.roles){
+            const displayRole = rolesList.get(role).display;
+            const baseRole = rolesList.get(role).base;
+            if(role !== difficulty){
+                await this.removeRole(guildId, user.ID, displayRole);
+                await this.setRole(guildId, user.ID, baseRole);
+            }
+            else{
+                await this.removeRole(guildId, user.ID, baseRole);
+                await this.setRole(guildId, user.ID, displayRole);
+            }
+        }
+
+
+    }
 }
 module.exports = new DiscordService();

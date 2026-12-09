@@ -27,7 +27,7 @@ async function run(message, args, client, user) {
     else{
         parsed.toggleSpecial();
     }
-    NohitService.nohitData.saveDifficulties(message.guildId);
+    await NohitService.nohitData.saveDifficulties(message.guildId);
 
     if ((sp != undefined && sp) || (sp === undefined && parsed.special)){
         return message.reply(`${(pboss) ? pboss.textName : parsed.name} is now special, and not in a good way.`);

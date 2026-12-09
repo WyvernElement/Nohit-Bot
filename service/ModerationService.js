@@ -70,15 +70,20 @@ class ModerationService{
         await this.configData.setConfig(guildId, config);
     }
 
-    async addAssignableRole(guildId, role){
+    async addAssignableRole(guildId, difficulty, role, display){
         const config = await this.getConfig(guildId);
-        config.allowRole(role);
+        config.allowRoles(difficulty, role, display);
         await this.configData.setConfig(guildId, config);
     }
 
     async getAssignableRoles(guildId){
         const config = await this.getConfig(guildId);
         return config.assignableRoles;
+    }
+
+    async getUser(guildId, userId){
+        const user = await this.userData.getUser(guildId, userId);
+        return user;
     }
 }
 const moderation = new ModerationService();

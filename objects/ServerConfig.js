@@ -10,7 +10,7 @@ class ServerConfig{
     rrQueueMessage;
     reviewChannels = new Map();
     submissionsAllowed;
-    assignableRoles = [];
+    assignableRoles = new Map();
 
     constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
@@ -50,11 +50,8 @@ class ServerConfig{
         this.submissionsAllowed = !this.submissionsAllowed;
     }
 
-    allowRole(role){
-        if(!this.assignableRoles.includes(role)){
-            this.assignableRoles.push(role);
-
-        }
+    allowRoles(difficulty, role1, role2){
+        this.assignableRoles.set(difficulty, {base: role1, display: role2});
     }
 
 

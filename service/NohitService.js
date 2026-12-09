@@ -770,15 +770,15 @@ class NohitService {
     }
 
     async grantUserRole(guildId, userId, difficulty){
-        const roleId = await this.getRole(guildId, difficulty);
-        if (!roleId){
+        const found = this.findDifficulty(guildId, difficulty, false);
+        if (!found){
             return false;
         }
         const user = this.userData.getUser(guildId, userId);
         if (!Array.isArray(user.roles)){
             user.roles = [];
         }
-        const success = user.addRole(roleId);
+        const success = user.addRole(found);
         if (success){
             await this.userData.updateUser(guildId, userId, user);
         }
@@ -787,36 +787,29 @@ class NohitService {
 
     async revokeUserRole(guildId, userId, difficulty){
         const user = this.userData.getUser(guildId, userId);
-        const role = await this.getRole(guildId, difficulty);
-        let success = user.removeRole(role);
+        const found = this.findDifficulty(guildId, difficulty, false);
+        if (!found){
+            return false;
+        }
+        let success = user.removeRole(found);
         await this.userData.updateUser(guildId, user);
         return success;
     }
 
-    async setRole(guildId, roleId, difficulty){
+    async setRole(guildId, roleId, displayRoleId, difficulty){
         const difficultyObj = this.findDifficulty(guildId, difficulty);
         if(!difficultyObj){
             return false;
         }
-        difficultyObj.setRole(roleId);
+        difficultyObj.setRoles(roleId, displayRoleId);
         this.nohitData.addDifficulty(guildId, difficultyObj);
         return true;
     }
 
     async checkUserRole(guildId, userId, difficulty){
         const user = this.userData.getUser(guildId, userId);
-        const role = await this.getRole(guildId, difficulty);
-        return user.hasRole(role);
-    }
-
-    async getRole(guildId, difficulty){
         const found = this.findDifficulty(guildId, difficulty, false);
-        const wanted = String(difficulty ?? "").toLowerCase();
-        const named = found?.name?.toLowerCase() === wanted || found?.abbreviation === wanted;
-        if (!named || found.roleID == null || found.roleID === ""){
-            return undefined;
-        }
-        return String(found.roleID);
+        return user.hasRole(found);
     }
 
 }
