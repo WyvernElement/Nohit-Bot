@@ -22,14 +22,19 @@ class LanguageDataAccess{
         return langsMap;
     }
 
-    getResponse(language, key, iteration, args){
+    getResponse(language, key, iteration, args, countDown){
         if (iteration === 0){
             iteration = "";
         }
         let response;
         do{
             response = this.languages.get(language)[String(key) + String(iteration)];
-            iteration--;
+            if (!countDown){
+                iteration--;
+            }
+            else{
+                break;
+            }
         }
         while (!response && iteration > 0);
         if (response){
