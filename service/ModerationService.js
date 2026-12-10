@@ -30,7 +30,7 @@ class ModerationService{
 
     async moderate(message, client){
         const config = await this.getConfig(message.guildId);
-        if (config?.submissionChannel === message.channelId && message.author.id != client.user.id && !message.content.startsWith("!s")){
+        if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && !message.content.startsWith("!s")){
             message.delete();
             return false;
         }
@@ -84,6 +84,11 @@ class ModerationService{
     async getUser(guildId, userId){
         const user = await this.userData.getUser(guildId, userId);
         return user;
+    }
+
+    async checkUserRole(guildId, userId, difficulty){
+        const user = await this.userData.getUser(guildId, userId);
+        return user.hasRole(difficulty);
     }
 }
 const moderation = new ModerationService();

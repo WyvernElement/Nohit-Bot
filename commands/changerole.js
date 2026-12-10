@@ -8,11 +8,26 @@ async function run(message, args, client){
     DiscordService.setClient(client);
 
     const difficulty = args[0];
-    const difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
-    if(!difficultyStandard){
-        return message.reply("I can't seem to find that difficulty. Perchance you may have typed it wrong?");
+    const boss = args[1];
+    let difficultyStandard = "";
+    if(boss){
+        difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
+        let bossStandard = await NohitService.findBoss(message.guildId, difficulty);
+        if(!difficultyStandard || !bossStandard){
+            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+        }
     }
-    const unlocked = await NohitService.checkUserRole(message.guildId, message.author.id, difficulty);
+    else{
+        difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
+        if(!difficultyStandard){
+            difficultyStandard = await NohitService.findBoss(message.guildId, difficulty);
+        }
+        if(!difficultyStandard){
+            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+        }
+    }
+
+    const unlocked = await ModerationService.checkUserRole(message.guildId, message.author.id, difficultyStandard);
     if(!unlocked){
         return message.reply("Nice try, but you don't have that role. Better get to nohitting, buddy.");
     }

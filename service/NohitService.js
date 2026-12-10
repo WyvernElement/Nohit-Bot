@@ -807,12 +807,6 @@ class NohitService {
         return success;
     }
 
-    async checkUserRole(guildId, userId, difficulty){
-        const user = this.userData.getUser(guildId, userId);
-        const found = this.findDifficulty(guildId, difficulty, false)?.name;
-        return user.hasRole(found);
-    }
-
 }
 const service = new NohitService();
 module.exports = service;
