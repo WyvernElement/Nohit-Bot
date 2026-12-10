@@ -73,6 +73,7 @@ addJudgeAlias("remove");
 addJudgeAlias("copydifficulty", ["cpd"]);
 addJudgeAlias("addboss", ["ab"]);
 addJudgeAlias("associaterole", ["ar"]);
+addJudgeAlias("associatespecialrole", ["asr"]);
 
 const ADMIN = new Map();
 addAdminAlias("config");

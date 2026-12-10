@@ -418,6 +418,17 @@ class NohitService {
         return returnBoss;
     }
 
+    async findBoss(guildId, token) {
+        const difficulties = await this.nohitData.getDifficulties(guildId)
+        for (const difficulty of difficulties.values()){
+            const boss = this.resolveBoss(guildId, difficulty, token);
+            if(boss){
+                return boss.textName;
+            }
+        }
+        return null;
+    }
+
     resolveDifficulty(guildId, difficultyText){
         if (typeof difficultyText !== "string" || difficultyText.trim() === "") {
             return undefined;
