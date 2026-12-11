@@ -207,12 +207,12 @@ class JsonNohitDataAccess {
             const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
             for (const item of parsedJson) {
                 const journey = await this.getJourneyByData(guildId, item.UserID, item.Difficulty);
-                if (journey != undefined){
+                if (journey !== undefined){
                     journey.setPlaylist(item.Url);
                 }
             }
         }
-        this.saveJourneys(guildId);
+        await this.saveJourneys(guildId);
     }
 
     addAlias(guildId, alias, boss){
@@ -321,7 +321,9 @@ class JsonNohitDataAccess {
 
     async getJourney(guildId, id) {
         const numericId = Number(id);
-        return await this.fixJourney(guildId, numericId);
+        const journey = await this.fixJourney(guildId, numericId);
+        await this.saveJourneys(guildId);
+        return journey;
     }
 
     async totalJourneys(guildId){
@@ -382,7 +384,6 @@ class JsonNohitDataAccess {
                     journey.Finished = true;
                 }
             }
-            await this.updateJourney(guildId, journey);
             return journey;
         }
     }
@@ -392,7 +393,7 @@ class JsonNohitDataAccess {
         for (const journey of journeys){
             stored.set(journey.ID, journey);
         }
-        this.saveJourneys(guildId);
+        await this.saveJourneys(guildId);
     }
 
     async getJourneyByData(guildId, userId, difficulty){
@@ -400,7 +401,9 @@ class JsonNohitDataAccess {
             const sameUser = String(journey.UserID) === String(userId);
             const sameDifficulty = journey.Difficulty === difficulty;
             if (sameUser && sameDifficulty) {
-                return await this.fixJourney(guildId, journey.ID);
+                const journey = await this.fixJourney(guildId, journey.ID);
+                await this.saveJourneys(guildId);
+                return journey;
             }
         }
         return undefined;

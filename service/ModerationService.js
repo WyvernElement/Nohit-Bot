@@ -86,10 +86,40 @@ class ModerationService{
         return user;
     }
 
-    async checkUserRole(guildId, userId, difficulty){
-        const user = await this.userData.getUser(guildId, userId);
-        return user.hasRole(difficulty);
+    async checkUserRole(guildId, userId, role){
+        const user = this.userData.getUser(guildId, userId);
+        return user.hasRole(role);
     }
+
+    async grantUserRole(guildId, userId, role){
+        if (!role){
+            return false;
+        }
+        const user = this.userData.getUser(guildId, userId);
+        if (!Array.isArray(user.roles)){
+            user.roles = [];
+        }
+        const success = user.addRole(role);
+        if (success){
+            await this.userData.updateUser(guildId, userId, user);
+        }
+        return success;
+    }
+
+    async revokeUserRole(guildId, userId, role){
+        if (!role){
+            return false;
+        }
+        const user = this.userData.getUser(guildId, userId);
+        if (!Array.isArray(user.roles)){
+            user.roles = [];
+        }
+        const removed = user.hasRole(role);
+        user.removeRole(role);
+        await this.userData.updateUser(guildId, userId, user);
+        return removed;
+    }
+
 }
 const moderation = new ModerationService();
 module.exports = moderation;
