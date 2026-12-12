@@ -1,5 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 
+const Description = "Does a bunch of stuff. Should only be run once";
+
 function completedJourneyBias(guildId, difficultyText){
     const resolved = NohitService.resolveDifficulty(guildId, difficultyText);
     if (resolved?.base){
@@ -22,9 +24,8 @@ async function run(message, args, client, user){
         nohit.Boss = boss?.textName ?? nohit.Boss;
     }
     await NohitService.nohitData.saveNohits(message.guildId);
-    await NohitService.nohitData.buildJourneysFromNohitBotv2();
+    await NohitService.nohitData.buildJourneysFromNohitBotv2(message.guildId);
     await NohitService.addJourneyAssociation(message.guildId);
-    await NohitService.updateJourneys(message.guildId);
     const roles = await NohitService.assignCompletedRoleIDs(message.guildId);
 
     const ignore = NohitService.nohitData.importIgnoredJourneys(message.guildId);
@@ -51,5 +52,6 @@ async function run(message, args, client, user){
 }
 
 module.exports = {
-    run
+    run,
+    Description
 }

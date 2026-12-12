@@ -78,6 +78,7 @@ const ADMIN = new Map();
 addAdminAlias("config");
 addAdminAlias("addreviewchannel", ["arc"]);
 addAdminAlias("setup");
+addAdminAlias("port");
 addAdminAlias("astra");
 
 
@@ -100,8 +101,11 @@ client.on('messageCreate', async (message) => {
       }
     }
     else{
+      NohitService.userData.getUser(message.guildId, message.author.id).recentGuildId = message.guildId;
       for (const user of userInstances){
-        user.recentGuildId = message.guildId;
+        if (user){
+          user.recentGuildId = message.guildId;
+        }
       }
     }
     
@@ -139,7 +143,6 @@ client.on('messageCreate', async (message) => {
           return;
         }
         catch(err){
-            console.log(err);
         }
       }
       if (commandName){

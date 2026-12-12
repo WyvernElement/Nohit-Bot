@@ -147,6 +147,7 @@ class NohitService {
     async journeyComment(guildId, journey, comment){
         journey.Comment = comment.slice(0, 1000);
         await this.nohitData.updateJourney(guildId, journey);
+        this.nohitData.saveJourneys(guildId);
     }
 
     async submit(guildId, userId, difficulty, boss, url, comment){
@@ -168,7 +169,9 @@ class NohitService {
         }
         journey.addNohit(id, resolvedBoss.special);
         await this.nohitData.submitNohit(guildId, newNohit);
+        this.nohitData.saveNohits(guildId);
         await this.nohitData.updateJourney(guildId, journey);
+        this.nohitData.saveJourneys(guildId);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
     }
@@ -185,12 +188,7 @@ class NohitService {
         const nohit = await this.nohitData.getNohit(guildId, id);
         nohit.UserComment = newComment.slice(0, 1024);
         await this.nohitData.submitNohit(guildId, nohit);
-    }
-
-    async updateJourneys(guildId){
-        for (const [id, journey] of this.nohitData.journeys.get(guildId)){
-            await this.nohitData.fixJourney(guildId, id);
-        }
+        this.saveNohits(guildId);
     }
 
     async lookupCompletedJourney(guildId, id, nohit){
@@ -661,6 +659,7 @@ class NohitService {
         }
         nohit.JudgeComment = newComment;
         await this.nohitData.submitNohit(guildId, nohit);
+        this.saveNohits(guildId);
         return {userId: nohit.UserID,
         id: nohit.ID};
     }
@@ -802,6 +801,35 @@ class NohitService {
         return user.hasRole(found);
     }
 
+    async portUserData(guild, userObj, newID){
+        if (userObj.OwnedNohits.size === 0){
+            return;
+        }
+        const oldID = userObj.ID;
+        await this.userData.removeUser(guild, oldID);
+        userObj.ID = newID;
+        await this.userData.addUser(guild, newID, userObj);
+
+        for (const id of userObj.OwnedNohits.values()){
+            const journey = await this.lookupJourney(guild, id);
+            journey.UserID = newID;
+            this.nohitData.updateJourney(guild, journey);
+            for (const nohitId of journey.NohitIDs){
+                const nohit = await this.lookup(guild, nohitId);
+                nohit.UserID = newID;
+                this.nohitData.submitNohit(guild, nohit);
+            }
+            for (const specialId of journey.SpecialIDs){
+                const nohit = await this.lookup(guild, specialId);
+                nohit.UserID = newID;
+                this.nohitData.submitNohit(guild, nohit);
+            }
+        }
+
+        this.nohitData.saveJourneys(guild);
+        this.nohitData.saveNohits(guild);
+        this.userData.saveUsers(guild);
+    }
 }
 const service = new NohitService();
 module.exports = service;

@@ -4,9 +4,22 @@ const NohitService = require("../service/NohitService.js");
 const Description = "Displays a summary of all nohits the specified user has completed.";
 
 async function run(message, args, client, user){
-    const caller = NohitService.userData.users.get(message.guildId).get(args[0]) ?? user;
-    if(caller === undefined){
-        return message.reply("Who're you after? That's not a person.");
+    let caller;
+    const id = args[0]?.replace(/<@|>/g, "");
+    if (id && Number.isFinite(Number(id))){
+        caller = NohitService.userData.users.get(message.guildId).get(args[0]);
+    }
+    else{
+        if (args[0]){
+            return message.reply("Who're you after? That's not a person.");
+        }
+        caller = user;
+    }
+    if (!caller || caller.OwnedNohits.size === 0){
+        if (caller?.ID === user.ID){
+            return message.reply("You haven't submitted any nohits yet. Hop to it, love!");
+        }
+        return message.reply("This user hasn't submitted any nohits yet. They should be ashamed!");
     }
     else{
         const replyPayload = await buildOverviewEmbed(message.guildId, caller);
