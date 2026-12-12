@@ -244,7 +244,6 @@ class JsonNohitDataAccess {
 
     async submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
-        this.saveNohits(guildId);
     }
 
     async deleteNohit(guildId, nohit){
@@ -257,6 +256,7 @@ class JsonNohitDataAccess {
         nohit.JudgeComment = "Deleted";
         nohit.JudgeID = 0;
         this.submitNohit(guildId, nohit);
+        this.saveNohits(guildId);
     }
 
     async getNohit(guildId, id) {
@@ -332,7 +332,6 @@ class JsonNohitDataAccess {
 
     async updateJourney(guildId, newJourney){
         this.journeys.get(guildId).set(newJourney.ID, newJourney);
-        this.saveJourneys(guildId);
     }
 
     async fixJourney(guildId, id){

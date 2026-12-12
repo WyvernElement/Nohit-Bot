@@ -72,6 +72,7 @@ class JsonUserDataAccess{
     }
 
     getUser(guildId, id){
+        this.users.get(guildId).delete(undefined);
         if (!this.users.get(guildId).has(id)) {
             this.users.get(guildId).set(id, new User(id));
         }
@@ -102,7 +103,13 @@ class JsonUserDataAccess{
         this.saveJudges(guildId);
     }
 
+    async addUser(guild, id, user){
+        this.users.get(guild).set(id, user);
+    }
 
+    async removeUser(guild, id){
+        return this.users.get(guild).delete(id);
+    }
 
 
 }

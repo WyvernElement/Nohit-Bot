@@ -119,6 +119,7 @@ class NohitService {
     async journeyComment(guildId, journey, comment){
         journey.Comment = comment.slice(0, 1000);
         await this.nohitData.updateJourney(guildId, journey);
+        this.nohitData.saveJourneys(guildId);
     }
 
     async submit(guildId, userId, difficulty, boss, url, comment){
@@ -140,7 +141,9 @@ class NohitService {
         }
         journey.addNohit(id, resolvedBoss.special);
         await this.nohitData.submitNohit(guildId, newNohit);
+        this.nohitData.saveNohits(guildId);
         await this.nohitData.updateJourney(guildId, journey);
+        this.nohitData.saveJourneys(guildId);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
     }
@@ -157,12 +160,7 @@ class NohitService {
         const nohit = await this.nohitData.getNohit(guildId, id);
         nohit.UserComment = newComment.slice(0, 1024);
         await this.nohitData.submitNohit(guildId, nohit);
-    }
-
-    async updateJourneys(guildId){
-        for (const [id, journey] of this.nohitData.journeys.get(guildId)){
-            await this.nohitData.fixJourney(guildId, id);
-        }
+        this.saveNohits(guildId);
     }
 
     async lookupCompletedJourney(guildId, id, nohit){
@@ -644,6 +642,7 @@ class NohitService {
         }
         nohit.JudgeComment = newComment;
         await this.nohitData.submitNohit(guildId, nohit);
+        this.saveNohits(guildId);
         return {userId: nohit.UserID,
         id: nohit.ID};
     }

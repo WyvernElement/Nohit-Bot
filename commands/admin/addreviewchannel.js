@@ -2,6 +2,8 @@ const moderation = require("../../service/ModerationService.js");
 const DiscordService = require("../../service/DiscordService.js");
 const NohitService = require("../../service/NohitService.js");
 
+const Description = "Connects a review channel to a mod bias (Calamity/Fargos).";
+
 function parseChannel(value) {
     if (!value) {
         return undefined;
@@ -57,4 +59,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };
