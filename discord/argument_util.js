@@ -66,6 +66,9 @@ function parseForKeywords(guild, args, skipBoss){
             args.splice(boss.s, ++boss.e);
             boss = boss.b;
         }
+        else{
+            boss = { name: args[0], fail: true };
+        }
     }
 
     return { ID, num, Diff: dif, DiffObj: difObj, Boss: boss};
@@ -84,17 +87,17 @@ async function getNohitAndReply(message, user, args, diffWarn, bossWarn, idWarn,
         if (diffWarn && !parsed.Diff){
             return message.reply(user.getResponse("lfd"));
         }
-        if (bossWarn && !parsed.Boss){
-            return message.reply(user.getResponse("nfb"));
-        }
         if (idWarn && !parsed.ID){
             return { nohit, parsed };
         }
         if (self && parsed.ID && parsed.ID != message.author.id){
             return message.reply(user.getResponse(snarky ?? "lfsnarky"));
         }
-        nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID ?? message.author.id, parsed.Diff, parsed.Boss.name);
+        nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID ?? message.author.id, parsed.Diff, parsed.Boss?.name);
         if (!nohit){
+            if (bossWarn && (!parsed.Boss || parsed.Boss.fail)){
+                return message.reply(user.getResponse("nfb"));
+            }
             return message.reply(user.getResponse(nfnull ?? "nfnull", (parsed.ID && parsed.ID != message.author.id) ? "That user hasn't submitted a nohit for this boss!" : "You haven't submitted anything for this boss lol"));
         }
     }

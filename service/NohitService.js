@@ -49,7 +49,7 @@ class NohitService {
     async lookupByBoss(guildId, userId, difficulty, boss){
         const resolved = this.resolveDifficulty(guildId, difficulty);
         const difficultyName = resolved ? resolved.standard : difficulty;
-        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, this.nohitData.getBoss(guildId, boss) ?? boss) : undefined;
+        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
         const bossName = resolvedBoss?.textName ?? boss;
         const nohit = await this.nohitData.getNohitByData(guildId, userId, difficultyName, bossName);
         return nohit;
@@ -321,6 +321,9 @@ class NohitService {
         const Diffs = new Map();
         const Users = new Map();
         for (const nohit of this.nohitData.nohits.get(guildId).values()){
+            if (nohit.UserComment === "Deleted"){
+                Stats.D++;
+            }
             const resolved = this.resolveDifficulty(guildId, nohit.Difficulty);
             if (!resolved){
                 continue;
@@ -388,13 +391,8 @@ class NohitService {
                     break;
             }
             
-            if (nohit.UserComment === "Deleted"){
-                Stats.D++;
-            }
-            else{
-                boss.T++;
-            }
             Stats.T++;
+            boss.T++;
             user.T++;
         }
         return { Stats, Diffs, Bosses, Users }
@@ -453,10 +451,8 @@ class NohitService {
         }
         const aliased = this.nohitData.getBoss(guildId, token);
         const names = aliased ? [token, aliased] : [token];
-        let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
-        if (!returnBoss){
-            returnBoss = difficulty.specialBosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
-        }
+        let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName)) ??
+            difficulty.specialBosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
         return returnBoss;
     }
 

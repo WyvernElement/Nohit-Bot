@@ -191,7 +191,7 @@ class JsonNohitDataAccess {
 
     async buildJourneysFromNohitBotv2(guildId){
         for (const [id, nohit] of this.nohits.get(guildId)){
-            let journey = await this.getJourneyByData(guildId, nohit.UserID, nohit.Difficulty)
+            let journey = await this.getJourneyByData(guildId, nohit.UserID, nohit.Difficulty, true)
             if (journey === undefined) {
                 journey = new Journey(this.journeys.get(guildId).size + 1, nohit.UserID, nohit.Difficulty);
             }
@@ -221,7 +221,7 @@ class JsonNohitDataAccess {
     }
 
     getBoss(guildId, alias){
-        return this.aliases.get(guildId).get(alias);
+        return this.aliases.get(guildId).get(alias.toLowerCase);
     }
 
     getDifficulty(guildId, name){
@@ -395,13 +395,15 @@ class JsonNohitDataAccess {
         await this.saveJourneys(guildId);
     }
 
-    async getJourneyByData(guildId, userId, difficulty){
+    async getJourneyByData(guildId, userId, difficulty, skipSave){
         for (const journey of this.journeys.get(guildId).values()) {
             const sameUser = String(journey.UserID) === String(userId);
             const sameDifficulty = journey.Difficulty === difficulty;
             if (sameUser && sameDifficulty) {
                 const fixedJourney = await this.fixJourney(guildId, journey.ID);
-                await this.saveJourneys(guildId);
+                if (!skipSave){
+                    await this.saveJourneys(guildId);
+                }
                 return fixedJourney;
             }
         }
@@ -444,6 +446,21 @@ class JsonNohitDataAccess {
 
     getTotal(guildId){
         return this.nohits.get(guildId).size;
+    }
+
+    async reformatBackup(guildId){
+        try{
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/ChenRolePaused.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/Debug.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/IgnoredJourneys.json"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/JoeyRolePaused.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/PlaylistsData.json"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/Token.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/UserLanguagePairs.json"));
+        }
+        catch(err){
+            console.log(err);
+        }
     }
 
     async saveNohits(guildId){

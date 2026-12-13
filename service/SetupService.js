@@ -171,10 +171,11 @@ async function run(guildId){
     }
     await NohitService.nohitData.saveNohits(guildId);
     await NohitService.nohitData.buildJourneysFromNohitBotv2(guildId);
+    await NohitService.nohitData.saveJourneys(guildId);
     await NohitService.addJourneyAssociation(guildId);
-    await NohitService.updateJourneys(guildId);
     const rolesAdded = await assignCompletedRoleIDs(guildId);
     await reformatCompletedJourneys(guildId);
+    await NohitService.nohitData.reformatBackup(guildId);
     return rolesAdded;
 }
 

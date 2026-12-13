@@ -6,7 +6,8 @@ const NohitService = require("../service/NohitService.js");
 const {v, dq} = require("../discord/emoji_util");
 
 const { EmbedBuilder} = require('discord.js');
-const {formatTimestamp} = require("./time_util");
+const { formatTimestamp } = require("./time_util");
+const { getAliases } = require("../index.js");
 
 
 
@@ -161,21 +162,25 @@ async function reorder(fields){
         "lookup",                   "delete",
         "progress",                 "addalias",
         "remaining",                "togglesubmissions",
-        "document",                 "allowmodifier",
+        "changerole",               "allowmodifier",
+        "document",
         "recomment",
+        "journeycomment",
         "removerequest",
         "playlist",
         "overview",
         "catalogue",
         "catalogueall",
+        "queue",
         "random",
         "timeline",
         "veterans",
+        "aliases",
         "nohitstats"
     ];
     const reorder = order;
     for (const item of fields){
-        const index = order.indexOf(item.name);
+        const index = order.indexOf(item.name.split(" ")[0]);
         if (index === -1){
             item.value = "No index provided"
             reorder.push(item);
@@ -192,10 +197,13 @@ async function commands(judge, admin){
     const commandDir = path.join(__dirname, folder);
     const fields = [];
     for (const dir of fs.readdirSync(commandDir)){
-        const name = path.parse(path.join(commandDir, dir)).name
+        let name = path.parse(path.join(commandDir, dir)).name
         const blacklist = ["admin", "judging", "help", "joke"]
         if (!blacklist.includes(name)){
             const command  = require(folder + name);
+            if (getAliases(name)){
+                name += " - " + [...getAliases(name)].join(", ")
+            }
             fields.push({
                 name: name,
                 value: command.Description ?? "No description provided"
