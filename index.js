@@ -82,6 +82,8 @@ addAdminAlias("setup");
 addAdminAlias("port");
 addAdminAlias("astra");
 
+let totalCommands = 0;
+const startTime = new Date();
 
 service.setClient(client);
 client.on('messageCreate', async (message) => {
@@ -150,6 +152,7 @@ client.on('messageCreate', async (message) => {
         try{
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);
+            totalCommands++;
         }
         catch(err){
             console.log(err);
@@ -159,7 +162,7 @@ client.on('messageCreate', async (message) => {
 
     if (message.mentions.has(client.user, { ignoreEveryone: true })) {
       messageInteractions(message, client, user);
-  }
+    }
   }
 });
 
@@ -194,7 +197,16 @@ function addAdminAlias(command, aliases){
   }
 }
 
+function getCommands(){
+  return totalCommands;
+}
+
 client.login(process.env.DISCORD_TOKEN).catch((err) => {
   console.error('Failed to log in:', err.message);
   process.exit(1);
 });
+
+module.exports = {
+  getCommands,
+  startTime
+}

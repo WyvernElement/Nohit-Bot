@@ -14,7 +14,7 @@ async function run(message, args, client, user) {
         return;
     }
     
-    
+    journey.Completed = !journey.Finished;
     journey.Finished = !journey.Finished; // need a way to communicate with the roles and stuff
 
     return message.reply(`Journey ${journey.ID} marked as ${journey.Finished

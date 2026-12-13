@@ -62,8 +62,6 @@ ${(comment.length > 0)
     parsed.review(flag, message.author.id, comment, review.id);
     await NohitService.nohitData.submitNohit(message.guildId, parsed);
 
-
-    await NohitService.updateJourneys(message.guildId);
     const journey = await NohitService.lookupByUser(message.guildId, parsed.UserID, parsed.Difficulty);
     const diff = NohitService.resolveDifficulty(message.guildId, parsed.Difficulty).base;
     const specialBoss = NohitService.resolveBoss(message.guildId, diff, parsed.Boss).special;

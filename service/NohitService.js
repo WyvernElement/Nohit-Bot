@@ -309,7 +309,7 @@ class NohitService {
         return list.filter((e, i) => map[i]);
     }
 
-    async stats(guildId){
+    async nohitStats(guildId){
         let Stats = {
             V: 0,
             DQ: 0,
@@ -319,43 +319,72 @@ class NohitService {
         };
         const Bosses = new Map();
         const Diffs = new Map();
+        const Users = new Map();
         for (const nohit of this.nohitData.nohits.get(guildId).values()){
+            const resolved = this.resolveDifficulty(guildId, nohit.Difficulty);
+            if (!resolved){
+                continue;
+            }
+
             if (!Bosses.has(nohit.Boss)){
                 Bosses.set(nohit.Boss,{
                     V: 0,
                     DQ: 0,
                     P: 0,
                     D: 0,
+                    T: 0,
+                    Special: resolved.base.special
+                });
+            }
+            if (!Users.has(nohit.UserID)){
+                Users.set(nohit.UserID,{
+                    V: 0,
                     T: 0
                 });
             }
             const boss = Bosses.get(nohit.Boss);
-            if (!Diffs.has(nohit.Difficulty)){
-                Diffs.set(nohit.Difficulty,{
-                    V: 0,
-                    DQ: 0,
-                    P: 0,
-                    D: 0,
-                    T: 0
-                });
+            const user = Users.get(nohit.UserID);
+            for (const name of resolved.standard.split("-")){
+                if (!Diffs.has(name)){
+                    Diffs.set(name, {
+                        V: 0,
+                        DQ: 0,
+                        P: 0,
+                        D: 0,
+                        T: 0
+                    });
+                }
+                const diff = Diffs.get(name);
+                switch (nohit.Verification){
+                    case "Verified":
+                        diff.V++;
+                        break;
+                    case "Disqualified":
+                        diff.DQ++;
+                        break;
+                    case "Pending":
+                        diff.P++;
+                        break;
+                }
+                
+                if (nohit.UserComment != "Deleted"){
+                    diff.T++;
+                }
             }
-            const diff = Diffs.get(nohit.Difficulty);
 
             switch (nohit.Verification){
                 case "Verified":
                     Stats.V++;
                     boss.V++;
-                    diff.V++;
+                    user.V++
                     break;
                 case "Disqualified":
                     Stats.DQ++;
                     boss.DQ++;
-                    diff.DQ++;
                     break;
                 case "Pending":
                     Stats.P++;
                     boss.P++;
-                    diff.P++;
                     break;
             }
             
@@ -364,11 +393,54 @@ class NohitService {
             }
             else{
                 boss.T++;
-                diff.T++;
             }
             Stats.T++;
+            user.T++;
         }
-        return { Stats, Bosses, Diffs }
+        return { Stats, Diffs, Bosses, Users }
+    }
+
+    async journeyStats(guildId){
+        let Stats = {
+            T: 0,
+            C: 0,
+            F: 0,
+            P: 0,
+        };
+        const Diffs = new Map();
+        for (const journey of this.nohitData.journeys.get(guildId).values()){
+            const diffObj = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
+            if (!diffObj){
+                continue;
+            }
+
+            if (!Diffs.has(journey.Difficulty)){
+                Diffs.set(journey.Difficulty,{
+                    T: 0,
+                    C: 0,
+                    F: 0
+                });
+            }
+            const diff = Diffs.get(journey.Difficulty);
+
+            Stats.T += journey.SpecialIDs.length;
+            Stats.C += journey.SpecialIDs.length;
+            Stats.T++;
+            diff.T++;
+            Stats.P += journey.NohitIDs.length / diffObj.bosses.length;
+            
+            if (journey.Completed){
+                Stats.C++;
+                diff.C++;
+
+                if (journey.Finished){
+                    Stats.F++;
+                    diff.F++;
+                }
+            }
+        }
+        Stats.P *= 10000/Stats.T;
+        return { Stats, Diffs }
     }
 
     async totalNohits(guildId){
@@ -647,6 +719,35 @@ class NohitService {
         id: nohit.ID};
     }
 
+    async portUserData(guild, userObj, newID){
+        if (userObj.OwnedNohits.size === 0){
+            return;
+        }
+        const oldID = userObj.ID;
+        await this.userData.removeUser(guild, oldID);
+        userObj.ID = newID;
+        await this.userData.addUser(guild, newID, userObj);
+
+        for (const id of userObj.OwnedNohits.values()){
+            const journey = await this.lookupJourney(guild, id);
+            journey.UserID = newID;
+            this.nohitData.updateJourney(guild, journey);
+            for (const nohitId of journey.NohitIDs){
+                const nohit = await this.lookup(guild, nohitId);
+                nohit.UserID = newID;
+                this.nohitData.submitNohit(guild, nohit);
+            }
+            for (const specialId of journey.SpecialIDs){
+                const nohit = await this.lookup(guild, specialId);
+                nohit.UserID = newID;
+                this.nohitData.submitNohit(guild, nohit);
+            }
+        }
+
+        this.nohitData.saveJourneys(guild);
+        this.nohitData.saveNohits(guild);
+        this.userData.saveUsers(guild);
+    }
 }
 const service = new NohitService();
 ModerationService.userData = service.userData;

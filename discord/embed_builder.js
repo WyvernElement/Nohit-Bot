@@ -209,6 +209,22 @@ async function commands(judge, admin){
 
 
 
+async function buildStatsEmbed(journeyStats, timeStats, nohitStats){
+    const embed = new EmbedBuilder()
+    .setColor(0x00ffff)
+    .setTitle(`Nohit Submission Stats`)
+    .setDescription(`Statistics for the current nohit database`)
+    .addFields(
+        { name: "Journey Stats", value: journeyStats, inline: true },
+        { name: "Time Stats", value: timeStats, inline: true },
+        { name: "Nohit Stats", value: nohitStats, inline: true });
+    return embed;
+}
+
+
+
+
+
 async function buildAliasesEmbed(rDifficulty, aliasV){
     const embed = new EmbedBuilder()
     .setColor(0x00ffff)
@@ -245,4 +261,4 @@ function compareBosses(a, b){
 }
 
 
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildAliasesEmbed};
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed};
