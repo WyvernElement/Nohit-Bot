@@ -46,12 +46,17 @@ class NohitService {
         return nohit;
     }
 
-    async lookupByBoss(guildId, userId, difficulty, boss){
+    async findIdentifiers(guildId, difficulty, boss){
         const resolved = this.resolveDifficulty(guildId, difficulty);
         const difficultyName = resolved ? resolved.standard : difficulty;
         const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
-        const bossName = resolvedBoss?.textName ?? boss;
-        const nohit = await this.nohitData.getNohitByData(guildId, userId, difficultyName, bossName);
+        const bossName = resolvedBoss?.textName ?? this.nohitData.getBoss(guildId, this.nohitData.getBoss(guildId, boss)) ?? boss;
+        return { Difficulty: difficultyName, Boss: bossName };
+    }
+
+    async lookupByBoss(guildId, userId, difficulty, boss){
+        const { Difficulty, Boss } = await this.findIdentifiers(guildId, difficulty, boss);
+        const nohit = await this.nohitData.getNohitByData(guildId, userId, Difficulty, Boss);
         return nohit;
     }
 
@@ -61,11 +66,8 @@ class NohitService {
     }
     
     async lookupDQByBoss(guildId, difficulty, boss){
-        const resolved = this.resolveDifficulty(guildId, difficulty);
-        const difficultyName = resolved ? resolved.standard : difficulty;
-        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
-        const bossName = resolvedBoss?.textName ?? boss;
-        const nohit = await this.nohitData.getDQByData(guildId, difficultyName, bossName);
+        const { Difficulty, Boss } = await this.findIdentifiers(guildId, difficulty, boss);
+        const nohit = await this.nohitData.getDQByData(guildId, Difficulty, Boss);
         return nohit;
     }
 
@@ -153,20 +155,14 @@ class NohitService {
     }
 
     async catalogue(guildId, difficulty, boss, count, verified){
-        const resolved = this.resolveDifficulty(guildId, difficulty);
-        const difficultyName = resolved ? resolved.standard : difficulty;
-        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
-        const bossName = resolvedBoss?.textName ?? this.nohitData.getBoss(guildId, boss) ?? boss;
-        const nohitCatalogue = await this.nohitData.catalogue(guildId, difficultyName, bossName, count, verified);
+        const { Difficulty, Boss } = await this.findIdentifiers(guildId, difficulty, boss);
+        const nohitCatalogue = await this.nohitData.catalogue(guildId, Difficulty, Boss, count, verified);
         return nohitCatalogue;
     }
 
     async catalogueDQs(guildId, difficulty, boss, count){
-        const resolved = this.resolveDifficulty(guildId, difficulty);
-        const difficultyName = resolved ? resolved.standard : difficulty;
-        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
-        const bossName = resolvedBoss?.textName ?? this.nohitData.getBoss(guildId, boss) ?? boss;
-        const nohitCatalogue = await this.nohitData.catalogueDQs(guildId, difficultyName, bossName, count);
+        const { Difficulty, Boss } = await this.findIdentifiers(guildId, difficulty, boss);
+        const nohitCatalogue = await this.nohitData.catalogueDQs(guildId, Difficulty, Boss, count);
         return nohitCatalogue;
     }
 
@@ -708,6 +704,7 @@ class NohitService {
         }
         const boss = new Boss(trimmedBossName, progressionOrder, textName.trim());
         difficulty.addBoss(boss);
+        this.nohitData.addAlias(guildId, boss.name, boss.textName);
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }

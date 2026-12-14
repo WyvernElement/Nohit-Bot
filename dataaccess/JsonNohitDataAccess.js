@@ -233,7 +233,9 @@ class JsonNohitDataAccess {
     }
 
     getBoss(guildId, alias){
-        return this.aliases.get(guildId).get(alias.toLowerCase());
+        if (alias){
+            return this.aliases.get(guildId).get(alias.toLowerCase());
+        }
     }
 
     getDifficulty(guildId, name){

@@ -8,10 +8,8 @@ const Description = "Finds a random nohit for you to gaze upon!";
 async function run(message, args, client, user){
     const parsed = parseForKeywords(message.guildId, args);
 
-    if (parsed.Boss && !parsed.Diff){
-        return message.reply(user.getResponse("lfdb"));
-    }
-    const bossName = parsed.Boss?.textName;
+    const alias = NohitService.nohitData.getBoss(message.guildId, parsed.Boss?.name);
+    const bossName = parsed.Boss?.textName ?? NohitService.nohitData.getBoss(message.guildId, alias) ?? alias;
     const verif = parseVerification(args[0]);
     const filteredNohits = NohitService.nohitData.nohits.get(message.guildId).values().filter((e) => 
         e.UserComment != "Deleted" && e.UserID != 0 &&
@@ -19,8 +17,11 @@ async function run(message, args, client, user){
         (parsed.Diff ? e.Difficulty === parsed.Diff : true) &&
         (verif ? e.Verification === verif : true)
     ).toArray();
+    const nohitArray = (filteredNohits.length === 0)
+        ? NohitService.nohitData.nohits.get(message.guildId).values().toArray()
+        : filteredNohits;
 
-    const replyPayload = await buildNohitEmbed(filteredNohits[Math.floor(Math.random() * filteredNohits.length)], message.guild.id);
+    const replyPayload = await buildNohitEmbed(nohitArray[Math.floor(Math.random() * nohitArray.length)], message.guild.id);
     return message.reply({embeds: [replyPayload]});
 }
 

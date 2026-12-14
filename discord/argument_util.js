@@ -67,10 +67,9 @@ function parseForKeywords(guild, args, skipBoss){
             boss = boss.b;
         }
         else if (args[0]){
-            boss = { name: args[0], fail: true };
+            boss = { name: args.join(" "), fail: true };
         }
     }
-
     return { ID, num, Diff: dif, DiffObj: difObj, Boss: boss};
 }
 
