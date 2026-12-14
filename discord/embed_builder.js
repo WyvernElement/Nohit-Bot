@@ -6,7 +6,8 @@ const NohitService = require("../service/NohitService.js");
 const {v, dq} = require("../discord/emoji_util");
 
 const { EmbedBuilder} = require('discord.js');
-const {formatTimestamp} = require("./time_util");
+const { formatTimestamp } = require("./time_util");
+const { getAliases } = require("../index.js");
 
 
 
@@ -63,14 +64,14 @@ async function getFooter(nohit, guildId){
 
 
 
-async function buildCatalogueEmbed (guildId, nohits, verified){
+async function buildCatalogueEmbed (guildId, nohits, verified, disqualified){
     //takes in array of nohits, returns embed
     const bossName = nohits[0].Boss;
     const difficultyName = nohits[0].Difficulty;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
-        .setTitle(`${bossName} on ${difficultyName}`)
-        .setDescription(`Here are ${nohits.length} of the latest nohits for ${bossName} on ${difficultyName}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
+        .setTitle(`${bossName}${(disqualified) ? " Disqualifications" : ""} on ${difficultyName}`)
+        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName} on ${difficultyName}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
         .addFields(await constructFields(guildId, nohits, verified));
     return embed;
 }
@@ -158,24 +159,32 @@ async function reorder(fields){
     const order = [
         "submit",                   "review",
         "requestreview",            "judgerecomment",
-        "lookup",                   "delete",
-        "progress",                 "addalias",
-        "remaining",                "togglesubmissions",
-        "document",                 "allowmodifier",
-        "recomment",
+        "lookup",                   "completejourney",
+        "lookupdq",                 "ignorejourney",
+        "progress",                 "delete",
+        "remaining",                "addalias",
+        "changerole",               "removealias",
+        "document",                 "togglesubmissions",
+        "recomment",                "allowmodifier",
+        "journeycomment",
         "removerequest",
         "playlist",
         "overview",
+        "leaderboard",
         "catalogue",
+        "cataloguedqs",
         "catalogueall",
+        "dqblacklist",
+        "queue",
         "random",
         "timeline",
         "veterans",
+        "aliases",
         "nohitstats"
     ];
     const reorder = order;
     for (const item of fields){
-        const index = order.indexOf(item.name);
+        const index = order.indexOf(item.name.split(" ")[0]);
         if (index === -1){
             item.value = "No index provided"
             reorder.push(item);
@@ -192,10 +201,13 @@ async function commands(judge, admin){
     const commandDir = path.join(__dirname, folder);
     const fields = [];
     for (const dir of fs.readdirSync(commandDir)){
-        const name = path.parse(path.join(commandDir, dir)).name
+        let name = path.parse(path.join(commandDir, dir)).name
         const blacklist = ["admin", "judging", "help", "joke"]
         if (!blacklist.includes(name)){
             const command  = require(folder + name);
+            if (getAliases(name)){
+                name += " - " + [...getAliases(name)].join(", ")
+            }
             fields.push({
                 name: name,
                 value: command.Description ?? "No description provided"
@@ -203,6 +215,22 @@ async function commands(judge, admin){
         }
     }
     return fields;
+}
+
+
+
+
+
+async function buildStatsEmbed(journeyStats, timeStats, nohitStats){
+    const embed = new EmbedBuilder()
+    .setColor(0x00ffff)
+    .setTitle(`Nohit Submission Stats`)
+    .setDescription(`Statistics for the current nohit database`)
+    .addFields(
+        { name: "Journey Stats", value: journeyStats, inline: true },
+        { name: "Time Stats", value: timeStats, inline: true },
+        { name: "Nohit Stats", value: nohitStats, inline: true });
+    return embed;
 }
 
 
@@ -245,4 +273,140 @@ function compareBosses(a, b){
 }
 
 
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildAliasesEmbed};
+
+
+
+async function buildBoardEmbed(totalNohits, verifiedNohits, page, id){
+    if (!Number.isFinite(page)){
+        page = undefined;
+    }
+    const embed = new EmbedBuilder()
+    .setColor(0xFFD700)
+    .setTitle(`Leaderboard`)
+    .setDescription("Use `!lb #` to see any page of the leaderboard!")
+    .addFields(boardFields(totalNohits, verifiedNohits, page, id))
+    .setFooter({text: "Better get to nohitting!"});
+    return embed;
+}
+
+function boardFields(total, verified, page, id){
+    const pageLength = 15;
+    const offset = page
+        ? { t: Math.min(--page, Math.ceil(total.length / pageLength) - 1) * pageLength,
+            v: Math.min(page, Math.ceil(total.length / pageLength) - 1) * pageLength }
+
+        : { t: Math.floor(total.findIndex(e => e[0] === id) / pageLength) * pageLength,
+            v: Math.floor(verified.findIndex(e => e[0] === id) / pageLength) * pageLength,
+        };
+    
+        console.log(offset);
+
+    let totalPage = "";
+    for (let i = offset.t; i < offset.t + pageLength; i++){
+        if(total.length <= i){
+            break;
+        }
+        const num = total[i][1].T;
+        const userId = total[i][0];
+        if (userId === id){
+            totalPage += `**${i + 1}. ${emoji(i + 1)} <@${userId}> - [${num}]\n**`;
+        }
+        else{
+            totalPage += `${i + 1}. ${emoji(i + 1)} <@${userId}> - *[${num}]*\n`;
+        }
+    }
+    let verifiedPage = "";
+    for (let i = offset.v; i < offset.v + pageLength; i++){
+        if(verified.length <= i){
+            break;
+        }
+        const num = verified[i][1].V;
+        const userId = total[i][0];
+        if (userId === id){
+            verifiedPage += `**${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - [${num}]**\n`;
+        }
+        else{
+            verifiedPage += `${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - *[${num}]*\n`;
+        }
+    }
+
+    const fields = [
+        {
+            name: "Total nohits submitted",
+            value: totalPage,
+            inline: true
+        },
+        {
+            name: "Total nohits verified",
+            value: verifiedPage,
+            inline: true
+        }
+    ]
+
+    return fields;
+}
+
+function emoji(value){
+    if (value > 500){
+        return "";
+    }
+    else if (value > 250){
+        return ":beginner:";
+    }
+    else if (value > 200){
+        return ":sparkling_heart:";
+    }
+    else if (value > 150){
+        return ":stars:";
+    }
+    else if (value > 100){
+        return ":cloud_lightning:";
+    }
+    else if (value > 90){
+        return ":dvd:";
+    }
+    else if (value > 80){
+        return ":cd:";
+    }
+    else if (value > 70){
+        return ":dvd:";
+    }
+    else if (value > 60){
+        return ":up:";
+    }
+    else if (value > 50){
+        return ":ribbon:";
+    }
+    else if (value > 40){
+        return ":mirror_ball:";
+    }
+    else if (value > 30){
+        return ":magic_wand:";
+    }
+    else if (value > 20){
+        return ":reminder_ribbon:";
+    }
+    else if (value > 15){
+        return ":phoenix:";
+    }
+    else if (value > 10){
+        return ":gem:";
+    }
+    else if (value > 5){
+        return ":heart_on_fire:";
+    }
+    switch (value){
+        case 5:
+        case 4:
+            return ":dizzy:";
+        case 3:
+            return ":third_place:";
+        case 2:
+            return ":second_place:";
+        case 1:
+            return ":first_place:";
+    }
+}
+
+
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed, buildBoardEmbed};

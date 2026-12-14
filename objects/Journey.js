@@ -22,6 +22,7 @@ class Journey{
         this.DQ = 0;
         this.Pending = 0;
         this.Completed = false;
+        this.Finished = false;
         this.Comment = "";
     }
 

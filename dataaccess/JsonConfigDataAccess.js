@@ -36,6 +36,10 @@ class JsonConfigDataAccess {
         return this.config.get(guildId);
     }
 
+    async getConfigs(){
+        return this.config.entries();
+    }
+
     async setConfig(guildId, newConfig){
         this.config.set(guildId, newConfig);
         await this.saveConfig();

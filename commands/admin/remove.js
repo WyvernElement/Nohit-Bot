@@ -1,5 +1,5 @@
 const NohitService = require("../../service/NohitService.js");
-const ModerationService = require("../../service/ModerationService");
+const ModerationService = require("../../service/ModerationService.js");
 
 
 

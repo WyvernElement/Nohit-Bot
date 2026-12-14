@@ -1,5 +1,5 @@
 const NohitService = require("../../service/NohitService.js");
-const ModerationService = require("../../service/ModerationService");
+const ModerationService = require("../../service/ModerationService.js");
 
 function parseBoolean(value) {
     const normalized = String(value).trim().toLowerCase();

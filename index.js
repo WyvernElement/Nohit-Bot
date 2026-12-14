@@ -1,9 +1,12 @@
 require('dotenv').config();
-const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType} = require('discord.js');
-const cron  = require('node-cron');
+const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, MessageType} = require('discord.js');
+const cron = require('node-cron');
+const zip = require('zip-a-folder');
+const fs = require("fs");
 const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
+const DiscordService = require("./service/DiscordService.js");
 const { messageInteractions } = require("./discord/interactions");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers], partials: [ Partials.Channel ]});
@@ -33,7 +36,19 @@ client.on('clientReady', () => {
       }
     }
   })
+
+  cron.schedule('0 0 * * 0', async () => {
+    const configs = await ModerationService.getConfigs();
+    for (const [guild, config] of configs){
+      const dir = './Data/' + guild;
+      await zip.zip(dir + '/Backup', dir + '/Backup.zip');
+      await DiscordService.sendFileInChannel(config.databaseBackupChannel, [{ attachment: dir + '/Backup.zip', name: 'Backup.zip'}]);
+      fs.unlinkSync(dir + '/Backup.zip');
+    }
+  })
 });
+
+let aliasConnector = new Map();
 
 const COMMANDS = new Map();
 addAlias("help", "h");
@@ -53,10 +68,14 @@ addAlias("removerequest", ["rrr"]);
 addAlias("playlist", ["pl", "addplaylist"]);
 addAlias("journeycomment", ["jcommment", "jc"]);
 addAlias("recomment", ["rewritecomment", "rc"]);
+addAlias("lookupdq", ["ldq", "dql"]);
 addAlias("catalogue", ["cat"]);
 addAlias("catalogueall", ["catall"]);
+addAlias("cataloguedqs", ["catdqs", "catdq"]);
+addAlias("dqblacklist", ["dqb", "blacklist"]);
 addAlias("veterans", "v");
 addAlias("changerole", ["cr"]);
+addAlias("leaderboard", ["lb"]);
 
 const JUDGING = new Map();
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
@@ -65,15 +84,9 @@ addJudgeAlias("delete", "d");
 addJudgeAlias("ignorejourney", ["ij", "ignore"]);
 addJudgeAlias("completejourney", ["cj"]);
 addJudgeAlias("addalias", ["aa"]);
+addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
-addJudgeAlias("togglemisc", ["tm"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
-addJudgeAlias("createdifficulty", ["cd"]);
-addJudgeAlias("remove");
-addJudgeAlias("copydifficulty", ["cpd"]);
-addJudgeAlias("addboss", ["ab"]);
-addJudgeAlias("associaterole", ["ar"]);
-addJudgeAlias("associatespecialrole", ["asr"]);
 
 const ADMIN = new Map();
 addAdminAlias("config");
@@ -81,7 +94,16 @@ addAdminAlias("addreviewchannel", ["arc"]);
 addAdminAlias("setup");
 addAdminAlias("port");
 addAdminAlias("astra");
+addAdminAlias("createdifficulty", ["cd"]);
+addAdminAlias("copydifficulty", ["cpd"]);
+addAdminAlias("addboss", ["ab"]);
+addAdminAlias("togglemisc", ["tm"]);
+addAdminAlias("remove");
+addAdminAlias("associaterole", ["ar"]);
+addAdminAlias("associatespecialrole", ["asr"]);
 
+let totalCommands = 0;
+const startTime = new Date();
 
 service.setClient(client);
 client.on('messageCreate', async (message) => {
@@ -150,6 +172,7 @@ client.on('messageCreate', async (message) => {
         try{
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);
+            totalCommands++;
         }
         catch(err){
             console.log(err);
@@ -157,9 +180,9 @@ client.on('messageCreate', async (message) => {
       }
     }
 
-    if (message.mentions.has(client.user, { ignoreEveryone: true })) {
+    if (message.mentions.has(client.user, { ignoreEveryone: true }) && !message.reference && message.type != MessageType.Reply) {
       messageInteractions(message, client, user);
-  }
+    }
   }
 });
 
@@ -174,6 +197,7 @@ function addAlias(command, aliases){
       COMMANDS.set(alias, command);
     }
   }
+  aliasConnector.set(command, aliases);
 }
 
 function addJudgeAlias(command, aliases){
@@ -183,6 +207,7 @@ function addJudgeAlias(command, aliases){
       JUDGING.set(alias, command);
     }
   }
+  aliasConnector.set(command, aliases);
 }
 
 function addAdminAlias(command, aliases){
@@ -192,9 +217,24 @@ function addAdminAlias(command, aliases){
       ADMIN.set(alias, command);
     }
   }
+  aliasConnector.set(command, aliases);
+}
+
+function getCommands(){
+  return totalCommands;
+}
+
+function getAliases(key){
+  return aliasConnector.get(key);
 }
 
 client.login(process.env.DISCORD_TOKEN).catch((err) => {
   console.error('Failed to log in:', err.message);
   process.exit(1);
 });
+
+module.exports = {
+  getCommands,
+  getAliases,
+  startTime
+}

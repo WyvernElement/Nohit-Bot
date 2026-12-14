@@ -13,7 +13,8 @@ class JsonNohitDataAccess {
         difficultiesJsonPath = "/Backup/DifficultiesData.json",
         aliasesJsonPath = "/Backup/AliasesData.json",
         rrJsonPath = "/Backup/NohitsToReview.json",
-        completeJsonPath = "/Backup/CompleteJourneys.json"
+        completeJsonPath = "/Backup/CompleteJourneys.json",
+        dqsJsonPath = "/Backup/DQArchive.json"
     ) {
         this.dataFolderPath = dataFolderPath;
         this.nohitsJsonPath = nohitsJsonPath;
@@ -22,12 +23,14 @@ class JsonNohitDataAccess {
         this.aliasesJsonPath = aliasesJsonPath;
         this.rrJsonPath = rrJsonPath;
         this.completeJsonPath = completeJsonPath;
+        this.dqsJsonPath = dqsJsonPath;
         this.nohits = this.importNohits();
         this.journeys = this.importJourneys();
         this.difficulties = this.importDifficulties();
         this.aliases = this.importMap(this.aliasPath, "alias", "boss");
         this.rrNohits = this.importMap(this.rrPath, "id", "message");
         this.completedJourneys = this.importArray(this.completePath);
+        this.dqs = this.importArray(this.dqsPath);
     }
 
     getSubfolders(){
@@ -62,6 +65,10 @@ class JsonNohitDataAccess {
 
     completePath(id, item){
         return path.join(item.dataFolderPath, id, item.completeJsonPath);
+    }
+
+    dqsPath(id, item){
+        return path.join(item.dataFolderPath, id, item.dqsJsonPath);
     }
 
 
@@ -191,7 +198,7 @@ class JsonNohitDataAccess {
 
     async buildJourneysFromNohitBotv2(guildId){
         for (const [id, nohit] of this.nohits.get(guildId)){
-            let journey = await this.getJourneyByData(guildId, nohit.UserID, nohit.Difficulty)
+            let journey = await this.getJourneyByData(guildId, nohit.UserID, nohit.Difficulty, true)
             if (journey === undefined) {
                 journey = new Journey(this.journeys.get(guildId).size + 1, nohit.UserID, nohit.Difficulty);
             }
@@ -220,8 +227,15 @@ class JsonNohitDataAccess {
         this.saveAliases(guildId);
     }
 
+    removeAlias(guildId, alias){
+        this.aliases.get(guildId).delete(alias);
+        this.saveAliases(guildId);
+    }
+
     getBoss(guildId, alias){
-        return this.aliases.get(guildId).get(alias);
+        if (alias){
+            return this.aliases.get(guildId).get(alias.toLowerCase());
+        }
     }
 
     getDifficulty(guildId, name){
@@ -244,6 +258,20 @@ class JsonNohitDataAccess {
 
     async submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
+    }
+
+    async archiveDQ(guildId, nohit){
+        this.dqs.get(guildId).push(structuredClone(nohit));
+        this.saveDQs(guildId);
+    }
+
+    async archiveDQs(guildId){
+        for (const nohit of this.nohits.get(guildId).values()){
+            if (nohit.Verification === "Disqualified"){
+                this.dqs.get(guildId).push(nohit);
+            }
+        }
+        this.saveDQs(guildId);
     }
 
     async deleteNohit(guildId, nohit){
@@ -277,6 +305,29 @@ class JsonNohitDataAccess {
             }
         }
         return match;
+    }
+
+    async getDQ(guildId, id){
+        const numericId = Number(id);
+        return this.dqs.get(guildId).findLast(e => e.ID === numericId);
+    }
+
+    async getDQByData(guildId, difficulty, boss){
+        const filtered = this.dqs.get(guildId).filter(e => e.Boss === boss && e.Difficulty === difficulty)
+        const match = filtered.sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
+        return match[0];
+    }
+
+    async filterDQs(guildId, num, diff, boss){
+        let guildDQs = this.dqs.get(guildId)
+        if (diff){
+            guildDQs = guildDQs.filter(e => e.Difficulty != diff || e.Boss != boss);
+        }
+        else{
+            guildDQs = guildDQs.filter(e => e.ID != num && e.UserID != num);
+        }
+        this.dqs.set(guildId, guildDQs);
+        this.saveDQs(guildId);
     }
 
     async getReview(guildId, id){
@@ -317,6 +368,13 @@ class JsonNohitDataAccess {
         }
         nohitsFound.sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
         return nohitsFound.slice(0, count);
+    }
+
+    catalogueDQs(guildId, difficulty, boss, count){
+        const dqsFound = this.dqs.get(guildId)
+            .filter(e => e.Difficulty === difficulty && e.Boss === boss)
+            .sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
+        return dqsFound.slice(0, count);
     }
 
     async getJourney(guildId, id) {
@@ -395,14 +453,16 @@ class JsonNohitDataAccess {
         await this.saveJourneys(guildId);
     }
 
-    async getJourneyByData(guildId, userId, difficulty){
+    async getJourneyByData(guildId, userId, difficulty, skipSave){
         for (const journey of this.journeys.get(guildId).values()) {
             const sameUser = String(journey.UserID) === String(userId);
             const sameDifficulty = journey.Difficulty === difficulty;
             if (sameUser && sameDifficulty) {
-                const fixed = await this.fixJourney(guildId, journey.ID);
-                await this.saveJourneys(guildId);
-                return fixed;
+                const fixedJourney = await this.fixJourney(guildId, journey.ID);
+                if (!skipSave){
+                    await this.saveJourneys(guildId);
+                }
+                return fixedJourney;
             }
         }
         return undefined;
@@ -446,6 +506,21 @@ class JsonNohitDataAccess {
         return this.nohits.get(guildId).size;
     }
 
+    async reformatBackup(guildId){
+        try{
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/ChenRolePaused.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/Debug.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/IgnoredJourneys.json"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/JoeyRolePaused.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/PlaylistsData.json"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/Token.txt"));
+            fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/UserLanguagePairs.json"));
+        }
+        catch(err){
+            console.log(err);
+        }
+    }
+
     async saveNohits(guildId){
         const items = Array.from(this.nohits.get(guildId).values());
         fs.writeFileSync(this.nohitPath(guildId), JSON.stringify(items, null, 2));
@@ -474,6 +549,11 @@ class JsonNohitDataAccess {
     async saveCompleteJourneys(guildId){
         const items = this.completedJourneys.get(guildId);
         fs.writeFileSync(this.completePath(guildId, this), JSON.stringify(items, null, 2));
+    }
+    
+    async saveDQs(guildId){
+        const items = this.dqs.get(guildId);
+        fs.writeFileSync(this.dqsPath(guildId, this), JSON.stringify(items, null, 2));
     }
 
 }
