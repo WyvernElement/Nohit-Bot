@@ -27,7 +27,7 @@ async function run(message, args, client, user) {
         return message.reply("This journey's already been completely judged, go find a different one.");
     }
     if (parsed.UserID === message.author.id){
-        return message.reply("You can't judge your own nohits lol");
+        //return message.reply("You can't judge your own nohits lol");
     }
 
     const member = await DiscordService.getMember(parsed.UserID);
@@ -43,10 +43,10 @@ async function run(message, args, client, user) {
     }
 
 
-
+    let joke = args[0].includes("j");
     const flag = parseVerification(args.shift());
     if (!flag){
-        return message.reply("To judge a nohit use v or dq. Or, I guess, the long forms, if you're weird")
+        return message.reply("To judge a nohit use v/real or dq. Or, I guess, the long forms, if you're weird")
     }
 
 
@@ -61,6 +61,10 @@ ${(comment.length > 0)
 
     parsed.review(flag, message.author.id, comment, review.id);
     await NohitService.nohitData.submitNohit(message.guildId, parsed);
+
+    if (!ver && !joke){
+        joke = !(await NohitService.archiveDQ(message.guildId, parsed));
+    }
 
     const journey = await NohitService.lookupByUser(message.guildId, parsed.UserID, parsed.Difficulty);
     const diff = NohitService.resolveDifficulty(message.guildId, parsed.Difficulty).base;
@@ -85,7 +89,7 @@ ${(comment.length > 0)
             const next = await findNext(message.guildId, journey);
             judge.Next = next?.ID;
 
-            return message.reply(`Nohit **${parsed.ID}** reviewed!${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            return message.reply(`Nohit **${parsed.ID}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
     }
 }
@@ -141,7 +145,7 @@ async function parseNohit(guild, args, author){
         if (next.includes(args[0].toLowerCase())){
             args.shift();                
         }
-        const verific = ["v", "verification", "d", "dq", "disqualified"]
+        const verific = ["v", "verification", "d", "dq", "jdq", "disqualified", "jokedisqualified"]
         if (verific.includes(args[0].toLowerCase())){
             if (nextNohit.Verification != "Pending"){
                 return await findNext(guild, journey) ?? { completed: true };
@@ -174,7 +178,7 @@ function parseVerification(key){
     if ("verified".includes(key.toLowerCase()) || "real".includes(key.toLowerCase())){
         return "Verified";
     }
-    if ("disqualified".includes(key.toLowerCase()) || "dq" === key.toLowerCase()){
+    if ("jokedisqualified".includes(key.toLowerCase()) || "jdq".includes(key.toLowerCase())){
         return "Disqualified";
     }
     return undefined;

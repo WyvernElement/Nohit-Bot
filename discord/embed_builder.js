@@ -64,14 +64,14 @@ async function getFooter(nohit, guildId){
 
 
 
-async function buildCatalogueEmbed (guildId, nohits, verified){
+async function buildCatalogueEmbed (guildId, nohits, verified, disqualified){
     //takes in array of nohits, returns embed
     const bossName = nohits[0].Boss;
     const difficultyName = nohits[0].Difficulty;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
-        .setTitle(`${bossName} on ${difficultyName}`)
-        .setDescription(`Here are ${nohits.length} of the latest nohits for ${bossName} on ${difficultyName}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
+        .setTitle(`${bossName}${(disqualified) ? " Disqualifications" : ""} on ${difficultyName}`)
+        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName} on ${difficultyName}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
         .addFields(await constructFields(guildId, nohits, verified));
     return embed;
 }
@@ -160,18 +160,21 @@ async function reorder(fields){
         "submit",                   "review",
         "requestreview",            "judgerecomment",
         "lookup",                   "completejourney",
-        "progress",                 "ignorejourney",
-        "remaining",                "delete",
-        "changerole",               "addalias",
-        "document",                 "removealias",
-        "recomment",                "togglesubmissions",
-        "journeycomment",           "allowmodifier",
+        "lookupdq",                 "ignorejourney",
+        "progress",                 "delete",
+        "remaining",                "addalias",
+        "changerole",               "removealias",
+        "document",                 "togglesubmissions",
+        "recomment",                "allowmodifier",
+        "journeycomment",
         "removerequest",
         "playlist",
         "overview",
         "leaderboard",
         "catalogue",
+        "cataloguedqs",
         "catalogueall",
+        "dqblacklist",
         "queue",
         "random",
         "timeline",

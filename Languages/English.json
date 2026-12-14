@@ -58,6 +58,11 @@
     "jfnull1": "{0} submitted any nohits for that difficulty.",
     "jfnull2": "I cannot find anything under those identifiers. Try something else, I guess.",
 
+    "dqfnull": "Can't find any disqualified nohits matching that description.",
+    "dqfnull1": "No, sorry, I got nothing. That's kinda impressive, honestly.",
+    "dqfnull2": "No DQ'ed nohits for this boss? Hell yeah!\n...Sorry I can't show you anything, though.",
+    "dqfnull3": "Not... seeing anything, sorry. Try a different difficulty? Might be close enough.",
+
     "rrfi": "Lovely thought, but no, you can't submit someone else's nohits for review. At least I'm going to assume you're doing it out of benevolence. If not... well, I'd have to kill you.",
     "rrrfi": "You can't do that. Stop trying.",
     "rrfn": "Are you asking for a review on a boss you haven't done yet?",
@@ -65,6 +70,14 @@
     "rrrfnj": "Sorry, dear, that nohit doesn't seem to exist. Did you forget the user ID?",
     "rcfn": "You rewriting a comment from the future? Lemme know how that goes.",
     "rcfsn": "Points for being funny, but you're not allowed to change other people's comments.",
+    "dqma": "You blacklisting preemptively? Fair enough, I guess. Though, I'd just redo the nohit.\nUh. If I wasn't a discord bot, that is.\n\nWhat if I want to be a REAL boy? Or girl? Or even some mysterious third option?",
+    "dqmr": "Yeah, yeah, condition removed on the nohit you haven't even done,",
+    "dqva": "Uh, bit odd to blacklist something that's not disqualified, but I'm not here to judge!",
+    "dqvr": "Change your mind? Condition removed!",
+    "dqoo": "Successfully opted out from the DQ archive. All your existing DQs have been removed.",
+    "dqoi": "Successfully opted back into the DQ archive. All your existing DQs have been catalogued.",
+    "dqa": "Blacklist condition added. Any of your existing nohits matching its description have been removed.",
+    "dqr": "Blacklist condition removed. Any of your existing nohits matching its description have been readded.",
 
 
 
@@ -106,7 +119,7 @@
 
     "hi": "Heya!",
     "hi1": "Yeah, what's up?",
-    "hi2": "Er, nice to meet you.",
+    "hi2": "Nice to meet ya!",
     "hi3": "Hey",
     "hi4": "Well hi there."
 }

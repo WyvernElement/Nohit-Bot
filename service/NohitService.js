@@ -55,6 +55,63 @@ class NohitService {
         return nohit;
     }
 
+    async lookupDQ(guildId, id){
+        const nohit = await this.nohitData.getDQ(guildId, id);
+        return nohit;
+    }
+    
+    async lookupDQByBoss(guildId, difficulty, boss){
+        const resolved = this.resolveDifficulty(guildId, difficulty);
+        const difficultyName = resolved ? resolved.standard : difficulty;
+        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
+        const bossName = resolvedBoss?.textName ?? boss;
+        const nohit = await this.nohitData.getDQByData(guildId, difficultyName, bossName);
+        return nohit;
+    }
+
+    async addBlacklist(guildId, user, key, value){
+        const flag = user.addBlacklist(key, value);
+        await this.userData.addUser(guildId, user.ID, user);
+        this.userData.saveUsers(guildId);
+        if (flag){
+            if (Number.isFinite(Number(key))){
+                this.nohitData.filterDQs(guildId, key);
+            }
+            else{
+                this.nohitData.filterDQs(guildId, undefined, key, value);
+            }
+        }
+        else{
+            const nohit = await this.lookup(guildId, key) ?? await this.lookupByBoss(guildId, user.ID, key, value);
+            if (nohit && nohit.Verification === "Disqualified"){
+                this.nohitData.archiveDQ(guildId, nohit);
+            }
+        }
+        return flag;
+    }
+
+    async archiveOptOut(guildId, user){
+        user.archiveOptOut = !user.archiveOptOut;
+        await this.userData.addUser(guildId, user.ID, user);
+        this.userData.saveUsers(guildId);
+        if (user.archiveOptOut){
+            this.nohitData.filterDQs(guildId, user.ID);
+        }
+        else{
+            for (const jid of user.OwnedNohits.values()){
+                const journey = await this.lookupJourney(guildId, jid);
+                const ids = journey.NohitIDs.concat(journey.SpecialIDs);
+                for (const id of ids){
+                    const nohit = await this.lookup(guildId, id);
+                    if (nohit && nohit.Verification === "Disqualified"){
+                        this.nohitData.archiveDQ(guildId, nohit);
+                    }
+                }
+            }
+        }
+        return user.archiveOptOut;
+    }
+
     async lookupReview(guildId, id){
        return await this.nohitData.getReview(guildId, id);
     }
@@ -101,6 +158,15 @@ class NohitService {
         const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
         const bossName = resolvedBoss?.textName ?? this.nohitData.getBoss(guildId, boss) ?? boss;
         const nohitCatalogue = await this.nohitData.catalogue(guildId, difficultyName, bossName, count, verified);
+        return nohitCatalogue;
+    }
+
+    async catalogueDQs(guildId, difficulty, boss, count){
+        const resolved = this.resolveDifficulty(guildId, difficulty);
+        const difficultyName = resolved ? resolved.standard : difficulty;
+        const resolvedBoss = resolved ? this.resolveBoss(guildId, resolved.base, boss) : undefined;
+        const bossName = resolvedBoss?.textName ?? this.nohitData.getBoss(guildId, boss) ?? boss;
+        const nohitCatalogue = await this.nohitData.catalogueDQs(guildId, difficultyName, bossName, count);
         return nohitCatalogue;
     }
 
@@ -706,6 +772,17 @@ class NohitService {
             this.nohitData.addDifficulty(guildId, base);
             return base.isSubmittable;
         }
+    }
+
+    async archiveDQ(guildId, nohit){
+        const user = this.userData.getUser(guildId, nohit.UserID);
+        if (!user.archiveOptOut
+            && !user.archiveBlacklist.has(String(nohit.ID))
+            && user.archiveBlacklist.get(nohit.Difficulty) != nohit.Boss){
+            await this.nohitData.archiveDQ(guildId, nohit);
+            return true;
+        }
+        return false;
     }
 
     async judgeRecommentID(guildId, id, newComment, judgeId){

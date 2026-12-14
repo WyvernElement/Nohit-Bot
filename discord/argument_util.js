@@ -66,7 +66,7 @@ function parseForKeywords(guild, args, skipBoss){
             args.splice(boss.s, ++boss.e);
             boss = boss.b;
         }
-        else{
+        else if (args[0]){
             boss = { name: args[0], fail: true };
         }
     }

@@ -8,6 +8,8 @@ class User{
     ResponseTable = new Map();
     recentGuildId;
     roles = [];
+    archiveOptOut = false;
+    archiveBlacklist = new Map();
 
     constructor(id){
         this.ID = id
@@ -53,6 +55,17 @@ class User{
         return this.roles.includes(role);
     }
 
+    addBlacklist(key, value){
+        if (this.archiveBlacklist.has(key)){
+            this.archiveBlacklist.delete(key);
+            return false;
+        }
+        else{
+            this.archiveBlacklist.set(key, value);
+            return true;
+        }
+    }
+
     responseBehavior(key, args){
         let value = this.ResponseTable.get(key) ?? 0;
         let transArgs = args;
@@ -67,6 +80,7 @@ class User{
                 value = this.random(10);
                 break;
             case "lfsnarky":
+            case "dqfnull":
                 value = this.random(3);
                 break;
             case "nfnull":

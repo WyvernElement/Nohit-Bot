@@ -13,7 +13,8 @@ class JsonNohitDataAccess {
         difficultiesJsonPath = "/Backup/DifficultiesData.json",
         aliasesJsonPath = "/Backup/AliasesData.json",
         rrJsonPath = "/Backup/NohitsToReview.json",
-        completeJsonPath = "/Backup/CompleteJourneys.json"
+        completeJsonPath = "/Backup/CompleteJourneys.json",
+        dqsJsonPath = "/Backup/DQArchive.json"
     ) {
         this.dataFolderPath = dataFolderPath;
         this.nohitsJsonPath = nohitsJsonPath;
@@ -22,12 +23,14 @@ class JsonNohitDataAccess {
         this.aliasesJsonPath = aliasesJsonPath;
         this.rrJsonPath = rrJsonPath;
         this.completeJsonPath = completeJsonPath;
+        this.dqsJsonPath = dqsJsonPath;
         this.nohits = this.importNohits();
         this.journeys = this.importJourneys();
         this.difficulties = this.importDifficulties();
         this.aliases = this.importMap(this.aliasPath, "alias", "boss");
         this.rrNohits = this.importMap(this.rrPath, "id", "message");
         this.completedJourneys = this.importArray(this.completePath);
+        this.dqs = this.importArray(this.dqsPath);
     }
 
     getSubfolders(){
@@ -62,6 +65,10 @@ class JsonNohitDataAccess {
 
     completePath(id, item){
         return path.join(item.dataFolderPath, id, item.completeJsonPath);
+    }
+
+    dqsPath(id, item){
+        return path.join(item.dataFolderPath, id, item.dqsJsonPath);
     }
 
 
@@ -251,6 +258,20 @@ class JsonNohitDataAccess {
         this.nohits.get(guildId).set(nohit.ID, nohit);
     }
 
+    async archiveDQ(guildId, nohit){
+        this.dqs.get(guildId).push(structuredClone(nohit));
+        this.saveDQs(guildId);
+    }
+
+    async archiveDQs(guildId){
+        for (const nohit of this.nohits.get(guildId).values()){
+            if (nohit.Verification === "Disqualified"){
+                this.dqs.get(guildId).push(nohit);
+            }
+        }
+        this.saveDQs(guildId);
+    }
+
     async deleteNohit(guildId, nohit){
         nohit.UserID = 0;
         nohit.Boss = "Deleted";
@@ -282,6 +303,28 @@ class JsonNohitDataAccess {
             }
         }
         return match;
+    }
+
+    async getDQ(guildId, id){
+        const numericId = Number(id);
+        return this.dqs.get(guildId).findLast(e => e.ID === numericId);
+    }
+
+    async getDQByData(guildId, difficulty, boss){
+        const match = this.dqs.get(guildId).findLast(e => e.Boss === boss && e.Difficulty === difficulty);
+        return match;
+    }
+
+    async filterDQs(guildId, num, diff, boss){
+        let guildDQs = this.dqs.get(guildId)
+        if (diff){
+            guildDQs = guildDQs.filter(e => e.Difficulty != diff || e.Boss != boss);
+        }
+        else{
+            guildDQs = guildDQs.filter(e => e.ID != num && e.UserID != num);
+        }
+        this.dqs.set(guildId, guildDQs);
+        this.saveDQs(guildId);
     }
 
     async getReview(guildId, id){
@@ -322,6 +365,13 @@ class JsonNohitDataAccess {
         }
         nohitsFound.sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
         return nohitsFound.slice(0, count);
+    }
+
+    catalogueDQs(guildId, difficulty, boss, count){
+        const dqsFound = this.dqs.get(guildId)
+            .filter(e => e.Difficulty === difficulty && e.Boss === boss)
+            .sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
+        return dqsFound.slice(0, count);
     }
 
     async getJourney(guildId, id) {
@@ -496,6 +546,11 @@ class JsonNohitDataAccess {
     async saveCompleteJourneys(guildId){
         const items = this.completedJourneys.get(guildId);
         fs.writeFileSync(this.completePath(guildId, this), JSON.stringify(items, null, 2));
+    }
+    
+    async saveDQs(guildId){
+        const items = this.dqs.get(guildId);
+        fs.writeFileSync(this.dqsPath(guildId, this), JSON.stringify(items, null, 2));
     }
 
 }
