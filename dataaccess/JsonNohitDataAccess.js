@@ -258,11 +258,12 @@ class JsonNohitDataAccess {
 
     async submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
+        await this.saveNohits(guildId);
     }
 
     async archiveDQ(guildId, nohit){
         this.dqs.get(guildId).push(structuredClone(nohit));
-        this.saveDQs(guildId);
+        await this.saveDQs(guildId);
     }
 
     async archiveDQs(guildId){
@@ -271,7 +272,7 @@ class JsonNohitDataAccess {
                 this.dqs.get(guildId).push(nohit);
             }
         }
-        this.saveDQs(guildId);
+        await this.saveDQs(guildId);
     }
 
     async deleteNohit(guildId, nohit){
@@ -283,8 +284,7 @@ class JsonNohitDataAccess {
         nohit.Verification = "Deleted";
         nohit.JudgeComment = "Deleted";
         nohit.JudgeID = 0;
-        this.submitNohit(guildId, nohit);
-        this.saveNohits(guildId);
+        await this.submitNohit(guildId, nohit);
     }
 
     async getNohit(guildId, id) {
@@ -445,11 +445,8 @@ class JsonNohitDataAccess {
         }
     }
 
-    async updateJourneys(guildId, journeys){
-        const stored = this.journeys.get(guildId);
-        for (const journey of journeys){
-            stored.set(journey.ID, journey);
-        }
+    async updateJourneySave(guildId, newJourney){
+        this.journeys.get(guildId).set(newJourney.ID, newJourney);
         await this.saveJourneys(guildId);
     }
 

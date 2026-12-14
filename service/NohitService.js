@@ -180,8 +180,18 @@ class NohitService {
 
     async journeyComment(guildId, journey, comment){
         journey.Comment = comment.slice(0, 1000);
-        await this.nohitData.updateJourney(guildId, journey);
-        this.nohitData.saveJourneys(guildId);
+        await this.nohitData.updateJourneySave(guildId, journey);
+    }
+
+    async completeJourney(guildId, journey){
+        if(journey.Finished){
+            journey.Finished = false;
+        }
+        else{
+            journey.Finished = true;
+        }
+        await this.nohitData.updateJourneySave(guildId, journey);
+        return journey;
     }
 
     async submit(guildId, userId, difficulty, boss, url, comment){
@@ -204,8 +214,7 @@ class NohitService {
         journey.addNohit(id, resolvedBoss.special);
         await this.nohitData.submitNohit(guildId, newNohit);
         this.nohitData.saveNohits(guildId);
-        await this.nohitData.updateJourney(guildId, journey);
-        this.nohitData.saveJourneys(guildId);
+        await this.nohitData.updateJourneySave(guildId, journey);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
     }

@@ -16,7 +16,7 @@ client.on('clientReady', () => {
     activities: [{
       name: "nohit bot message",
       type: ActivityType.Custom,
-      state: "Watching your cringe nohits"
+      state: "Always watching..."
     }],
     status: 'online'
   });
@@ -82,7 +82,6 @@ addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
 addJudgeAlias("review", "r");
 addJudgeAlias("delete", "d");
 addJudgeAlias("ignorejourney", ["ij", "ignore"]);
-addJudgeAlias("completejourney", ["cj"]);
 addJudgeAlias("addalias", ["aa"]);
 addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);

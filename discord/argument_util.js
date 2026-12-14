@@ -133,4 +133,24 @@ async function getJourneyAndReply(message, user, args, diffWarn, self){ // self 
     return { journey, parsed };
 }
 
-module.exports = { parseForKeywords, getNohitAndReply, getJourneyAndReply }
+function rolesGrantedList(roles) {
+    if(roles.length === 0){
+        return "No roles were granted.";
+    }
+    if(roles.length === 1){
+        return `${roles[0]} was granted!`;
+    }
+    else{
+        let msg = "";
+        for(const role of roles){
+            msg += role;
+            if(role !== roles.at(-1)){
+                msg += ", ";
+            }
+        }
+        msg += " were granted!";
+        return msg;
+    }
+}
+
+module.exports = { parseForKeywords, getNohitAndReply, getJourneyAndReply, rolesGrantedList }

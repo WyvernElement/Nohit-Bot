@@ -2,6 +2,7 @@ const DiscordService = require("../../service/DiscordService");
 const NohitService = require("../../service/NohitService.js");
 const {v, dq} = require("../../discord/emoji_util");
 const ModerationService = require("../../service/ModerationService");
+const {rolesGrantedList} = require("../../discord/argument_util");
 
 const Description = `Judges a given nohit by ID. "next", "random", and "undo" are also accepted as arguments.`;
 
@@ -95,7 +96,9 @@ ${(comment.length > 0)
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
-            journey.Completed = true;
+            if(!journey.Finished){
+                await NohitService.completeJourney(message.guildId, journey);
+            }
             const parts = String(journey.Difficulty ?? "").split("-").map(part => part.trim()).filter(Boolean);
             const rolesGiven = [];
             for(const part of parts){
@@ -104,11 +107,7 @@ ${(comment.length > 0)
                 }
             }
             if(rolesGiven.length > 0) {
-                let msg = "Role given for ";
-                for (const role of rolesGiven){
-                    msg += `${role}, `;
-                }
-                msg += ".";
+                let msg = rolesGrantedList(rolesGiven);
                 message.reply(msg);
             }
             await NohitService.removeCompletedJourney(message.guildId, journey.ID, diff.bias, false);
