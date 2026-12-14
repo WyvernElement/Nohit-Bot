@@ -13,13 +13,13 @@ class ModerationService{
         this.configData = configData;
     }
 
-    async configure(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage){
+    async configure(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage){
         let config = await this.configData.getConfig(guildId);
         if(!config){
-            config = new ServerConfig(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage);
+            config = new ServerConfig(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage);
         }
         else{
-            config.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage);
+            config.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage);
         }
         await this.configData.setConfig(guildId, config);
     }
@@ -29,11 +29,6 @@ class ModerationService{
     }
 
     async moderate(message, client){
-        const config = await this.getConfig(message.guildId);
-        if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && !message.content.startsWith("!s")){
-            message.delete();
-            return false;
-        }
 
         if (message.type === MessageType.ChannelPinnedMessage && message.author.id === client.user.id){
             message.delete();
@@ -41,6 +36,45 @@ class ModerationService{
         }
 
         if (message.author.bot){
+            return false;
+        }
+
+        return true;
+    }
+
+    async manageCommands(message, client, command){
+        if (!command){
+            return false;
+        }
+
+        const config = await this.getConfig(message.guildId);
+        if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && command != "submit"){
+            message.delete();
+            return false;
+        }
+
+        if (config.submissionChannel !== message.channel.id && command === "submit"){
+            message.reply(`This command can only be used in <#${config.submissionChannel}>!`);
+            return false;
+        }
+
+        const locks = [
+            "progress",
+            "timeline",
+            "overview",
+            "catalogue",
+            "catalogueall",
+            "cataloguedqs",
+            "leaderboard",
+            "help",
+            "nohitstats",
+            "random",
+            "remaining",
+            "requestreview",
+            "removerequest"
+        ]
+        if (config?.botCommandsChannel !== message.channelId && locks.includes(command)){
+            message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
             return false;
         }
 

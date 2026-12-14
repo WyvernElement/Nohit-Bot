@@ -28,10 +28,6 @@ function isAllowedVideoUrl(rawUrl) {
 }
 
 async function run(message, args, client, user) {
-    const config = await ModerationService.getConfig(message.guildId);
-    if(message.channel.id !== config.submissionChannel){
-        return message.reply(`This command can only be used in <#${config.submissionChannel}>!`);
-    }
     if (args.length === 0) {
         return message.reply("Usage: `!submit <difficulty> <boss> <video url> [comment]` — one word per parameter, no spaces.\nExample: `!submit Death ks https://youtu.be/example first try`");
     }

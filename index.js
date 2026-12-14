@@ -171,7 +171,7 @@ client.on('messageCreate', async (message) => {
         catch(err){
         }
       }
-      if (commandName){
+      if (await ModerationService.manageCommands(message, client, commandName)){
         try{
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);

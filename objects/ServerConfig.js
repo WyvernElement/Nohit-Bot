@@ -6,24 +6,28 @@ class ServerConfig{
     rolesMap;
     nohitQueueChannel;
     databaseBackupChannel;
+    botCommandsChannel;
+    currentJudgesMessage;
     journeyQueueMessage;
     rrQueueMessage;
     reviewChannels = new Map();
     submissionsAllowed;
     assignableRoles = new Map();
 
-    constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage) {
+    constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
-        this.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage);
+        this.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage);
         this.submissionsAllowed = true;
     }
 
-    reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, nohitQueueChannel, databaseBackupChannel, journeyQueueMessage, rrQueueMessage){
+    reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage){
         this.submissionChannel = submissionChannel;
         this.submissionLogChannel = submissionLogChannel;
         this.journeyLogChannel = journeyLogChannel;
+        this.botCommandsChannel = botCommandsChannel;
         this.nohitQueueChannel = nohitQueueChannel;
         this.databaseBackupChannel = databaseBackupChannel;
+        this.currentJudgesMessage = currentJudgesMessage;
         this.journeyQueueMessage = journeyQueueMessage;
         this.rrQueueMessage = rrQueueMessage;
     }

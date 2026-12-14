@@ -83,6 +83,10 @@ class JsonUserDataAccess{
         return this.judges.get(guildId).get(id);
     }
 
+    getJudges(guildId){
+        return this.judges.get(guildId).values().toArray();
+    }
+
     async saveUsers(guildId){
         const items = Array.from(this.users.get(guildId).values()).map(serializeUser);
         fs.writeFileSync(this.userPath(guildId), JSON.stringify(items, null, 2));
