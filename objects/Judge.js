@@ -7,10 +7,10 @@ class Judge{
     Next;
     Prev = [];
 
-    constructor(id, alias, aliases, quote){
+    constructor(id, alias, emoji, quote){
         this.JudgeID = id;
         this.DefaultAlias = alias;
-        this.Aliases = aliases;
+        this.Emoji = emoji;
         this.Quote = quote;
     }
 }

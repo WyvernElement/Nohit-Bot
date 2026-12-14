@@ -78,6 +78,9 @@ addAlias("changerole", ["cr"]);
 addAlias("leaderboard", ["lb"]);
 
 const JUDGING = new Map();
+addJudgeAlias("addjudge");
+addJudgeAlias("removejudge");
+addJudgeAlias("addjudgealiases", ["removejudgealiases", "removejudgealias", "addjudgealias"]);
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
 addJudgeAlias("review", "r");
 addJudgeAlias("delete", "d");

@@ -7,6 +7,7 @@ const {Journey} = require("../objects/Journey");
 
 const DiscordService = require("../service/DiscordService.js");
 const ModerationService = require("../service/ModerationService");
+const { GuildOnboarding } = require("discord.js");
 
 function fitDiscordMessage(message, limit = 2000) {
     if (typeof message !== "string" || message.length <= limit) {
@@ -629,8 +630,20 @@ class NohitService {
         return undefined;
     }
 
+    async addJudge(guildId, id, alias, emoji, quote){
+        await this.userData.addJudge(guildId, id, alias, emoji, quote);
+    }
+
+    async removeJudge(guildId, id){
+       return await this.userData.removeJudge(guildId, id);
+    }
+
     checkJudge(guildId, id){
         return this.userData.getJudge(guildId, id) ?? false;
+    }
+
+    async setJudgeAliases(guildId, id, aliases){
+        await this.userData.setJudgeAliases(guildId, id, aliases);
     }
 
     createDifficulty(guildId, name, abbreviation, isModifier, bias){

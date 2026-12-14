@@ -97,9 +97,23 @@ class JsonUserDataAccess{
         this.users.get(guildId).set(id, user);
     }
 
-    async addJudge(guildId, id, alias, extraaliases, quote){
-        const judge = new Judge(id, alias, extraaliases, quote)
-        this.judges.set(id, judge);
+    async addJudge(guildId, id, alias, emoji, quote){
+        const judge = new Judge(id, alias, emoji, quote)
+        this.judges.get(guildId).set(id, judge);
+        this.saveJudges(guildId);
+    }
+
+    async removeJudge(guildId, id){
+        const judge = this.judges.get(guildId).get(id);
+        this.judges.get(guildId).delete(id);
+        this.saveJudges(guildId);
+        return judge;
+    }
+
+    async setJudgeAliases(guildId, id, aliases){
+        const judge = this.judges.get(guildId).get(id);
+        judge.Aliases = aliases;
+        this.judges.get(guildId).set(id, judge);
         this.saveJudges(guildId);
     }
 
