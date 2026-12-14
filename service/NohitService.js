@@ -422,7 +422,7 @@ class NohitService {
             else{
                 modifiers = [...mix.flatMap(parsed => parsed.modifier), ...modifiers];
             }
-            if (modifiers.some(mod => modifiers.indexOf(mod) != modifiers.lastIndexOf(mod))){
+            if (modifiers.some(mod => modifiers.indexOf(mod) !== modifiers.lastIndexOf(mod))){
                 return undefined;
             }
         }

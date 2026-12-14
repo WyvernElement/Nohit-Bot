@@ -400,9 +400,9 @@ class JsonNohitDataAccess {
             const sameUser = String(journey.UserID) === String(userId);
             const sameDifficulty = journey.Difficulty === difficulty;
             if (sameUser && sameDifficulty) {
-                const journey = await this.fixJourney(guildId, journey.ID);
+                const fixed = await this.fixJourney(guildId, journey.ID);
                 await this.saveJourneys(guildId);
-                return journey;
+                return fixed;
             }
         }
         return undefined;

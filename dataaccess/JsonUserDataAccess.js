@@ -95,12 +95,13 @@ class JsonUserDataAccess{
 
     async updateUser(guildId, id, user){
         this.users.get(guildId).set(id, user);
+        await this.saveUsers(guildId);
     }
 
     async addJudge(guildId, id, alias, extraaliases, quote){
         const judge = new Judge(id, alias, extraaliases, quote)
         this.judges.set(id, judge);
-        this.saveJudges(guildId);
+        await this.saveJudges(guildId);
     }
 
     async addUser(guild, id, user){

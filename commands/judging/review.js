@@ -1,6 +1,7 @@
 const DiscordService = require("../../service/DiscordService");
 const NohitService = require("../../service/NohitService.js");
 const {v, dq} = require("../../discord/emoji_util");
+const ModerationService = require("../../service/ModerationService");
 
 const Description = `Judges a given nohit by ID. "next", "random", and "undo" are also accepted as arguments.`;
 
@@ -54,32 +55,63 @@ async function run(message, args, client, user) {
 
     const comment = args.join(" ");
     const ver = flag === "Verified";
-    const review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji}
+    let review = null;
+    try{
+        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji}
 ${(comment.length > 0)
-    ? `They also left a comment for you: "${comment}"`
-    : "No comment was left."}`);
+            ? `They also left a comment for you: "${comment}"`
+            : "No comment was left."}`);
+    }
+    catch(e){
+        console.log(e);
+    }
 
-    parsed.review(flag, message.author.id, comment, review.id);
+    parsed.review(flag, message.author.id, comment, review?.id);
     await NohitService.nohitData.submitNohit(message.guildId, parsed);
 
-
-    await NohitService.updateJourneys(message.guildId);
-    const journey = await NohitService.lookupByUser(message.guildId, parsed.UserID, parsed.Difficulty);
+    const jouWHATrney = await NohitService.lookupByUser(message.guildId, parsed.UserID, parsed.Difficulty);
     const diff = NohitService.resolveDifficulty(message.guildId, parsed.Difficulty).base;
     const specialBoss = NohitService.resolveBoss(message.guildId, diff, parsed.Boss).special;
     if (specialBoss){
-        NohitService.removeCompletedJourney(message.guildId, parsed.ID, diff.bias, true);
+        await NohitService.removeCompletedJourney(message.guildId, parsed.ID, diff.bias, true);
         judge.Prev.unshift(parsed.ID);
+        if(ver) {
+            let name = diff.name + " " + parsed.Boss;
+            if (await ModerationService.roleExists(message.guildId, name)) {
+                if (await ModerationService.grantUserRole(message.guildId, journey.UserID, name)) {
+                    message.reply(`Role for ${name} granted!`);
+                }
+            } else {
+                if (await ModerationService.grantUserRole(message.guildId, journey.UserID, parsed.Boss)) {
+                    message.reply(`Role for ${parsed.Boss} granted!`);
+                }
+            }
+        }
         return message.reply(`Nohit **${parsed.ID}** reviewed!`);
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
             journey.Completed = true;
-            NohitService.removeCompletedJourney(message.guildId, journey.ID, diff.bias, false);
+            const parts = String(journey.Difficulty ?? "").split("-").map(part => part.trim()).filter(Boolean);
+            const rolesGiven = [];
+            for(const part of parts){
+                if(await ModerationService.grantUserRole(message.guildId, journey.UserID, part)){
+                    rolesGiven.push(part);
+                }
+            }
+            if(rolesGiven.length > 0) {
+                let msg = "Role given for ";
+                for (const role of rolesGiven){
+                    msg += `${role}, `;
+                }
+                msg += ".";
+                message.reply(msg);
+            }
+            await NohitService.removeCompletedJourney(message.guildId, journey.ID, diff.bias, false);
         }
 
         if (await NohitService.lookupReview(message.guildId, parsed.ID)){
-            NohitService.removeReview(message.guildId, parsed.ID);
+            await NohitService.removeReview(message.guildId, parsed.ID);
             return message.reply(`Nohit **${parsed.ID}** reviewed!`);
         }
         else{

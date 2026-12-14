@@ -81,6 +81,11 @@ class ModerationService{
         return config.assignableRoles;
     }
 
+    async roleExists(guildId, role){
+        const roles = await this.getAssignableRoles(guildId);
+        return roles.has(role);
+    }
+
     async getUser(guildId, userId){
         const user = await this.userData.getUser(guildId, userId);
         return user;
@@ -93,6 +98,9 @@ class ModerationService{
 
     async grantUserRole(guildId, userId, role){
         if (!role){
+            return false;
+        }
+        if(!(await this.roleExists(guildId, role))){
             return false;
         }
         const user = this.userData.getUser(guildId, userId);
@@ -108,6 +116,9 @@ class ModerationService{
 
     async revokeUserRole(guildId, userId, role){
         if (!role){
+            return false;
+        }
+        if(!(await this.roleExists(guildId, role))){
             return false;
         }
         const user = this.userData.getUser(guildId, userId);
