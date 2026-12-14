@@ -1,9 +1,12 @@
 require('dotenv').config();
 const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, MessageType} = require('discord.js');
-const cron  = require('node-cron');
+const cron = require('node-cron');
+const zip = require('zip-a-folder');
+const fs = require("fs");
 const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
+const DiscordService = require("./service/DiscordService.js");
 const { messageInteractions } = require("./discord/interactions");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers], partials: [ Partials.Channel ]});
@@ -31,6 +34,16 @@ client.on('clientReady', () => {
       else{
         astraRole.setColors({ primaryColor: primary});
       }
+    }
+  })
+
+  cron.schedule('0 0 * * 0', async () => {
+    const configs = await ModerationService.getConfigs();
+    for (const [guild, config] of configs){
+      const dir = './Data/' + guild;
+      await zip.zip(dir + '/Backup', dir + '/Backup.zip');
+      await DiscordService.sendFileInChannel(config.databaseBackupChannel, [{ attachment: dir + '/Backup.zip', name: 'Backup.zip'}]);
+      fs.unlinkSync(dir + '/Backup.zip');
     }
   })
 });

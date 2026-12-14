@@ -41,6 +41,13 @@ class DiscordService{
         });
     }
 
+    async sendFileInChannel(channelId, file){
+        const channel = await this.client.channels.fetch(channelId);
+        return await channel.send({
+            files: file
+        });
+    }
+
     async editMessage(message, newMessage){
         await message.edit(newMessage);
     }

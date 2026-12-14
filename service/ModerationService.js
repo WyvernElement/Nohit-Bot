@@ -64,6 +64,10 @@ class ModerationService{
         return config.getReview(bias);
     }
 
+    async getConfigs(){
+        return await this.configData.getConfigs();
+    }
+
     async addReviewChannel(guildId, bias, reviewChannel, queueMessageId, rrMessageId){
         const config = await this.getConfig(guildId);
         config.addReviewChannel(bias, reviewChannel, queueMessageId, rrMessageId);

@@ -311,8 +311,9 @@ class JsonNohitDataAccess {
     }
 
     async getDQByData(guildId, difficulty, boss){
-        const match = this.dqs.get(guildId).findLast(e => e.Boss === boss && e.Difficulty === difficulty);
-        return match;
+        const filtered = this.dqs.get(guildId).filter(e => e.Boss === boss && e.Difficulty === difficulty)
+        const match = filtered.sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
+        return match[0];
     }
 
     async filterDQs(guildId, num, diff, boss){
