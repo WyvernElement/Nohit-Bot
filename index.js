@@ -59,6 +59,7 @@ addAlias("catalogue", ["cat"]);
 addAlias("catalogueall", ["catall"]);
 addAlias("veterans", "v");
 addAlias("changerole", ["cr"]);
+addAlias("leaderboard", ["lb"]);
 
 const JUDGING = new Map();
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
@@ -67,6 +68,7 @@ addJudgeAlias("delete", "d");
 addJudgeAlias("ignorejourney", ["ij", "ignore"]);
 addJudgeAlias("completejourney", ["cj"]);
 addJudgeAlias("addalias", ["aa"]);
+addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 

@@ -159,16 +159,17 @@ async function reorder(fields){
     const order = [
         "submit",                   "review",
         "requestreview",            "judgerecomment",
-        "lookup",                   "delete",
-        "progress",                 "addalias",
-        "remaining",                "togglesubmissions",
-        "changerole",               "allowmodifier",
-        "document",
-        "recomment",
-        "journeycomment",
+        "lookup",                   "completejourney",
+        "progress",                 "ignorejourney",
+        "remaining",                "delete",
+        "changerole",               "addalias",
+        "document",                 "removealias",
+        "recomment",                "togglesubmissions",
+        "journeycomment",           "allowmodifier",
         "removerequest",
         "playlist",
         "overview",
+        "leaderboard",
         "catalogue",
         "catalogueall",
         "queue",
@@ -269,4 +270,140 @@ function compareBosses(a, b){
 }
 
 
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed};
+
+
+
+async function buildBoardEmbed(totalNohits, verifiedNohits, page, id){
+    if (!Number.isFinite(page)){
+        page = undefined;
+    }
+    const embed = new EmbedBuilder()
+    .setColor(0xFFD700)
+    .setTitle(`Leaderboard`)
+    .setDescription("Use `!lb #` to see any page of the leaderboard!")
+    .addFields(boardFields(totalNohits, verifiedNohits, page, id))
+    .setFooter({text: "Better get to nohitting!"});
+    return embed;
+}
+
+function boardFields(total, verified, page, id){
+    const pageLength = 15;
+    const offset = page
+        ? { t: Math.min(--page, Math.ceil(total.length / pageLength) - 1) * pageLength,
+            v: Math.min(page, Math.ceil(total.length / pageLength) - 1) * pageLength }
+
+        : { t: Math.floor(total.findIndex(e => e[0] === id) / pageLength) * pageLength,
+            v: Math.floor(verified.findIndex(e => e[0] === id) / pageLength) * pageLength,
+        };
+    
+        console.log(offset);
+
+    let totalPage = "";
+    for (let i = offset.t; i < offset.t + pageLength; i++){
+        if(total.length <= i){
+            break;
+        }
+        const num = total[i][1].T;
+        const userId = total[i][0];
+        if (userId === id){
+            totalPage += `**${i + 1}. ${emoji(i + 1)} <@${userId}> - [${num}]\n**`;
+        }
+        else{
+            totalPage += `${i + 1}. ${emoji(i + 1)} <@${userId}> - *[${num}]*\n`;
+        }
+    }
+    let verifiedPage = "";
+    for (let i = offset.v; i < offset.v + pageLength; i++){
+        if(verified.length <= i){
+            break;
+        }
+        const num = verified[i][1].V;
+        const userId = total[i][0];
+        if (userId === id){
+            verifiedPage += `**${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - [${num}]**\n`;
+        }
+        else{
+            verifiedPage += `${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - *[${num}]*\n`;
+        }
+    }
+
+    const fields = [
+        {
+            name: "Total nohits submitted",
+            value: totalPage,
+            inline: true
+        },
+        {
+            name: "Total nohits verified",
+            value: verifiedPage,
+            inline: true
+        }
+    ]
+
+    return fields;
+}
+
+function emoji(value){
+    if (value > 500){
+        return "";
+    }
+    else if (value > 250){
+        return ":beginner:";
+    }
+    else if (value > 200){
+        return ":sparkling_heart:";
+    }
+    else if (value > 150){
+        return ":stars:";
+    }
+    else if (value > 100){
+        return ":cloud_lightning:";
+    }
+    else if (value > 90){
+        return ":dvd:";
+    }
+    else if (value > 80){
+        return ":cd:";
+    }
+    else if (value > 70){
+        return ":dvd:";
+    }
+    else if (value > 60){
+        return ":up:";
+    }
+    else if (value > 50){
+        return ":ribbon:";
+    }
+    else if (value > 40){
+        return ":mirror_ball:";
+    }
+    else if (value > 30){
+        return ":magic_wand:";
+    }
+    else if (value > 20){
+        return ":reminder_ribbon:";
+    }
+    else if (value > 15){
+        return ":phoenix:";
+    }
+    else if (value > 10){
+        return ":gem:";
+    }
+    else if (value > 5){
+        return ":heart_on_fire:";
+    }
+    switch (value){
+        case 5:
+        case 4:
+            return ":dizzy:";
+        case 3:
+            return ":third_place:";
+        case 2:
+            return ":second_place:";
+        case 1:
+            return ":first_place:";
+    }
+}
+
+
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed, buildBoardEmbed};

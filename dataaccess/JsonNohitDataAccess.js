@@ -220,8 +220,13 @@ class JsonNohitDataAccess {
         this.saveAliases(guildId);
     }
 
+    removeAlias(guildId, alias){
+        this.aliases.get(guildId).delete(alias);
+        this.saveAliases(guildId);
+    }
+
     getBoss(guildId, alias){
-        return this.aliases.get(guildId).get(alias.toLowerCase);
+        return this.aliases.get(guildId).get(alias.toLowerCase());
     }
 
     getDifficulty(guildId, name){

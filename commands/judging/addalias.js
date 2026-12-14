@@ -3,7 +3,7 @@ const NohitService = require("../../service/NohitService.js");
 const Description = "Adds custom boss aliases. Please be mature.";
 
 async function run(message, args, client, user){
-    const parsed = parseArgs(message.guildId, args);
+    const parsed = await parseArgs(message.guildId, args);
     if (parsed.badargs){
         return message.reply("Usage: `!addalias <boss identifier (no spaces)> <list of aliases>`\nExample: `!addalias KingSlime ks slimeking`");
     }

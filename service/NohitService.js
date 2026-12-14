@@ -395,7 +395,13 @@ class NohitService {
             boss.T++;
             user.T++;
         }
-        return { Stats, Diffs, Bosses, Users }
+
+        const Top = {
+            Total: [...Users.entries()].sort((a, b) => b[1].T - a[1].T),
+            Verified: [...Users.entries()].sort((a, b) => b[1].V - a[1].V)
+        };
+
+        return { Stats, Diffs, Bosses, Top }
     }
 
     async journeyStats(guildId){
@@ -673,6 +679,19 @@ class NohitService {
             }
         }
         return duplicate;
+    }
+
+    async removeAliases(guildId, aliases){
+        const missing = [];
+        for (const alias of aliases){
+            if (!this.nohitData.getBoss(guildId, alias)){
+                missing.push(alias);
+            }
+            else {
+                this.nohitData.removeAlias(guildId, alias);
+            }
+        }
+        return missing;
     }
 
     async toggleSubmissions(guildId, difficulty){

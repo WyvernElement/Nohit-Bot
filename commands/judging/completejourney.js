@@ -1,7 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 const {getJourneyAndReply} = require("../../discord/argument_util");
 
-const Description = "Deletes a nohit. Do **__NOT__** use this without proper discretion. It is restricted to judges-only specifically for this reason.";
+const Description = "Marks a journey as completed and awards the respective role(s).";
 
 async function run(message, args, client, user) {
     if (args.length === 0){

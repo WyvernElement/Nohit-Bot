@@ -6,7 +6,7 @@ const DiscordService = require("../service/DiscordService.js");
 const Description = "unfinished but will show a collection of misc overall stats regarding nohits and journeys";
 
 async function run(message, args, client, user){
-    const {Stats: NStats, Diffs: NDiffs, Bosses, Users} = await NohitService.nohitStats(message.guildId);
+    const {Stats: NStats, Diffs: NDiffs, Bosses, Top} = await NohitService.nohitStats(message.guildId);
     const {Stats: JStats, Diffs: JDiffs} = await NohitService.journeyStats(message.guildId);
 
     const b = "\n-------------------------";
@@ -72,30 +72,13 @@ Number of completed journeys per difficulty:${journeys}`
         }
     }
 
-    let T = { value: 0, key: "" },
-        V = { value: 0, key: "" };
-        total = 0;
-    for (const [id, stats] of Users){
-        if (stats.T > T.value){
-            T.value = stats.T;
-            T.key = id;
-        }
-        if (stats.V > V.value){
-            V.value = stats.V;
-            V.key = id;
-        }
-        if (stats.T > 0){
-            total++;
-        }
-    }
-
     let timeStats = `It has been **${Days} days, ${Hours} hours, ${Minutes} minutes, and ${Seconds} seconds** since the first nohit submission!${b}
 There has been an average of **${Math.round(NStats.T / timeSince * 8640000)/100}** nohits submitted per day${b}
 **${commands}** commands have been run since the bot was last restarted, with an average of **${Math.round(commands / commandTime * 8640000)/100}** per day${b}
 The most-submitted boss is **${mT.key}**, with ${mT.max} total submissions, accounting for **${Math.round(mT.max / NStats.T * 10000)/100}%** of all submitted nohits.${b}
 The least-submitted boss is **${lT.key}**, with ${lT.min} total submissions, accounting for **${Math.round(lT.min / NStats.T * 10000)/100}%** of all submitted nohits.${b}
-**${total}** different users have submitted at least one nohit to the bot
-The user with the most verified nohits is **${await DiscordService.getDisplayName(V.key, message.guildId)}**, and the user with the most submitted in total is **${await DiscordService.getDisplayName(T.key, message.guildId)}**.`;
+**${Top.Total.length}** different users have submitted at least one nohit to the bot
+The user with the most verified nohits is **${await DiscordService.getDisplayName(Top.Verified[0][0], message.guildId)}**, and the user with the most submitted in total is **${await DiscordService.getDisplayName(Top.Total[0][0], message.guildId)}**.`;
 
 
 
