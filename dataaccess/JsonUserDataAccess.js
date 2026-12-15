@@ -83,6 +83,10 @@ class JsonUserDataAccess{
         return this.judges.get(guildId).get(id);
     }
 
+    getJudges(guildId){
+        return this.judges.get(guildId).values().toArray();
+    }
+
     async saveUsers(guildId){
         const items = Array.from(this.users.get(guildId).values()).map(serializeUser);
         fs.writeFileSync(this.userPath(guildId), JSON.stringify(items, null, 2));
@@ -98,10 +102,24 @@ class JsonUserDataAccess{
         await this.saveUsers(guildId);
     }
 
-    async addJudge(guildId, id, alias, extraaliases, quote){
-        const judge = new Judge(id, alias, extraaliases, quote)
-        this.judges.set(id, judge);
-        await this.saveJudges(guildId);
+    async addJudge(guildId, id, alias, emoji, quote){
+        const judge = new Judge(id, alias, emoji, quote)
+        this.judges.get(guildId).set(id, judge);
+        this.saveJudges(guildId);
+    }
+
+    async removeJudge(guildId, id){
+        const judge = this.judges.get(guildId).get(id);
+        this.judges.get(guildId).delete(id);
+        this.saveJudges(guildId);
+        return judge;
+    }
+
+    async setJudgeAliases(guildId, id, aliases){
+        const judge = this.judges.get(guildId).get(id);
+        judge.Aliases = aliases;
+        this.judges.get(guildId).set(id, judge);
+        this.saveJudges(guildId);
     }
 
     async addUser(guild, id, user){

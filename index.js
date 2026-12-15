@@ -78,6 +78,9 @@ addAlias("changerole", ["cr"]);
 addAlias("leaderboard", ["lb"]);
 
 const JUDGING = new Map();
+addJudgeAlias("addjudge");
+addJudgeAlias("removejudge");
+addJudgeAlias("addjudgealiases", ["removejudgealiases", "removejudgealias", "addjudgealias"]);
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
 addJudgeAlias("review", "r");
 addJudgeAlias("delete", "d");
@@ -169,7 +172,7 @@ client.on('messageCreate', async (message) => {
         catch(err){
         }
       }
-      if (commandName){
+      if (await ModerationService.manageCommands(message, client, commandName)){
         try{
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);

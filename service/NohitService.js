@@ -7,6 +7,7 @@ const {Journey} = require("../objects/Journey");
 
 const DiscordService = require("../service/DiscordService.js");
 const ModerationService = require("../service/ModerationService");
+const { GuildOnboarding } = require("discord.js");
 
 function fitDiscordMessage(message, limit = 2000) {
     if (typeof message !== "string" || message.length <= limit) {
@@ -256,6 +257,15 @@ class NohitService {
             this.updatePinnedQueueMessages(guildId, completed.Bias);
         }
         return completed;
+    }
+
+    async getAliasesComment(guildId){
+        let message = "**Current list of judges and their aliases for !requestreview:**\n";
+        for (const judge of this.userData.getJudges(guildId)){
+            const aliases = [judge.DefaultAlias, ...judge.Aliases].join("`, `");
+            message += `\n${judge.Emoji ?? ":sparkles:"} <@${judge.JudgeID}>: \`${aliases}\``;
+        }
+        return message;
     }
 
     async updatePinnedQueueMessages(guildId, bias){
@@ -639,8 +649,25 @@ class NohitService {
         return undefined;
     }
 
+    async addJudge(guildId, id, alias, emoji, quote){
+        await this.userData.addJudge(guildId, id, alias, emoji, quote);
+        const config = await ModerationService.getConfig(guildId);
+        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+    }
+
+    async removeJudge(guildId, id){
+        const judge = await this.userData.removeJudge(guildId, id);
+        const config = await ModerationService.getConfig(guildId);
+        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        return judge;
+    }
+
     checkJudge(guildId, id){
         return this.userData.getJudge(guildId, id) ?? false;
+    }
+
+    async setJudgeAliases(guildId, id, aliases){
+        await this.userData.setJudgeAliases(guildId, id, aliases);
     }
 
     createDifficulty(guildId, name, abbreviation, isModifier, bias){
