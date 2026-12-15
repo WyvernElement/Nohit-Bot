@@ -87,6 +87,7 @@ addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);
+addJudgeAlias("revokerole", ["rvr"]);
 
 const ADMIN = new Map();
 addAdminAlias("config");
