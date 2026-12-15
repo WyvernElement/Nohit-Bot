@@ -12,7 +12,7 @@ async function run(message, args, client){
     let difficultyStandard = "";
     if(boss){
         difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
-        let bossStandard = await NohitService.findBoss(message.guildId, difficulty);
+        let bossStandard = await NohitService.findBoss(message.guildId, boss);
         if(!difficultyStandard || !bossStandard){
             return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
         }

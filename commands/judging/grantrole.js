@@ -1,0 +1,45 @@
+const NohitService = require("../../service/NohitService.js");
+const DiscordService = require("../../service/DiscordService");
+const ModerationService = require("../../service/ModerationService");
+
+const Description = "Swaps your top role color for a different one of your choosing.";
+
+async function run(message, args, client){
+    DiscordService.setClient(client);
+
+    const userId = args[0];
+    const difficulty = args[1];
+    const boss = args[2];
+    let difficultyStandard = "";
+    console.log(difficulty);
+    console.log(boss);
+    if(boss){
+        difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
+        console.log(difficultyStandard);
+        let bossStandard = await NohitService.findBoss(message.guildId, boss);
+        console.log(bossStandard);
+        if(!difficultyStandard || !bossStandard){
+            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+        }
+        difficultyStandard = difficultyStandard + " " + bossStandard;
+    }
+    else{
+        difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
+        if(!difficultyStandard){
+            difficultyStandard = await NohitService.findBoss(message.guildId, difficulty);
+        }
+        if(!difficultyStandard){
+            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+        }
+    }
+
+    if(await ModerationService.grantUserRole(message.guildId, userId, difficultyStandard)){
+        return message.reply("Role granted!");
+    }
+    return message.reply("Role not granted. The user may already have that role, or it may not exist.");
+}
+
+module.exports = {
+    run,
+    Description
+};

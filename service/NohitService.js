@@ -526,6 +526,7 @@ class NohitService {
         if (!difficulty || typeof token !== "string") {
             return undefined;
         }
+        token = token.toLowerCase();
         const aliased = this.nohitData.getBoss(guildId, token);
         const names = aliased ? [token, aliased] : [token];
         let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName)) ??
