@@ -410,16 +410,18 @@ class JsonNohitDataAccess {
                     journey.addNohit(id, true);
                     continue;
                 }
-                switch (nohit.Verification){
-                case "Verified":
-                    journey.V++;
-                    break;
-                case "Disqualified":
-                    journey.DQ++;
-                    break;
-                case "Pending":
-                    journey.Pending++;
-                    break;
+                if (difficulty?.bosses.some(e => e.textName === nohit.Boss)){
+                    switch (nohit.Verification){
+                    case "Verified":
+                        journey.V++;
+                        break;
+                    case "Disqualified":
+                        journey.DQ++;
+                        break;
+                    case "Pending":
+                        journey.Pending++;
+                        break;
+                    }
                 }
             }
             for (const id of journey.SpecialIDs){

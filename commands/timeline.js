@@ -36,14 +36,14 @@ async function run(message, args, client, user){
     }
     
 
-    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**
+    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
+    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
+
+    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**  ${resolved.emojis.join("")}
 ID: ${journey.ID}${journey.Playlist ? "\nPlaylist: <" + journey.Playlist + ">" : ""}
 ${v} = Verified
 ${dq} = Disqualified, needs redo
 :question: = Submitted, yet to be reviewed\n`;
-
-    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
 
     for (const nohit of await nohitsInSubmissionOrder(message.guildId, journey.NohitIDs)){
         const [year, month, day] = nohit.Timestamp.slice(0, 10).split('-');

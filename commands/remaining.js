@@ -1,6 +1,7 @@
 const DiscordService = require("../service/DiscordService");
 const NohitService = require("../service/NohitService.js");
 const {getJourneyAndReply} = require("../discord/argument_util");
+const {salute} = require("../discord/emoji_util");
 
 const Description = "Shows what nohits a journey given by ID or difficulty and user is missing.";
 
@@ -15,8 +16,8 @@ async function run(message, args, client, user){
     }
 
 
+    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
     if (!parsed.DiffObj){
-        const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
         parsed.DiffObj = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
     }
     let bosses = parsed.DiffObj.bosses;
@@ -27,16 +28,24 @@ async function run(message, args, client, user){
     }
     for(const nohitID of journey.NohitIDs){
         let nohit = await NohitService.lookup(message.guildId, nohitID);
+        if (nohit.Verification === "Disqualified"){
+            continue;
+        }
         const index = bossNames.indexOf(nohit.Boss);
         if(index > -1){
             bossNames.splice(index, 1);
         }
     }
-    let response = `__Remaining nohits for **${await DiscordService.getDisplayName(journey.UserID)}** on **${journey.Difficulty}** mode__\n\n`;
-    for(const boss of bossNames){
-        response += boss + "\n";
+    let response = `__Remaining nohits for **${await DiscordService.getDisplayName(journey.UserID)}** on **${journey.Difficulty}** mode__ ${resolved.emojis.join("")}\n\n`;
+    if (bossNames.length){
+        for(const boss of bossNames){
+            response += boss + "\n";
+        }
+        response += `\n**${bossNames.length}** nohits remaining. Best of luck ${salute}`
     }
-    response += `\n**${bossNames.length}** nohits remaining. Best of luck :salute:`
+    else{
+        response += "No bosses left to submit! Great work, dear!";
+    }
 
     const messages = [];
     while (response.length > 2000){

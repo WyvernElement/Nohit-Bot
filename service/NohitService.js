@@ -493,6 +493,7 @@ class NohitService {
             P: 0,
         };
         const Diffs = new Map();
+        const Users = new Map();
         for (const journey of this.nohitData.journeys.get(guildId).values()){
             const diffObj = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
             if (!diffObj){
@@ -506,13 +507,26 @@ class NohitService {
                     F: 0
                 });
             }
+            if (!Users.has(journey.UserID)){
+                Users.set(journey.UserID,{
+                    N: 0,
+                    S: 0
+                });
+            }
             const diff = Diffs.get(journey.Difficulty);
+            const user = Users.get(journey.UserID);
+            const fixedJourney = await this.nohitData.fixJourney(guildId, journey.ID);
+            const percent = (fixedJourney.V + fixedJourney.Pending) / diffObj.bosses.length
 
-            Stats.T += journey.SpecialIDs.length;
-            Stats.C += journey.SpecialIDs.length;
+            Stats.T += fixedJourney.SpecialIDs.length;
+            Stats.C += fixedJourney.SpecialIDs.length;
             Stats.T++;
             diff.T++;
-            Stats.P += journey.NohitIDs.length / diffObj.bosses.length;
+            if (fixedJourney.Completed){
+                user.N++;
+            }
+            user.S += fixedJourney.SpecialIDs.length;
+            Stats.P += percent;
             
             if (journey.Completed){
                 Stats.C++;
@@ -525,7 +539,10 @@ class NohitService {
             }
         }
         Stats.P *= 10000/Stats.T;
-        return { Stats, Diffs }
+
+        const Top = [...Users.entries()].sort((a, b) => (b[1].N + b[1].S) - (a[1].N + a[1].S));
+
+        return { Stats, Diffs, Top }
     }
 
     async totalNohits(guildId){
@@ -536,9 +553,8 @@ class NohitService {
         if (!difficulty || typeof token !== "string") {
             return undefined;
         }
-        token = token.toLowerCase();
         const aliased = this.nohitData.getBoss(guildId, token);
-        const names = aliased ? [token, aliased] : [token];
+        const names = aliased ? [...token, aliased] : token;
         let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName)) ??
             difficulty.specialBosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
         return returnBoss;
@@ -595,7 +611,8 @@ class NohitService {
             modifiers.some(modifier => modifier.name === name)
         );
         const standard = [...orderedModifiers, base.name].join("-");
-        return { base, standard };
+        const emojis = [...orderedModifiers.map(e => this.findDifficulty(guildId, e)?.emoji ?? ":sparkles:"), base.emoji ?? ":sparkles:"];
+        return { base, standard, emojis };
     }
 
     findDifficulty(guildId, token, mod){
@@ -668,9 +685,11 @@ class NohitService {
 
     async setJudgeAliases(guildId, id, aliases){
         await this.userData.setJudgeAliases(guildId, id, aliases);
+        const config = await ModerationService.getConfig(guildId);
+        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
     }
 
-    createDifficulty(guildId, name, abbreviation, isModifier, bias){
+    createDifficulty(guildId, name, abbreviation, isModifier, bias, emoji){
         if (typeof name !== "string" || name.trim() === "") {
             return undefined;
         }
@@ -687,12 +706,12 @@ class NohitService {
                 return { conflict: "abbreviation" };
             }
         }
-        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias);
+        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias, emoji);
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
 
-    copyDifficulty(guildId, name, abbreviation, otherDifficulty, bias){
+    copyDifficulty(guildId, name, abbreviation, emoji, otherDifficulty, bias){
         if (typeof name !== "string" || name.trim() === ""){
             return undefined;
         }
@@ -710,7 +729,7 @@ class NohitService {
             }
         }
         const otherDiff = this.findDifficulty(guildId, otherDifficulty);
-        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, false, bias);
+        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, false, bias, emoji);
         difficulty.copyAdd(otherDiff);
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;

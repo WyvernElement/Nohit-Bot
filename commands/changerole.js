@@ -24,7 +24,7 @@ async function run(message, args, client){
             difficultyStandard = await NohitService.findBoss(message.guildId, difficulty);
         }
         if(!difficultyStandard){
-            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+            return message.reply("I can't seem to find that role. Maybe you typed it wrong?");
         }
     }
 

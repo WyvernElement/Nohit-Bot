@@ -26,11 +26,11 @@ class DiscordService{
         return member.nickname ?? member.displayName;
     }
 
-    async getProfilePicture(userId, guildId){
+    async getProfilePicture(userId, guildId, size){
         /*const guild = await this.client.guilds.fetch(guildId);
         const member = await guild.members.fetch(userId);*/
         const member = await this.client.users.fetch(userId);
-        return member.displayAvatarURL({dynamic: true});
+        return member.displayAvatarURL({dynamic: true, size: size});
     }
 
     async sendMessageInChannel(message, channelId, embed){

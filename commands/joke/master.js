@@ -38,9 +38,14 @@ async function ghouls(message, args, client, user){
     return message.reply("Oh, how spooky! There are **GHOULS** in your house! No, I didn't put them there, stop asking");
 }
 
+async function e(message, args, client, user){
+    return message.reply("empyarel")
+}
+
 module.exports = {
     await,
     buh,
     kill,
-    ghouls
+    ghouls,
+    e
 };

@@ -108,6 +108,8 @@ async function assignCompletedRoleIDs(guildId){
         if (required == null || summary.count < required){
             continue;
         }
+        journey.Completed = true;
+        journey.Finished = true;
         const roleNames = [];
         for (const part of difficultyParts(journey.Difficulty)) {
             const found = NohitService.findDifficulty(guildId, part, false);

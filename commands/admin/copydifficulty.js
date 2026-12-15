@@ -5,18 +5,19 @@ function parseCopyDifficultyArgs(args) {
     const name = args[0];
     const abbreviation = args[1];
     const bias = args[2];
-    const source = args[3];
-    if (!name || !abbreviation || !bias || !source) {
+    const emoji = args[3]?.replace("|", "");
+    const source = args[4];
+    if (!name || !abbreviation || !bias || !emoji || !source) {
         return undefined;
     }
-    return { name, abbreviation, bias, source };
+    return { name, abbreviation, bias, emoji, source };
 }
 
 async function run(message, args, client, user) {
     const parsed = parseCopyDifficultyArgs(args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!copydifficulty <name> <abbreviation> <bias> <source>` — one word per field, no spaces.\nExample: `!copydifficulty Malice M Calamity Death`"
+            "Usage: `!copydifficulty <name> <abbreviation> <bias> <emoji> <source>` — one word per field, no spaces.\nIf using an emoji from another server, make sure to use the format <:name|:id>. If you do not use the | to separate the name from the :, it will fail to conserve the id when sending.\nExample: `!copydifficulty Malice M Calamity :malice: Death`"
         );
     }
 
@@ -35,6 +36,7 @@ async function run(message, args, client, user) {
         message.guildId,
         parsed.name,
         parsed.abbreviation,
+        parsed.emoji,
         parsed.source,
         parsedBias
     );
