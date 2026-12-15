@@ -11,13 +11,9 @@ async function run(message, args, client){
     const difficulty = args[1];
     const boss = args[2];
     let difficultyStandard = "";
-    console.log(difficulty);
-    console.log(boss);
     if(boss){
         difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
-        console.log(difficultyStandard);
         let bossStandard = await NohitService.findBoss(message.guildId, boss);
-        console.log(bossStandard);
         if(!difficultyStandard || !bossStandard){
             return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
         }
