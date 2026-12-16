@@ -16,18 +16,19 @@ function parseCreateDifficultyArgs(args) {
     const name = args[0];
     const abbreviation = args[1];
     const isModifier = parseBoolean(args[2]);
-    const bias = args[3].toLowerCase();
-    if (isModifier === undefined || !name || !abbreviation) {
+    const bias = args[3]?.toLowerCase();
+    const emoji = args[4]?.replace("|", "");
+    if (isModifier === undefined || !name || !abbreviation || !emoji) {
         return undefined;
     }
-    return { name, abbreviation, isModifier, bias };
+    return { name, abbreviation, isModifier, bias, emoji };
 }
 
 async function run(message, args, client, user) {
     const parsed = parseCreateDifficultyArgs(args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!createdifficulty <name> <abbreviation> <isModifier> <bias>` — one word per field, no spaces.\nExample: `!createdifficulty Death D false Calamity` or `!createdifficulty Shroomed S true`"
+            "Usage: `!createdifficulty <name> <abbreviation> <isModifier> <bias> <emoji>` — one word per field, no spaces.\nIf using an emoji from another server, make sure to use the format <:name|:id>. If you do not use the | to separate the name from the :, it will fail to conserve the id when sending.\nExample: `!createdifficulty Death D false Calamity :death:` or `!createdifficulty Shroomed S true :shroomed:`"
         );
     }
 
@@ -42,7 +43,8 @@ async function run(message, args, client, user) {
         parsed.name,
         parsed.abbreviation,
         parsed.isModifier,
-        parsedBias
+        parsedBias,
+        parsed.emoji
     );
 
     if (result === undefined) {

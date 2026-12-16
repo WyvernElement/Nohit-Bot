@@ -79,6 +79,10 @@ class JsonUserDataAccess{
         return this.users.get(guildId).get(id);
     }
 
+    checkUser(guildId, id){
+        return this.users.get(guildId).has(id);
+    }
+
     getJudge(guildId, id){
         return this.judges.get(guildId).get(id);
     }

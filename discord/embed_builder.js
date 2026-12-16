@@ -43,9 +43,9 @@ function getColor(Verification){
 function resolveEmoji(Verification){
     switch(Verification){
         case "Verified":
-            return ":V\_:";
+            return v;
         case "Disqualified":
-            return ":DQ:";
+            return dq;
         case "Pending":
             return ":question:";
     }
@@ -117,6 +117,10 @@ async function buildOverviewEmbed(guildId, user){
 async function journeyFields(guildId, journeys){
     let fields = [];
     for (const j of journeys){
+        console.log(j)
+        if (j.NohitIDs.length + j.SpecialIDs.length === 0){
+            continue;
+        }
         let special = "";
         for (const s of j.SpecialIDs){
             const nohit = await NohitService.lookup(guildId, s);
@@ -124,11 +128,15 @@ async function journeyFields(guildId, journeys){
             special += `\n[${nohit.Boss}](<${nohit.Url}>) - ${emoji}`
         }
         const link = j.Playlist;
-            if (link != undefined){
-                special += `\n[Playlist](<${link}>)`;
-            }
+        if (link != undefined){
+            special += `\n[Playlist](<${link}>)`;
+        }
+        const resolved = NohitService.resolveDifficulty(guildId, j.Difficulty);
+        if (!resolved){
+            continue;
+        }
         fields.push({
-            name: `**[${j.ID}] - ${j.Difficulty}**`,
+            name: `**[${j.ID}] - ${j.Difficulty} ${resolved.emojis.join("")}**`,
             value: `${(j.V > 0) ? `\nVerified: ${j.V}` : ""}${(j.DQ > 0) ? `\nDisqualified: ${j.DQ}` : ""}${(j.Pending > 0) ? `\nPending: ${j.Pending}` : ""}${special}`
         })
     }
@@ -170,6 +178,7 @@ async function reorder(fields){
         "removerequest",            "removejudge",
         "playlist",                 "addjudgealiases",
         "overview",
+        "profile",
         "leaderboard",
         "catalogue",
         "cataloguedqs",
@@ -309,7 +318,7 @@ function boardFields(total, verified, page, id){
         const num = total[i][1].T;
         const userId = total[i][0];
         if (userId === id){
-            totalPage += `**${i + 1}. ${emoji(i + 1)} <@${userId}> - [${num}]\n**`;
+            totalPage += `**${i + 1}. ${emoji(i + 1)} :star: <@${userId}> - [${num}]\n**`;
         }
         else{
             totalPage += `${i + 1}. ${emoji(i + 1)} <@${userId}> - *[${num}]*\n`;
@@ -321,9 +330,9 @@ function boardFields(total, verified, page, id){
             break;
         }
         const num = verified[i][1].V;
-        const userId = total[i][0];
+        const userId = verified[i][0];
         if (userId === id){
-            verifiedPage += `**${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - [${num}]**\n`;
+            verifiedPage += `**${i + 1}. ${emoji(i + 1)} :star: <@${verified[i][0]}> - [${num}]**\n`;
         }
         else{
             verifiedPage += `${i + 1}. ${emoji(i + 1)} <@${verified[i][0]}> - *[${num}]*\n`;
@@ -409,4 +418,111 @@ function emoji(value){
 }
 
 
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed, buildBoardEmbed};
+
+
+
+async function buildProfileEmbed(guild, user, top, nohits, journeys){
+    const embed = new EmbedBuilder()
+    .setColor(0xFFD700) // customize this
+    .setTitle(`${await DiscordService.getDisplayName(user.ID, guild)}'s Profile`)
+    .setThumbnail(await DiscordService.getProfilePicture(user.ID, guild, 64))
+    .setDescription(`**nohitter title**`)
+    .addFields([
+        {
+            name: "Featured Nohit",
+            value: "[placeholder](https://github.com/WyvernElement/Nohit-Bot)",
+            inline: true
+        },
+        {
+            name: "Nohit Stats",
+            value: getNohitStats(top, nohits),
+            inline: true
+        },
+        {
+            name: "Journey Stats",
+            value: await getJourneyStats(guild, user, journeys)
+        }
+    ])
+    .setFooter({text: "Better get to nohitting!"});
+    return embed;
+}
+
+function getNohitStats(top, nohits){
+    const totalPercent = Math.round(10000*top.User.T / nohits.T)/100;
+    const verifiedPercent = Math.round(10000*top.User.V / nohits.V)/100;
+    const trPercent = Math.round(10000*(top.User.TR + 1) / top.Total.length)/100;
+    const vrPercent = Math.round(10000*(top.User.VR + 1) / top.Verified.length)/100;
+
+    const value = `**__Submissions:__**
+- **${top.User.T}** nohits submitted, **${totalPercent}%** of all nohits
+- **${top.User.V}** nohits verified, **${verifiedPercent}%** of all verifications
+
+**__Ranking:__**
+- **${top.User.TR + 1}${getSuffix(top.User.TR + 1)}** in submissions, top **${trPercent}%** of all users
+- **${top.User.VR + 1}${getSuffix(top.User.VR + 1)}** in verifications, top **${vrPercent}%** of all users`;
+    return value;
+}
+
+function getSuffix(value){
+    switch (value) {
+        case 11:
+        case 12:
+        case 13:
+            return "th"
+    }
+    const end = value % 10;
+    switch (end) {
+        case 1:
+            return "st";
+        case 2:
+            return "nd";
+        case 3:
+            return "rd";
+        default:
+            return "th";
+    }
+}
+
+async function getJourneyStats(guild, user, journeys){
+    const nrPercent = Math.round(10000*(journeys.User.NR + 1) / journeys.length)/100;
+
+    let value = `**__Completion:__**
+- **${journeys.User.N}** journeys completed${(journeys.User.S > 0) ? `\n- **${journeys.User.S}** miscellaneous journeys completed` : ""}
+- Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**
+
+**__Active Journeys:__**`;
+    let submitted = [];
+    let verified = [];
+    for (const id of user.OwnedNohits.values()){
+        const journey = await NohitService.lookupJourney(guild, id);
+        const diff = NohitService.resolveDifficulty(guild, journey.Difficulty);
+        if (journey.Pending + journey.V === 0 || !diff || journey.Finished || diff.base.special){
+            continue;
+        }
+
+        if (journey.V > 0){
+            const verifPercent = Math.round(100*journey.V / diff.base.bosses.length);
+            verified.push({ ver: true, p: verifPercent, journey, emoji: diff.emojis.join(" ") });
+        }
+        else{
+            const basePercent = Math.round(100*(journey.V + journey.Pending) / diff.base.bosses.length);
+            submitted.push({ ver: false, p: basePercent, journey, emoji: diff.emojis.join(" ") });
+        }
+    }
+    if (submitted.length + verified.length === 0){
+        value += "None!";
+    }
+    else{
+        submitted.sort((a, b) => b.p - a.p);
+        verified.sort((a, b) => b.p - a.p);
+
+        for (const { ver, p, journey, emoji } of verified.concat(submitted)){
+            value += `\n${emoji} \`${journey.Difficulty}\` ${p}% ${ver ? v : ":question:"}`
+        }
+    }
+
+    return value;
+}
+
+
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed, buildBoardEmbed, buildProfileEmbed};

@@ -42,7 +42,7 @@ client.on('clientReady', () => {
     }
   })
 
-  cron.schedule('0 0 * * 0', async () => {
+  cron.schedule('0 1 * * 0', async () => {
     const configs = await ModerationService.getConfigs();
     for (const [guild, config] of configs){
       const dir = './Data/' + guild;
@@ -64,6 +64,7 @@ addAlias("progress", "p");
 addAlias("remaining", ["rem"]);
 addAlias("timeline", "t");
 addAlias("overview", "o");
+addAlias("profile");
 addAlias("nohitstats", ["stats", "stat"]);
 addAlias("submit", "s");
 addAlias("queue", "q");
@@ -105,6 +106,7 @@ addAdminAlias("port");
 addAdminAlias("astra");
 addAdminAlias("createdifficulty", ["cd"]);
 addAdminAlias("copydifficulty", ["cpd"]);
+addAdminAlias("modifydifficulty", ["md"]);
 addAdminAlias("addboss", ["ab"]);
 addAdminAlias("togglemisc", ["tm"]);
 addAdminAlias("remove");
@@ -144,7 +146,7 @@ client.on('messageCreate', async (message) => {
 
     const user = NohitService.userData.getUser(message.guildId, message.author.id);
     if (message.content.startsWith("!")){
-      const args = message.content.slice(1).split(" ");
+      const args = message.content.slice(1).split(" ").filter(e => e !== "");;
       const commandAlias = args.shift().toLowerCase();
       let folderExtension = "";
       let commandName;

@@ -8,6 +8,10 @@ async function run(message, args, client){
     const role = args[0];
     const displayrole = args[1];
 
+    if (!difficulty || !role || !displayrole){
+        return message.reply("Usage: `!associaterole <list role id> <display role id> <difficulty>` - one word each, no spaces.\nExample: `!ar 12345 54321 death`");
+    }
+
     const difficultyName = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
     if(!difficultyName){
         return message.reply("Couldn't find that difficulty.");

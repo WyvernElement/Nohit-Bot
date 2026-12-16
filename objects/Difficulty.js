@@ -7,8 +7,9 @@ class Difficulty{
     special;
     isSubmittable;
     bias;
+    emoji;
 
-    constructor(name, abbreviation, isModifier, bias){
+    constructor(name, abbreviation, isModifier, bias, emoji){
         this.name = name;
         this.isModifier = isModifier;
         this.abbreviation = abbreviation;
@@ -18,6 +19,7 @@ class Difficulty{
         this.isSubmittable = true;
         this.allowedModifiers = [];
         this.bias = bias;
+        this.emoji = emoji;
     }
 
     toggleSpecial(override){

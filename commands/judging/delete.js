@@ -32,7 +32,7 @@ ${(args.length === 0)
 
     const config = await ModerationService.getConfig(message.guildId);
     const channelId = config.getReview(NohitService.resolveDifficulty(message.guildId, nohit.Difficulty).base.bias)?.ID;
-    const messageId = (await NohitService.lookupReview(message.guildId, nohit.ID)).ID; // need to find a better place for this, but it's fine, it's only here and in !rrr
+    const messageId = (await NohitService.lookupReview(message.guildId, nohit.ID))?.ID; // need to find a better place for this, but it's fine, it's only here and in !rrr
     if (channelId && messageId){
         DiscordService.deleteMessageInChannel(channelId, messageId);
     }

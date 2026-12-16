@@ -15,11 +15,13 @@ function verificationEmoji(nohit){
     return dq;
 }
 
-async function nohitsInSubmissionOrder(guildId, ids){
+async function nohitsInSubmissionOrder(guildId, difficulty, ids){
     const nohits = [];
     for (const id of ids){
         const nohit = await NohitService.lookup(guildId, id);
-        nohits.push(nohit);
+        if (NohitService.resolveBoss(guildId, difficulty, nohit.Boss)){
+            nohits.push(nohit);
+        }
     }
     nohits.sort((a, b) => new Date(a.Timestamp) - new Date(b.Timestamp));
     return nohits;
@@ -36,16 +38,16 @@ async function run(message, args, client, user){
     }
     
 
-    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**
+    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
+    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
+
+    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**  ${resolved.emojis.join("")}
 ID: ${journey.ID}${journey.Playlist ? "\nPlaylist: <" + journey.Playlist + ">" : ""}
 ${v} = Verified
 ${dq} = Disqualified, needs redo
 :question: = Submitted, yet to be reviewed\n`;
 
-    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
-
-    for (const nohit of await nohitsInSubmissionOrder(message.guildId, journey.NohitIDs)){
+    for (const nohit of await nohitsInSubmissionOrder(message.guildId, difficulty, journey.NohitIDs)){
         const [year, month, day] = nohit.Timestamp.slice(0, 10).split('-');
         const formattedDate = `${month}/${day}/${year}`;
         response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)} - *${formattedDate}*`;
@@ -53,7 +55,7 @@ ${dq} = Disqualified, needs redo
 
     if (journey.SpecialIDs?.length){
         response += "\n\n**__Special Nohits__**";
-        for (const nohit of await nohitsInSubmissionOrder(message.guildId, journey.SpecialIDs)){
+        for (const nohit of await nohitsInSubmissionOrder(message.guildId, difficulty, journey.SpecialIDs)){
             const [year, month, day] = nohit.Timestamp.slice(0, 10).split('-');
             const formattedDate = `${month}/${day}/${year}`;
             response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)} - *${formattedDate}*`;

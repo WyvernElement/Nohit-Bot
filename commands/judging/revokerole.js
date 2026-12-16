@@ -10,6 +10,11 @@ async function run(message, args, client){
     const userId = args[0];
     const difficulty = args[1];
     const boss = args[2];
+
+    if (!userId || !difficulty){
+        return message.reply("Usage: `!revokerole <user id> <difficulty> <optional boss>` - one word each, no spaces.\nExample: `!rvr 1234567890 death`");
+    }
+
     let difficultyStandard = "";
     if(boss){
         difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;

@@ -40,7 +40,9 @@ async function nohitsInProgressionOrder(guildId, difficulty, ids, titles){
     const nohits = [];
     for (const id of ids){
         const nohit = await NohitService.lookup(guildId, id);
-        nohits.push(nohit);
+        if (NohitService.resolveBoss(guildId, difficulty, nohit.Boss)){
+            nohits.push(nohit);
+        }
     }
     if (titles){
         nohits.push({ Boss: "**__Pre-Hardmode__**", progressionOrder: 0 })
@@ -62,16 +64,16 @@ async function run(message, args, client, user){
     }
 
 
-    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__**
+    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
+    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
+
+    let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__** ${resolved.emojis.join("")}
 ID: ${journey.ID}${journey.Playlist ? "\nPlaylist: <" + journey.Playlist + ">" : ""}
 ${v} = Verified
 ${dq} = Disqualified, needs redo
 :question: = Submitted, yet to be reviewed\n`;
 
-    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
-
-    const sortedNohits = await nohitsInProgressionOrder(message.guildId, difficulty, journey.NohitIDs, true);
+    const sortedNohits = await nohitsInProgressionOrder(message.guildId, difficulty, journey.NohitIDs, !difficulty.special);
     for (const nohit of sortedNohits){
         if (!nohit?.ID){
             if (sortedNohits[sortedNohits.indexOf(nohit) + 1]?.ID){

@@ -58,7 +58,7 @@ async function run(message, args, client, user) {
     const ver = flag === "Verified";
     let review = null;
     try{
-        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji}
+        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}
 ${(comment.length > 0)
             ? `They also left a comment for you: "${comment}"`
             : "No comment was left."}`);

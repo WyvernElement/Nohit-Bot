@@ -39,6 +39,10 @@ class ServerConfig{
         return undefined;
     }
 
+    getReviews(){
+        return Array.from(this.reviewChannels.values());
+    }
+
     checkReview(token){
         if (this.reviewChannels.values().find(e => e.includes(token))){
             return true;

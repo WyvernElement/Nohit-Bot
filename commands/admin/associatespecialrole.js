@@ -9,6 +9,10 @@ async function run(message, args, client){
     const boss = args[2];
     const difficulty = args [3];
 
+    if (!role || !displayrole || !boss){
+        return message.reply("Usage: `!associatespecialrole <list role id> <display role id> <boss> <optional difficulty>` - one word each, no spaces.\nExample: `!asr 12345 54321 br i`");
+    }
+
     let bossName = await NohitService.findBoss(message.guildId, boss);
     if(!bossName){
         return message.reply("Couldn't find that boss");

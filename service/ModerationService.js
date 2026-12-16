@@ -73,7 +73,7 @@ class ModerationService{
             "requestreview",
             "removerequest"
         ]
-        if (config?.botCommandsChannel !== message.channelId && locks.includes(command)){
+        if (config?.botCommandsChannel !== message.channelId && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
             message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
             return false;
         }

@@ -10,12 +10,17 @@ async function run(message, args, client){
     const userId = args[0];
     const difficulty = args[1];
     const boss = args[2];
+
+    if (!userId || !difficulty){
+        return message.reply("Usage: `!grantrole <user id> <difficulty> <optional boss>` - one word each, no spaces.\nExample: `!gr 1234567890 death`");
+    }
+
     let difficultyStandard = "";
     if(boss){
         difficultyStandard = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
         let bossStandard = await NohitService.findBoss(message.guildId, boss);
         if(!difficultyStandard || !bossStandard){
-            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+            return message.reply("I can't seem to find that role. Maybe you typed it wrong?");
         }
         difficultyStandard = difficultyStandard + " " + bossStandard;
     }
@@ -25,7 +30,7 @@ async function run(message, args, client){
             difficultyStandard = await NohitService.findBoss(message.guildId, difficulty);
         }
         if(!difficultyStandard){
-            return message.reply("I can't seem to find that role. Perchance you may have typed it wrong?");
+            return message.reply("I can't seem to find that role. Maybe you typed it wrong?");
         }
     }
 
