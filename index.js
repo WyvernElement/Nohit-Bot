@@ -1,5 +1,5 @@
 require('dotenv').config();
-const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, MessageType} = require('discord.js');
+const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, ChannelType, MessageType} = require('discord.js');
 const cron = require('node-cron');
 const zip = require('zip-a-folder');
 const fs = require("fs");
@@ -95,6 +95,7 @@ addJudgeAlias("revokerole", ["rvr"]);
 
 const ADMIN = new Map();
 addAdminAlias("config");
+addAdminAlias("lockcommands");
 addAdminAlias("addreviewchannel", ["arc"]);
 addAdminAlias("setup");
 addAdminAlias("port");
@@ -120,7 +121,7 @@ client.on('messageCreate', async (message) => {
     for (const map of maps){
       userInstances.push(map.get(message.author.id));
     }
-    if (!message.guildId){
+    if (message.channel.type === ChannelType.DM){
       const newId = userInstances[0]?.recentGuildId;
       if (newId){
         message.guildId = newId;
@@ -174,7 +175,7 @@ client.on('messageCreate', async (message) => {
         catch(err){
         }
       }
-      if (await ModerationService.manageCommands(message, client, commandName)){
+      if (await ModerationService.manageCommands(message, client, commandName, folderExtension)){
         try{
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);

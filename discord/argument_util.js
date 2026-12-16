@@ -7,7 +7,7 @@ function parseForKeywords(guild, args, skipBoss){
         const val = args[i].replace(/<@|>/g, "");
         if (Number.isFinite(Number(val))){
             if (!ID){
-                if(NohitService.userData.users.get(guild).has(val)){
+                if(NohitService.userData.checkUser(guild, val)){
                     ID = val;
                     args.splice(i--, 1);
                     continue;

@@ -2,7 +2,7 @@ const NohitService = require("../../service/NohitService.js");
 const DiscordService = require("../../service/DiscordService");
 const ModerationService = require("../../service/ModerationService");
 
-const Description = "Swaps your top role color for a different one of your choosing.";
+const Description = "Grants a given difficulty role to a user.";
 
 async function run(message, args, client, user){
     DiscordService.setClient(client);
