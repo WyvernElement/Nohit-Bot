@@ -64,23 +64,27 @@ async function getFooter(nohit, guildId){
 
 
 
-async function buildCatalogueEmbed (guildId, nohits, verified, disqualified){
+async function buildCatalogueEmbed (guildId, nohits, verified, disqualified, sameDiff, sameBoss){
     //takes in array of nohits, returns embed
-    const bossName = nohits[0].Boss;
-    const difficultyName = nohits[0].Difficulty;
+    const bossName = sameBoss ? nohits[0].Boss : undefined;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
-        .setTitle(`${bossName}${(disqualified) ? " Disqualifications" : ""} on ${difficultyName}`)
-        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName} on ${difficultyName}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
-        .addFields(await constructFields(guildId, nohits, verified));
+        .setTitle(`${bossName ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff}` : ""}`)
+        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName ?? "all bosses"}${sameDiff ? ` on ${sameDiff}` : ""}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
+        .addFields(await constructFields(guildId, nohits, verified, !sameBoss, !sameDiff));
     return embed;
 }
 
-async function constructFields(guildId, nohits, verified){
+async function constructFields(guildId, nohits, verified, boss, diff){
     let fields = [];
     for(const nohit of nohits){
+        const Difficulty = NohitService.resolveDifficulty(guildId, nohit.Difficulty);
+        if (!Difficulty){
+            continue;
+        }
+        const emoji = Difficulty.emojis.join("");
         fields.push({
-            name: `**\[${nohit.ID}\] ${await DiscordService.getDisplayName(nohit.UserID, guildId)}${!verified? ' - ' + resolveEmoji(nohit.Verification) : ''} **`,
+            name: `**\[${nohit.ID}\] ${diff ? emoji + " " : ""}${await DiscordService.getDisplayName(nohit.UserID, guildId)}${boss ? ` - ${nohit.Boss}` : ""}${!verified? ' - ' + resolveEmoji(nohit.Verification) : ''} **`,
             value: `[Submitted: ${formatTimestamp(nohit.Timestamp)}](${nohit.Url})`
         });
     }
@@ -117,7 +121,6 @@ async function buildOverviewEmbed(guildId, user){
 async function journeyFields(guildId, journeys){
     let fields = [];
     for (const j of journeys){
-        console.log(j)
         if (j.NohitIDs.length + j.SpecialIDs.length === 0){
             continue;
         }
@@ -307,8 +310,6 @@ function boardFields(total, verified, page, id){
         : { t: Math.floor(total.findIndex(e => e[0] === id) / pageLength) * pageLength,
             v: Math.floor(verified.findIndex(e => e[0] === id) / pageLength) * pageLength,
         };
-    
-        console.log(offset);
 
     let totalPage = "";
     for (let i = offset.t; i < offset.t + pageLength; i++){

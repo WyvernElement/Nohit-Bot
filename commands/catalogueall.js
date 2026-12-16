@@ -10,27 +10,20 @@ async function run(message, args, client, user){
             return message.reply(":cat:");
         }
         return message.reply(
-            "Usage: `!catalogue <difficulty> <boss> <count (optional)>` — one word per field, no spaces.\nExample: `!catalogue death KingSlime 10`"
+            "Usage: `!catalogueall <difficulty (optional)> <boss (optional)> <count (optional)>` — one word per field, no spaces. Provide at least one argument.\nExample: `!catalogueall death KingSlime 10`"
         );
     }
 
     const parsed = parseForKeywords(message.guildId, args);
-    
-    if (!parsed.Diff){
-        return message.reply(user.getResponse("lfd"));
-    }
-    if (!parsed.Boss){
+
+    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 5) ? 5 : parsed.num ?? 5;
+    const catalogueData = await NohitService.catalogue(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num, false);
+
+    if(!catalogueData || catalogueData.length === 0){
         return message.reply(user.getResponse("nfb"));
     }
 
-    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 5) ? 5 : parsed.num ?? 5;
-    const catalogueData = await NohitService.catalogue(message.guildId, parsed.Diff, parsed.Boss.name, parsed.num, false);
-
-    if(!catalogueData || catalogueData.length === 0){
-        return message.reply("No nohits found! Honestly, that's impressive. Funny you were able to find that.");
-    }
-
-    const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false);
+    const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false, false, parsed.Diff, parsed.Boss);
 
     return message.reply({
         embeds: [replyPayload]

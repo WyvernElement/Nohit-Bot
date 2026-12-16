@@ -44,7 +44,7 @@ async function run(message, args, client, user) {
     if (!parsed.DiffObj.isSubmittable){
         return message.reply(user.getResponse("sf", "difficulty"));
     }
-    if (!parsed.Boss){
+    if (!parsed.Boss || parsed.Boss.fail){
         return message.reply(user.getResponse("nfb"));
     }
     

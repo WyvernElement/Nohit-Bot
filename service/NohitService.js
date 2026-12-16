@@ -559,7 +559,7 @@ class NohitService {
             return undefined;
         }
         const aliased = this.nohitData.getBoss(guildId, token);
-        const names = aliased ? [...token, aliased] : token;
+        const names = aliased ? [...token, aliased] : [token];
         let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName)) ??
             difficulty.specialBosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
         return returnBoss;

@@ -15,22 +15,15 @@ async function run(message, args, client, user){
     }
 
     const parsed = parseForKeywords(message.guildId, args);
-    
-    if (!parsed.Diff){
-        return message.reply(user.getResponse("lfd"));
-    }
-    if (!parsed.Boss){
-        return message.reply(user.getResponse("nfb"));
-    }
 
     parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 5) ? 5 : parsed.num ?? 5;
-    const catalogueData = await NohitService.catalogueDQs(message.guildId, parsed.Diff, parsed.Boss.name, parsed.num);
+    const catalogueData = await NohitService.catalogueDQs(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num);
 
     if(!catalogueData || catalogueData.length === 0){
         return message.reply(user.getResponse("dqfnull"));
     }
 
-    const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false, true);
+    const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false, true, parsed.Diff, parsed.Boss);
 
     return message.reply({
         embeds: [replyPayload]
