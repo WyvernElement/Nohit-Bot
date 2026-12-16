@@ -96,7 +96,7 @@ ${(comment.length > 0)
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
-            try { await DiscordService.removeRole(message.guildId, journey.UserID, "1582615547399635024"); } // Remove Suffering on journey judgment completion
+            try { await DiscordService.removeRole(message.guildId, journey.UserID, "1582615547399635024"); } // Remove Suffering on journey judgement completion
             catch (err) { console.log(err) }
 
             if(!journey.Finished){
