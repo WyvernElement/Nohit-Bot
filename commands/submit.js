@@ -79,18 +79,33 @@ async function run(message, args, client, user) {
         );
     }
 
+
+    const journey = await NohitService.lookupByUser(message.guildId,  nohit.UserID, nohit.Difficulty);
+    const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
+    const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
+    if (!difficulty.special){
+        const finalBoss = difficulty.bosses.sort((a,b) => b.progressionOrder - a.progressionOrder)[0];
+        let flag = true;
+        for (const id of journey.NohitIDs){
+            const nohit = await NohitService.lookup(message.guildId, id);
+            if (nohit.Boss === finalBoss.textName && nohit.Verification != "Disqualified"){
+                false;
+            }
+        }
+        if (flag && (journey.V + journey.Pending) / difficulty.bosses.length >= 0.8){
+            try{ await DiscordService.setRole(message.guildId, message.author.id, "1582615547399635024"); } // Add suffering if the number of bosses remaining is <=20% and includes the final boss
+            catch (err){ console.log(err) }
+        }
+    }
+
     NohitService.removeReview(message.guildId, nohit.ID);
 
     const action = existing
         ? `Resubmitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}). Verification was reset to Pending.`
         : `Submitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}).`;
-
         
     const config = await ModerationService.getConfig(message.guildId);
     if(config.submissionLogChannel){
-        const journey = await NohitService.lookupByUser(message.guildId,  nohit.UserID, nohit.Difficulty);
-        const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-        const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
         const specialBoss = NohitService.resolveBoss(message.guildId, difficulty, nohit.Boss).special;
         const remain = specialBoss ? true : (difficulty.bosses.length - journey.getTotal()) + journey.DQ;
 
