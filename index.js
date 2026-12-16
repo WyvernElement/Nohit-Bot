@@ -9,7 +9,12 @@ const ModerationService = require("./service/ModerationService.js");
 const DiscordService = require("./service/DiscordService.js");
 const { messageInteractions } = require("./discord/interactions");
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers], partials: [ Partials.Channel ]});
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers],
+  partials: [ Partials.Channel ],
+  allowedMentions: {repliedUser : false}
+});
+
 client.on('clientReady', () => {
   console.log(`Logged in as ${client.user.tag}!`);
   client.user.setPresence({
