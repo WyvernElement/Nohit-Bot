@@ -101,6 +101,7 @@ addAdminAlias("port");
 addAdminAlias("astra");
 addAdminAlias("createdifficulty", ["cd"]);
 addAdminAlias("copydifficulty", ["cpd"]);
+addAdminAlias("modifydifficulty", ["md"]);
 addAdminAlias("addboss", ["ab"]);
 addAdminAlias("togglemisc", ["tm"]);
 addAdminAlias("remove");

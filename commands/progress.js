@@ -40,7 +40,9 @@ async function nohitsInProgressionOrder(guildId, difficulty, ids, titles){
     const nohits = [];
     for (const id of ids){
         const nohit = await NohitService.lookup(guildId, id);
-        nohits.push(nohit);
+        if (NohitService.resolveBoss(guildId, difficulty, nohit.Boss)){
+            nohits.push(nohit);
+        }
     }
     if (titles){
         nohits.push({ Boss: "**__Pre-Hardmode__**", progressionOrder: 0 })
@@ -71,7 +73,7 @@ ${v} = Verified
 ${dq} = Disqualified, needs redo
 :question: = Submitted, yet to be reviewed\n`;
 
-    const sortedNohits = await nohitsInProgressionOrder(message.guildId, difficulty, journey.NohitIDs, true);
+    const sortedNohits = await nohitsInProgressionOrder(message.guildId, difficulty, journey.NohitIDs, !difficulty.special);
     for (const nohit of sortedNohits){
         if (!nohit?.ID){
             if (sortedNohits[sortedNohits.indexOf(nohit) + 1]?.ID){

@@ -54,7 +54,7 @@ class Journey{
     }
 
     getTotal(){
-        return this.NohitIDs.length;
+        return this.Pending + this.V + this.DQ;
     }
 }
 module.exports = {Journey}

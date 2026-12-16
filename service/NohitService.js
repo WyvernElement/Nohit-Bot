@@ -523,7 +523,12 @@ class NohitService {
             Stats.T++;
             diff.T++;
             if (fixedJourney.Completed){
-                user.N++;
+                if (diffObj.special){
+                    user.S++;
+                }
+                else{
+                    user.N++;
+                }
             }
             user.S += fixedJourney.SpecialIDs.length;
             Stats.P += percent;
@@ -696,17 +701,20 @@ class NohitService {
         if (typeof abbreviation !== "string" || abbreviation.trim() === "") {
             return undefined;
         }
+        if(typeof emoji !== "string" || emoji.trim() === ""){
+            return undefined;
+        }
         const trimmedName = name.trim();
         const trimmedAbbrev = abbreviation.trim().toLowerCase();
         if (this.nohitData.getDifficulty(guildId, trimmedName)) {
             return { conflict: "name" };
         }
         for (const difficulty of this.nohitData.difficulties.get(guildId).values()) {
-            if (difficulty.abbreviation === trimmedAbbrev) {
+            if (difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === Boolean(isModifier)) {
                 return { conflict: "abbreviation" };
             }
         }
-        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias, emoji);
+        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias, emoji.trim());
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
@@ -718,21 +726,43 @@ class NohitService {
         if(typeof abbreviation !== "string" || abbreviation.trim() === ""){
             return undefined;
         }
+        if(typeof emoji !== "string" || emoji.trim() === ""){
+            return undefined;
+        }
         const trimmedName = name.trim();
         const trimmedAbbrev = abbreviation.trim().toLowerCase();
         if (this.nohitData.getDifficulty(guildId, trimmedName)) {
             return { conflict: "name" };
         }
+        const otherDiff = this.findDifficulty(guildId, otherDifficulty);
         for (const difficulty of this.nohitData.difficulties.get(guildId).values()) {
-            if (difficulty.abbreviation === trimmedAbbrev) {
+            if (difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === otherDiff.isModifier) {
                 return { conflict: "abbreviation" };
             }
         }
-        const otherDiff = this.findDifficulty(guildId, otherDifficulty);
-        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, false, bias, emoji);
+        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, false, bias, emoji.trim());
         difficulty.copyAdd(otherDiff);
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
+    }
+
+    modifyDifficulty(guildId, currentDifficulty, abbreviation, emoji){
+        if(typeof abbreviation !== "string" || abbreviation.trim() === ""){
+            return undefined;
+        }
+        if(typeof emoji !== "string" || emoji.trim() === ""){
+            return undefined;
+        }
+        const trimmedAbbrev = abbreviation.trim().toLowerCase();
+        for (const difficulty of this.nohitData.difficulties.get(guildId).values()) {
+            if (difficulty != currentDifficulty && difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === currentDifficulty.isModifier) {
+                return { conflict: "abbreviation" };
+            }
+        }
+        currentDifficulty.abbreviation = trimmedAbbrev;
+        currentDifficulty.emoji = emoji.trim();
+        this.nohitData.addDifficulty(guildId, currentDifficulty);
+        return currentDifficulty;
     }
 
     deleteDifficulty(guildId, name){

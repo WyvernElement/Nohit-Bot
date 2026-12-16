@@ -136,7 +136,7 @@ async function journeyFields(guildId, journeys){
             continue;
         }
         fields.push({
-            name: `**[${j.ID}] - ${resolved.emojis.join("")} ${j.Difficulty}**`,
+            name: `**[${j.ID}] - ${j.Difficulty} ${resolved.emojis.join("")}**`,
             value: `${(j.V > 0) ? `\nVerified: ${j.V}` : ""}${(j.DQ > 0) ? `\nDisqualified: ${j.DQ}` : ""}${(j.Pending > 0) ? `\nPending: ${j.Pending}` : ""}${special}`
         })
     }
@@ -464,6 +464,12 @@ function getNohitStats(top, nohits){
 }
 
 function getSuffix(value){
+    switch (value) {
+        case 11:
+        case 12:
+        case 13:
+            return "th"
+    }
     const end = value % 10;
     switch (end) {
         case 1:
@@ -485,20 +491,34 @@ async function getJourneyStats(guild, user, journeys){
 - Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**
 
 **__Active Journeys:__**`;
-    let flag = true;
+    let submitted = [];
+    let verified = [];
     for (const id of user.OwnedNohits.values()){
         const journey = await NohitService.lookupJourney(guild, id);
         const diff = NohitService.resolveDifficulty(guild, journey.Difficulty);
-        if (journey.Pending + journey.V + journey.DQ === 0 || !diff || journey.Finished){
+        if (journey.Pending + journey.V === 0 || !diff || journey.Finished || diff.base.special){
             continue;
         }
-        const basePercent = Math.round(100*(journey.V + journey.Pending) / diff.base.bosses.length);
-        const verifPercent = Math.round(100*journey.V / diff.base.bosses.length);
-        flag = false;
-        value += `\n${diff.emojis.join(" ")} \`${journey.Difficulty}\` ${(journey.V > 0) ? `${verifPercent}% <:V_:1569170620434878516>` : `${basePercent}% :question:`}`
+
+        if (journey.V > 0){
+            const verifPercent = Math.round(100*journey.V / diff.base.bosses.length);
+            verified.push({ ver: true, p: verifPercent, journey, emoji: diff.emojis.join(" ") });
+        }
+        else{
+            const basePercent = Math.round(100*(journey.V + journey.Pending) / diff.base.bosses.length);
+            submitted.push({ ver: false, p: basePercent, journey, emoji: diff.emojis.join(" ") });
+        }
     }
-    if (flag){
+    if (submitted.length + verified.length === 0){
         value += "None!";
+    }
+    else{
+        submitted.sort((a, b) => b.p - a.p);
+        verified.sort((a, b) => b.p - a.p);
+
+        for (const { ver, p, journey, emoji } of verified.concat(submitted)){
+            value += `\n${emoji} \`${journey.Difficulty}\` ${p}% ${ver ? v : ":question:"}`
+        }
     }
 
     return value;
