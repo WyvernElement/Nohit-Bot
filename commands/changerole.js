@@ -4,7 +4,7 @@ const ModerationService = require("../service/ModerationService");
 
 const Description = "Swaps your top role color for a different one of your choosing.";
 
-async function run(message, args, client){
+async function run(message, args, client, user){
     DiscordService.setClient(client);
 
     const difficulty = args[0];
@@ -33,7 +33,6 @@ async function run(message, args, client){
         return message.reply("Nice try, but you don't have that role. Better get to nohitting, buddy.");
     }
     const roles = await ModerationService.getAssignableRoles(message.guildId);
-    const user = await ModerationService.getUser(message.guildId, message.author.id);
     const displayed = await DiscordService.displayRole(message.guildId, user, difficultyStandard, roles);
     if (!displayed){
         return message.reply("That difficulty doesn't have a role associated with it yet.");

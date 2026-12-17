@@ -7,7 +7,7 @@ async function run(message, args, client, user){
     let caller;
     const id = args[0]?.replace(/<@|>/g, "");
     if (id && Number.isFinite(Number(id))){
-        caller = NohitService.userData.users.get(message.guildId).get(args[0]);
+        caller = NohitService.userData.checkUser(message.guildId, args[0]) ? NohitService.userData.getUser(message.guildId, args[0]) : undefined;
     }
     else{
         if (args[0]){
@@ -15,7 +15,10 @@ async function run(message, args, client, user){
         }
         caller = user;
     }
-    if (!caller || caller.OwnedNohits.size === 0){
+    if (!caller){
+        return message.reply("That's not a user ID!");
+    }
+    if (caller.OwnedNohits.size === 0){
         if (caller?.ID === user.ID){
             return message.reply("You haven't submitted any nohits yet. Hop to it, love!");
         }

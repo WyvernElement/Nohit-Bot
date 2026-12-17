@@ -2,9 +2,9 @@ const NohitService = require("../../service/NohitService.js");
 const DiscordService = require("../../service/DiscordService");
 const ModerationService = require("../../service/ModerationService");
 
-const Description = "Swaps your top role color for a different one of your choosing.";
+const Description = "Revokes a given difficulty role from a user.";
 
-async function run(message, args, client){
+async function run(message, args, client, user){
     DiscordService.setClient(client);
 
     const userId = args[0];
@@ -35,6 +35,10 @@ async function run(message, args, client){
     }
 
     if(await ModerationService.revokeUserRole(message.guildId, userId, difficultyStandard)){
+        const roles = await ModerationService.getAssignableRoles(message.guildId);
+        const revoke = roles.get(difficultyStandard);
+        await DiscordService.removeRole(message.guildId, user.ID, revoke.display);
+        await DiscordService.removeRole(message.guildId, user.ID, revoke.base);
         return message.reply("Role revoked!");
     }
     return message.reply("Role not revoked. The user may not have that role, or it may not exist.");

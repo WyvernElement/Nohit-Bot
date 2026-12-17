@@ -1,4 +1,8 @@
 function messageInteractions(message, client, user){
+    if (message.channelId === '512928010651828224'){
+        return message.reply("what do you want")
+    }
+
     const hi = ["hi", "hey", "hello", "hallo", ":3"];
     const wrong = ["no", "nah", "don", "not", "fals", "fake", "nu", "wrong"];
     const rude = ["die", "idiot", "hate", "fuck", "stupid", "ass", "bad"];

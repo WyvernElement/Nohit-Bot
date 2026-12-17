@@ -267,6 +267,7 @@ class JsonNohitDataAccess {
     }
 
     async archiveDQs(guildId){
+        this.dqs.set(guildId, []);
         for (const nohit of this.nohits.get(guildId).values()){
             if (nohit.Verification === "Disqualified"){
                 this.dqs.get(guildId).push(nohit);
@@ -358,8 +359,8 @@ class JsonNohitDataAccess {
     catalogue(guildId, difficulty, boss, count, verified){
         let nohitsFound = [];
         for(const nohit of this.nohits.get(guildId).values()){
-            const sameDifficulty = nohit.Difficulty === difficulty;
-            const sameBoss = nohit.Boss === boss;
+            const sameDifficulty = difficulty ? nohit.Difficulty === difficulty : true;
+            const sameBoss = boss ? nohit.Boss === boss : true;
             if(sameBoss && sameDifficulty){
                 if(!verified || nohit.Verification === "Verified"){
                     nohitsFound.push(nohit);
@@ -372,8 +373,10 @@ class JsonNohitDataAccess {
 
     catalogueDQs(guildId, difficulty, boss, count){
         const dqsFound = this.dqs.get(guildId)
-            .filter(e => e.Difficulty === difficulty && e.Boss === boss)
-            .sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
+            .filter(e =>
+                difficulty ? e.Difficulty === difficulty : true &&
+                boss ? e.Boss === boss : true
+            ).sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
         return dqsFound.slice(0, count);
     }
 
@@ -507,6 +510,7 @@ class JsonNohitDataAccess {
 
     async reformatBackup(guildId){
         try{
+            fs.rmSync(path.join(this.dataFolderPath, guildId, "/Backup/Translations"), { recursive: true });
             fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/ChenRolePaused.txt"));
             fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/Debug.txt"));
             fs.unlinkSync(path.join(this.dataFolderPath, guildId, "/Backup/IgnoredJourneys.json"));

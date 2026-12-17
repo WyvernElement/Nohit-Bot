@@ -1,7 +1,7 @@
 const JsonUserDataAccess = require("../dataaccess/JsonUserDataAccess");
 const JsonConfigDataAccess = require("../dataaccess/JsonConfigDataAccess");
-const {ServerConfig} = require("../objects/ServerConfig");
-const { MessageType } = require('discord.js');
+const { ServerConfig } = require("../objects/ServerConfig");
+const { PermissionsBitField, ChannelType, MessageType } = require('discord.js');
 
 class ModerationService{
 
@@ -35,6 +35,12 @@ class ModerationService{
             return false;
         }
 
+        const config = await this.getConfig(message.guildId);
+        if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && !message.content.startsWith("!s")){
+            message.delete();
+            return false;
+        }
+
         if (message.author.bot){
             return false;
         }
@@ -42,14 +48,15 @@ class ModerationService{
         return true;
     }
 
-    async manageCommands(message, client, command){
-        if (!command){
+    async manageCommands(message, client, command, folder){
+        const config = await this.getConfig(message.guildId);
+        if (!command || (config.commandLock && !message.member?.permissions.has(PermissionsBitField.Flags.Administrator) && message.author.id != '549451313553997825' && message.author.id != '1233943368426328094')){
             return false;
         }
 
-        const config = await this.getConfig(message.guildId);
-        if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && command != "submit"){
-            message.delete();
+        const special = folder === "admin/" || folder === "judging/"
+        if ((message.channel.type === ChannelType.DM && special)){
+            message.reply("This command cannot be used in DMs.");
             return false;
         }
 
@@ -73,7 +80,7 @@ class ModerationService{
             "requestreview",
             "removerequest"
         ]
-        if (config?.botCommandsChannel !== message.channelId && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
+        if (config?.botCommandsChannel !== message.channelId && message.channel.type != ChannelType.DM && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
             message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
             return false;
         }
@@ -91,6 +98,12 @@ class ModerationService{
     async getSubmissionsAllowed(guildId){
         const config = await this.getConfig(guildId);
         return config.submissionsAllowed;
+    }
+
+    async lockCommands(guildId, bool){
+        const config = await this.getConfig(guildId);
+        config.lockCommands(bool);
+        return config.commandLock;
     }
 
     async getReview(guildId, bias){

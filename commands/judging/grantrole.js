@@ -2,9 +2,9 @@ const NohitService = require("../../service/NohitService.js");
 const DiscordService = require("../../service/DiscordService");
 const ModerationService = require("../../service/ModerationService");
 
-const Description = "Swaps your top role color for a different one of your choosing.";
+const Description = "Grants a given difficulty role to a user.";
 
-async function run(message, args, client){
+async function run(message, args, client, user){
     DiscordService.setClient(client);
 
     const userId = args[0];
@@ -35,6 +35,8 @@ async function run(message, args, client){
     }
 
     if(await ModerationService.grantUserRole(message.guildId, userId, difficultyStandard)){
+        const roles = await ModerationService.getAssignableRoles(message.guildId);
+        await DiscordService.displayRole(message.guildId, user, difficultyStandard, roles);
         return message.reply("Role granted!");
     }
     return message.reply("Role not granted. The user may already have that role, or it may not exist.");

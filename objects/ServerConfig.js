@@ -13,11 +13,13 @@ class ServerConfig{
     reviewChannels = new Map();
     submissionsAllowed;
     assignableRoles = new Map();
+    commandLock;
 
     constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
         this.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage);
         this.submissionsAllowed = true;
+        this.commandLock = true;
     }
 
     reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage){
@@ -62,7 +64,9 @@ class ServerConfig{
         this.assignableRoles.set(difficulty, {base: role1, display: role2});
     }
 
-
+    lockCommands(bool){
+        this.commandLock = bool ?? !this.commandLock; 
+    }
 }
 
 module.exports = {ServerConfig};

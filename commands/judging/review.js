@@ -96,6 +96,9 @@ ${(comment.length > 0)
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
+            try { await DiscordService.removeRole(message.guildId, journey.UserID, "1582615547399635024"); } // Remove Suffering on journey judgement completion
+            catch (err) { console.log(err) }
+
             if(!journey.Finished){
                 await NohitService.completeJourney(message.guildId, journey);
             }
@@ -110,6 +113,7 @@ ${(comment.length > 0)
                 let msg = rolesGrantedList(rolesGiven);
                 message.reply(msg);
             }
+            await DiscordService.displayRole(message.guildId, user, parts[0],  await ModerationService.getAssignableRoles(message.guildId));
             await NohitService.removeCompletedJourney(message.guildId, journey.ID, diff.bias, false);
         }
 
