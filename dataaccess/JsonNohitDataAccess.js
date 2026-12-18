@@ -120,6 +120,16 @@ class JsonNohitDataAccess {
         return new Boss(boss.name.toLowerCase(), boss.progressionOrder, boss.textName ?? boss.name, boss.special);
     }
 
+    toModifierMap(modifiers){
+        if(modifiers instanceof Map){
+            return modifiers;
+        }
+        if(modifiers && typeof modifiers === "object"){
+            return new Map(Object.entries(modifiers));
+        }
+        return new Map();
+    }
+
     importDifficulties() {
         const difficultiesMap = new Map();
         for(const id of this.getSubfolders()){
@@ -131,6 +141,7 @@ class JsonNohitDataAccess {
                     const difficulty = Object.assign(new Difficulty(), item);
                     difficulty.bosses = (item.bosses ?? []).map(boss => this.toBoss(boss));
                     difficulty.specialBosses = (item.specialBosses ?? []).map(boss => this.toBoss(boss));
+                    difficulty.allowedModifiers = this.toModifierMap(difficulty.allowedModifiers);
                     difficultyMap.set(item.name, difficulty);
                 }
                 difficultiesMap.set(id, difficultyMap);

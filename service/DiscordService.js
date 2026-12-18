@@ -34,86 +34,126 @@ class DiscordService{
     }
 
     async sendMessageInChannel(message, channelId, embed){
-        const channel = await this.client.channels.fetch(channelId);
-        return await channel.send({
-            content: message,
-            embeds: embed
-        });
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            return await channel.send({
+                content: message,
+                embeds: embed
+            });
+        }
+        catch (e) {
+            console.log(e);
+        }
     }
 
     async sendFileInChannel(channelId, file){
-        const channel = await this.client.channels.fetch(channelId);
-        return await channel.send({
-            files: file
-        });
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            return await channel.send({
+                files: file
+            });
+        } catch (e) {
+            console.log(e);
+        }
     }
 
     async editMessage(message, newMessage){
-        await message.edit(newMessage);
+        try {
+            await message.edit(newMessage);
+        } catch (e) {
+            console.log(e);
+        }
     }
 
     async findDirectMessage(userId, content){
-        const channel = await this.getDM(userId);
-        const messages = await channel.messages.fetch({ limit: 100, cache: false });
-        const msg = messages.find((msg) => msg.content.includes(content));
-        return msg;
+        try {
+            const channel = await this.getDM(userId);
+            const messages = await channel.messages.fetch({limit: 100, cache: false});
+            const msg = messages.find((msg) => msg.content.includes(content));
+            return msg;
+        } catch(e){
+            console.log(e);
+        }
     }
 
 
     async deleteMessageInChannel(channelId, messageId){
-        const channel = await this.client.channels.fetch(channelId);
-        const message = await channel.messages.fetch(messageId);
-        await message.delete();
+        try {
+            const channel = await this.client.channels.fetch(channelId);
+            const message = await channel.messages.fetch(messageId);
+            await message.delete();
+        }
+        catch (e){
+            console.log(e);
+        }
     }
 
     async editMessageInChannel(channelId, messageId, edit){
-        const channel = await this.client.channels.fetch(channelId);
-        const message = await channel.messages.fetch(messageId);
-        return message.edit(edit);
+       try {
+           const channel = await this.client.channels.fetch(channelId);
+           const message = await channel.messages.fetch(messageId);
+           return message.edit(edit);
+       }
+       catch (e){
+           console.log(e);
+       }
     }
 
     async setRole(guildId, userId, roleId){
-        const guild = await this.client.guilds.fetch(guildId);
-        const user = await guild.members.fetch(userId);
-        const role = await guild.roles.fetch(roleId);
-        if(!user.roles.cache.has(roleId)){
-            await user.roles.add(role);
+        try {
+            const guild = await this.client.guilds.fetch(guildId);
+            const user = await guild.members.fetch(userId);
+            const role = await guild.roles.fetch(roleId);
+            if (!user.roles.cache.has(roleId)) {
+                await user.roles.add(role);
+            }
+        } catch (e) {
+            console.log(e);
         }
     }
 
     async removeRole(guildId, userId, roleId){
-        const guild = await this.client.guilds.fetch(guildId);
-        const user = await guild.members.fetch(userId);
-        const role = await guild.roles.fetch(roleId);
-        if(user.roles.cache.has(roleId)){
-            await user.roles.remove(role);
+        try {
+            const guild = await this.client.guilds.fetch(guildId);
+            const user = await guild.members.fetch(userId);
+            const role = await guild.roles.fetch(roleId);
+            if (user.roles.cache.has(roleId)) {
+                await user.roles.remove(role);
+            }
+        }
+        catch (e){
+            console.log(e);
         }
     }
 
     async displayRole(guildId, user, difficulty, rolesList){
-        const selected = rolesList?.get(difficulty);
-        if (!selected){
-            return false;
-        }
+        try {
+            const selected = rolesList?.get(difficulty);
+            if (!selected) {
+                return false;
+            }
 
-        await this.removeRole(guildId, user.ID, selected.base);
-        await this.setRole(guildId, user.ID, selected.display);
+            await this.removeRole(guildId, user.ID, selected.base);
+            await this.setRole(guildId, user.ID, selected.display);
 
-        for (const role of user.roles ?? []){
-            const entry = rolesList.get(role);
-            if (!entry){
-                continue;
+            for (const role of user.roles ?? []) {
+                const entry = rolesList.get(role);
+                if (!entry) {
+                    continue;
+                }
+                if (role !== difficulty) {
+                    await this.removeRole(guildId, user.ID, entry.display);
+                    await this.setRole(guildId, user.ID, entry.base);
+                } else {
+                    await this.removeRole(guildId, user.ID, entry.base);
+                    await this.setRole(guildId, user.ID, entry.display);
+                }
             }
-            if (role !== difficulty){
-                await this.removeRole(guildId, user.ID, entry.display);
-                await this.setRole(guildId, user.ID, entry.base);
-            }
-            else{
-                await this.removeRole(guildId, user.ID, entry.base);
-                await this.setRole(guildId, user.ID, entry.display);
-            }
+            return true;
         }
-        return true;
+        catch (e){
+            console.log(e);
+        }
     }
 }
 module.exports = new DiscordService();

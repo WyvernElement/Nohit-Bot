@@ -94,6 +94,7 @@ addJudgeAlias("ignorejourney", ["ij", "ignore"]);
 addJudgeAlias("addalias", ["aa"]);
 addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
+addJudgeAlias("togglemodifier", ["tmod"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);
 addJudgeAlias("revokerole", ["rvr"]);

@@ -17,7 +17,7 @@ class Difficulty{
         this.specialBosses = [];
         this.special = false;
         this.isSubmittable = true;
-        this.allowedModifiers = [];
+        this.allowedModifiers = new Map();
         this.bias = bias;
         this.emoji = emoji;
     }
@@ -82,7 +82,7 @@ class Difficulty{
 
     addModifier(modifier){
         if(!this.isModifier){
-            this.allowedModifiers.push(modifier);
+            this.allowedModifiers.set(modifier, true);
             return true;
         }
         return false;
@@ -90,9 +90,38 @@ class Difficulty{
 
     allowsModifier(modifier){
         if(!this.isModifier){
-            return this.allowedModifiers.includes(modifier);
+            return this.allowedModifiers.has(modifier);
         }
         return false;
+    }
+
+    modifierGivesRole(modifier){
+        return this.allowedModifiers.get(modifier);
+    }
+
+    toggleModifierRole(modifier){
+        if(this.allowsModifier(modifier)){
+            this.allowedModifiers.set(modifier, !this.modifierGivesRole(modifier));
+            return this.modifierGivesRole(modifier);
+        }
+        return null;
+    }
+
+    toJSON() {
+        return {
+            name: this.name,
+            isModifier: this.isModifier,
+            abbreviation: this.abbreviation,
+            bosses: this.bosses,
+            specialBosses: this.specialBosses,
+            special: this.special,
+            isSubmittable: this.isSubmittable,
+            bias: this.bias,
+            emoji: this.emoji,
+            allowedModifiers: this.allowedModifiers instanceof Map
+                ? Object.fromEntries(this.allowedModifiers)
+                : this.allowedModifiers
+        };
     }
 
 }

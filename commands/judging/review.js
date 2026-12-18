@@ -105,8 +105,10 @@ ${(comment.length > 0)
             const parts = String(journey.Difficulty ?? "").split("-").map(part => part.trim()).filter(Boolean);
             const rolesGiven = [];
             for(const part of parts){
-                if(await ModerationService.grantUserRole(message.guildId, journey.UserID, part)){
-                    rolesGiven.push(part);
+                if(part === diff.name || diff.modifierGivesRole(part)) {
+                    if (await ModerationService.grantUserRole(message.guildId, journey.UserID, part)) {
+                        rolesGiven.push(part);
+                    }
                 }
             }
             if(rolesGiven.length > 0) {

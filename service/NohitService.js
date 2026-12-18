@@ -608,11 +608,11 @@ class NohitService {
         }
         const base = bases[0];
         for (const modifier of modifiers) {
-            if (!base.allowedModifiers.includes(modifier.name)) {
+            if (!base.allowedModifiers.has(modifier.name)) {
                 return undefined;
             }
         }
-        const orderedModifiers = base.allowedModifiers.filter(name =>
+        const orderedModifiers = [...base.allowedModifiers?.keys()].filter(name =>
             modifiers.some(modifier => modifier.name === name)
         );
         const standard = [...orderedModifiers, base.name].join("-");
@@ -806,7 +806,7 @@ class NohitService {
     async addModifiers(guildId, difficulty, modifiers){
         const result = [];
         for(const modifier of modifiers){
-            if(!modifier || difficulty.allowedModifiers.includes(modifier.name) || !modifier.isModifier){
+            if(!modifier || difficulty.allowedModifiers.has(modifier.name) || !modifier.isModifier){
                 result.push(false)
             }
             else{
@@ -814,6 +814,19 @@ class NohitService {
             }
         }
         this.nohitData.addDifficulty(guildId, difficulty);
+        return result;
+    }
+
+    async toggleModifiers(guildId, difficulty, modifiers){
+        const result = [];
+        for(const modifier of modifiers){
+            if(!modifier || !modifier.isModifier){
+                result.push(false);
+            }
+            else{
+                result.push(difficulty.toggleModifierRole(modifier.name));
+            }
+        }
         return result;
     }
 
