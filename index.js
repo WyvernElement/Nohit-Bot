@@ -96,6 +96,7 @@ addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("addtitle", ["at"]);
 addJudgeAlias("removetitle", ["rt"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
+addJudgeAlias("togglemodifier", ["tmod"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);
 addJudgeAlias("revokerole", ["rvr"]);
