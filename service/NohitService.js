@@ -35,6 +35,11 @@ class NohitService {
         }
     }
 
+    ensureGuild(guildId){
+        this.userData.ensureGuild(guildId);
+        this.nohitData.ensureGuild(guildId);
+    }
+
     async addJourneyAssociation(guildId){
         for (const [id, journey] of this.nohitData.journeys.get(guildId)){
             const user = await this.userData.getUser(guildId, journey.UserID);

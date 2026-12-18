@@ -4,6 +4,7 @@ const { Nohit } = require("../objects/Nohit");
 const { Journey } = require ("../objects/Journey");
 const { Difficulty } = require ("../objects/Difficulty");
 const { Boss } = require("../objects/Boss");
+const { initializeData, initializeGuildFolders } = require("./folder_util");
 class JsonNohitDataAccess {
 
     constructor(
@@ -16,6 +17,7 @@ class JsonNohitDataAccess {
         completeJsonPath = "/Backup/CompleteJourneys.json",
         dqsJsonPath = "/Backup/DQArchive.json"
     ) {
+        initializeData();
         this.dataFolderPath = dataFolderPath;
         this.nohitsJsonPath = nohitsJsonPath;
         this.journeysJsonPath = journeysJsonPath;
@@ -37,6 +39,34 @@ class JsonNohitDataAccess {
         return fs.readdirSync(this.dataFolderPath, {withFileTypes: true})
         .filter(dir => dir.isDirectory())
         .map(dir => dir.name);
+    }
+
+    ensureGuild(guildId){
+        if (!guildId){
+            return;
+        }
+        initializeGuildFolders(guildId);
+        if (!this.nohits.has(guildId)){
+            this.nohits.set(guildId, new Map());
+        }
+        if (!this.journeys.has(guildId)){
+            this.journeys.set(guildId, new Map());
+        }
+        if (!this.difficulties.has(guildId)){
+            this.difficulties.set(guildId, new Map());
+        }
+        if (!this.aliases.has(guildId)){
+            this.aliases.set(guildId, new Map());
+        }
+        if (!this.rrNohits.has(guildId)){
+            this.rrNohits.set(guildId, new Map());
+        }
+        if (!this.completedJourneys.has(guildId)){
+            this.completedJourneys.set(guildId, []);
+        }
+        if (!this.dqs.has(guildId)){
+            this.dqs.set(guildId, []);
+        }
     }
 
     nohitPath(id){
