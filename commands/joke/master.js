@@ -42,10 +42,15 @@ async function e(message, args, client, user){
     return message.reply("empyarel")
 }
 
+async function dq(message){
+    return message.reply("Well, if you insist!");
+}
+
 module.exports = {
     await,
     buh,
     kill,
     ghouls,
-    e
+    e,
+    dq
 };

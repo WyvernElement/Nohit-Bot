@@ -117,7 +117,7 @@ class JsonNohitDataAccess {
         if (typeof boss === "string") {
             return new Boss(boss.replace(/ /g, ""), undefined, boss);
         }
-        return new Boss(boss.name.toLowerCase(), boss.progressionOrder, boss.textName ?? boss.name, boss.special);
+        return new Boss(boss.name.toLowerCase(), boss.progressionOrder, boss.textName ?? boss.name, boss.special, boss.emoji);
     }
 
     toModifierMap(modifiers){
@@ -385,8 +385,8 @@ class JsonNohitDataAccess {
     catalogueDQs(guildId, difficulty, boss, count){
         const dqsFound = this.dqs.get(guildId)
             .filter(e =>
-                difficulty ? e.Difficulty === difficulty : true &&
-                boss ? e.Boss === boss : true
+                (difficulty ? e.Difficulty === difficulty : true) &&
+                (boss ? e.Boss === boss : true)
             ).sort((a, b) => Date.parse(b.Timestamp) - Date.parse(a.Timestamp));
         return dqsFound.slice(0, count);
     }

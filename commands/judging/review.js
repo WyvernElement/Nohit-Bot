@@ -29,7 +29,7 @@ async function run(message, args, client, user) {
         return message.reply("This journey's already been completely judged, go find a different one.");
     }
     if (parsed.UserID === message.author.id){
-        //return message.reply("You can't judge your own nohits lol");
+        return message.reply("You can't judge your own nohits lol");
     }
 
     const member = await DiscordService.getMember(parsed.UserID);
@@ -45,7 +45,7 @@ async function run(message, args, client, user) {
     }
 
 
-    let joke = args[0].includes("j");
+    let joke = args[0]?.includes("j");
     const flag = parseVerification(args.shift());
     if (!flag){
         return message.reply("To judge a nohit use v/real or dq. Or, I guess, the long forms, if you're weird")

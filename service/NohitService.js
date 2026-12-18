@@ -652,8 +652,8 @@ class NohitService {
         }
         const aliased = this.nohitData.getBoss(guildId, token);
         const names = aliased ? [token, aliased] : [token];
-        let returnBoss = difficulty.bosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e)) ??
-            difficulty.specialBosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e))));
+        let returnBoss = difficulty.bosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e))) ??
+            difficulty.specialBosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e)));
         return returnBoss;
     }
 

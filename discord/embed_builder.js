@@ -9,7 +9,6 @@ const {v, dq} = require("./emoji_util");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle} = require('discord.js');
 const { formatTimestamp } = require("./time_util");
 const { getAliases } = require("../index.js");
-const { diff } = require("util");
 
 
 
@@ -69,9 +68,11 @@ async function getFooter(nohit, guildId){
 async function buildCatalogueEmbed (guildId, nohits, verified, disqualified, sameDiff, sameBoss){
     //takes in array of nohits, returns embed
     const bossName = sameBoss ? nohits[0].Boss : undefined;
+    const bossString = bossName ? bossName + ((await getSpecialIcons(guildId, bossName, sameDiff)) ?? '') : undefined;
+    const resolved = NohitService.resolveDifficulty(guildId, sameDiff)?.emojis;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
-        .setTitle(`${bossName ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff}` : ""}`)
+        .setTitle(`${bossString ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff} ${resolved.join("")}` : ""}`)
         .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName ?? "all bosses"}${sameDiff ? ` on ${sameDiff}` : ""}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
         .addFields(await constructFields(guildId, nohits, verified, !sameBoss, !sameDiff));
     return embed;
@@ -91,6 +92,29 @@ async function constructFields(guildId, nohits, verified, boss, diff){
         });
     }
     return fields;
+}
+
+async function getSpecialIcons(guild, boss, difficulty){
+    if (difficulty){
+        const diff = NohitService.resolveDifficulty(guild, difficulty)
+        if (diff){
+            const resolved = NohitService.resolveBoss(guild, diff.base, boss);
+            if (resolved?.emoji){
+                return resolved.emoji;
+            }
+        }
+    }
+    else{
+        const difficulties = await NohitService.nohitData.getDifficulties(guild);
+        const icons = [];
+        for (const [name, object] of difficulties){
+            const resolved = NohitService.resolveBoss(guild, object, boss);
+            if (resolved?.emoji && !icons.includes(resolved.emoji)){
+                icons.push(resolved.emoji)
+            }
+        }
+        return icons.join("");
+    }
 }
 
 
@@ -141,17 +165,21 @@ async function journeyFields(guildId, journeys){
         if (j.NohitIDs.length + j.SpecialIDs.length === 0){
             continue;
         }
+        const resolved = NohitService.resolveDifficulty(guildId, j.Difficulty);
         let special = "";
         for (const s of j.SpecialIDs){
             const nohit = await NohitService.lookup(guildId, s);
-            const emoji = nohit.Verification === "Pending" ? ':question:' : nohit.Verification === "Verified" ? v : dq;
-            special += `\n[${nohit.Boss}](<${nohit.Url}>) - ${emoji}`
+            const boss = NohitService.resolveBoss(guildId, resolved.base, nohit.Boss);
+            if (boss){
+                const emoji = nohit.Verification === "Pending" ? ':question:' : nohit.Verification === "Verified" ? v : dq;
+                const boss = NohitService.resolveBoss(guildId, resolved.base, nohit.Boss);
+                special += `\n[${nohit.Boss}](<${nohit.Url}>) ${boss ? boss.emoji + ' ' : ""}- ${emoji}`;
+            }
         }
         const link = j.Playlist;
         if (link != undefined){
             special += `\n[Playlist](<${link}>)`;
         }
-        const resolved = NohitService.resolveDifficulty(guildId, j.Difficulty);
         fields.push({
             name: `**[${j.ID}] - ${j.Difficulty} ${resolved.emojis.join("")}**`,
             value: `${(j.V > 0) ? `\nVerified: ${j.V}` : ""}${(j.DQ > 0) ? `\nDisqualified: ${j.DQ}` : ""}${(j.Pending > 0) ? `\nPending: ${j.Pending}` : ""}${special}`
@@ -260,15 +288,15 @@ async function buildStatsEmbed(journeyStats, timeStats, nohitStats){
 }
 
 
-async function aliasButtons(page, total){
+async function pageButtons(page, total, id){
     return new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-            .setCustomId("alias:back")
+            .setCustomId(`${id}:back`)
             .setLabel("Back")
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(page <= 0),
         new ButtonBuilder()
-            .setCustomId("alias:next")
+            .setCustomId(`${id}:next`)
             .setLabel("Next")
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(page >= total - 1)
@@ -334,7 +362,7 @@ async function buildBoardEmbed(totalNohits, verifiedNohits, page, id){
     const embed = new EmbedBuilder()
     .setColor(0xFFD700)
     .setTitle(`Leaderboard`)
-    .setDescription("Use `!lb #` to see any page of the leaderboard!")
+    .setDescription("Use `!lb #` or `!lb <user id>` to see any page of the leaderboard or another user's position!")
     .addFields(boardFields(totalNohits, verifiedNohits, page, id))
     .setFooter({text: "Better get to nohitting!"});
     return embed;
@@ -457,141 +485,4 @@ function emoji(value){
     }
 }
 
-
-
-
-
-// original profile embed
-
-/*async function buildProfileEmbed(guild, user, top, nohits, journeys){
-    const nohit = await NohitService.lookup(guild, user.featuredNohit);
-    const roles = user.roles.map(e => NohitService.findDifficulty(guild, e)?.emoji ?? "");
-    const config = await ModerationService.getConfig(guild)
-    const description = `${user.selectedTitle ? `***${user.selectedTitle}***\n` : ""}${user.nohitStatus?.length > 0 ? user.nohitStatus : ""}`;
-    const embed = new EmbedBuilder()
-    .setColor(Number(config.getTitleColor(user.selectedTitle) ?? 0xD3D3D3))
-    .setTitle(`${await DiscordService.getDisplayName(user.ID, guild)}'s Profile ${roles.join(" ")}`)
-    .setThumbnail(await DiscordService.getProfilePicture(user.ID, guild, 64))
-    .setDescription(description.length > 0 ? description : "I don't think it's actually possible for this message to show up, so if you're seeing this, congratulations! You broke something!")
-    .addFields([
-        ...(nohit ? [{
-            name: `**Featured Nohit** ${resolveEmoji(nohit.Verification)}`,
-            value: await getFeaturedNohit(guild, nohit),
-            inline: true
-        }] : []),
-        {
-            name: "**Nohit Stats**",
-            value: getNohitStats(top, nohits),
-            inline: true
-        },
-        {
-            name: "**Journey Stats**",
-            value: await getJourneyStats(guild, user, journeys)
-        }
-    ])
-    .setFooter({text: "Better get to nohitting!"});
-    return embed;
-}
-
-async function getFeaturedNohit(guild, nohit){
-    const diff = NohitService.resolveDifficulty(guild, nohit.Difficulty);
-    if (!diff){
-        return "This nohit cannot be displayed!";
-    }
-
-    let value = `[**__${nohit.Boss}__**](${nohit.Url}) ${diff.emojis.join("")}
-ID: ${nohit.ID}
-Submitted at: ${formatTimestamp(nohit.Timestamp)}
-
-**User Comment**
-${nohit.UserComment.replace(/(\*|_|\\)/g, "\\$1")}
-**${nohit.Verification} ${(nohit.Verification === "Pending") ? "verification": ""}**
-${(nohit.JudgeComment === "Pending") ? "No judge comment" : nohit.JudgeComment}
-** **`;
-    
-    return value;
-}
-
-function getNohitStats(top, nohits){
-    const totalPercent = Math.round(10000*top.User.T / nohits.T)/100;
-    const verifiedPercent = Math.round(10000*top.User.V / nohits.V)/100;
-    const trPercent = Math.ceil(100*(top.User.TR + 1) / top.Total.length);
-    const vrPercent = Math.ceil(100*(top.User.VR + 1) / top.Verified.length);
-
-    const value = `**__Submissions:__**
-- **${top.User.T}** nohits submitted, **${totalPercent}%** of all nohits
-- **${top.User.V}** nohits verified, **${verifiedPercent}%** of all verifications
-
-**__Ranking:__**
-- **${top.User.TR + 1}${getSuffix(top.User.TR + 1)}** in submissions, top **${trPercent}%** of all users
-- **${top.User.VR + 1}${getSuffix(top.User.VR + 1)}** in verifications, top **${vrPercent}%** of all users
-** **`;
-    return value;
-}
-
-function getSuffix(value){
-    switch (value) {
-        case 11:
-        case 12:
-        case 13:
-            return "th"
-    }
-    const end = value % 10;
-    switch (end) {
-        case 1:
-            return "st";
-        case 2:
-            return "nd";
-        case 3:
-            return "rd";
-        default:
-            return "th";
-    }
-}
-
-async function getJourneyStats(guild, user, journeys){
-    const nrPercent = Math.ceil(100*(journeys.User.NR + 1) / journeys.length);
-
-    let value = `**__Completion:__**
-- **${journeys.User.N}** journeys completed${(journeys.User.S > 0) ? `\n- **${journeys.User.S}** miscellaneous journeys completed` : ""}
-- Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**
-
-**__Active Journeys:__**`;
-    let submitted = [];
-    let verified = [];
-    for (const id of user.OwnedNohits.values()){
-        const journey = await NohitService.lookupJourney(guild, id);
-        const diff = NohitService.resolveDifficulty(guild, journey.Difficulty);
-        if (journey.Pending + journey.V === 0 || !diff || journey.Finished || diff.base.special){
-            continue;
-        }
-
-        if (journey.Completed){
-            const verifPercent = Math.round(100*journey.V / diff.base.bosses.length);
-            verified.push({ ver: true, p: verifPercent, journey, emoji: diff.emojis.join(" ") });
-        }
-        else{
-            const basePercent = Math.round(100*(journey.V + journey.Pending) / diff.base.bosses.length);
-            submitted.push({ ver: false, p: basePercent, journey, emoji: diff.emojis.join(" ") });
-        }
-    }
-    if (submitted.length + verified.length === 0){
-        value += "None!";
-    }
-    else{
-        submitted.sort((a, b) => b.p - a.p);
-        verified.sort((a, b) => b.p - a.p);
-
-        for (const { ver, p, journey, emoji } of verified.concat(submitted)){
-            const toAdd = `\n${emoji} \`${journey.Difficulty}\` ${p}% ${ver ? v : ":question:"}`;
-            if (value.concat(toAdd).length < 1024){
-                value += toAdd
-            }
-        }
-    }
-
-    return value;
-}*/
-
-
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbeds, buildBoardEmbed, buildProfileEmbed, aliasButtons};
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbeds, buildBoardEmbed, pageButtons};

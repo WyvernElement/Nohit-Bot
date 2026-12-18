@@ -53,12 +53,14 @@ ${dq} = Disqualified, needs redo
         response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)} - *${formattedDate}*`;
     }
 
-    if (journey.SpecialIDs?.length){
+    const specials = await nohitsInSubmissionOrder(message.guildId, difficulty, journey.SpecialIDs);
+    if (specials?.length){
         response += "\n\n**__Special Nohits__**";
-        for (const nohit of await nohitsInSubmissionOrder(message.guildId, difficulty, journey.SpecialIDs)){
+        for (const nohit of specials){
             const [year, month, day] = nohit.Timestamp.slice(0, 10).split('-');
             const formattedDate = `${month}/${day}/${year}`;
-            response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)} - *${formattedDate}*`;
+            const boss = NohitService.resolveBoss(message.guildId, difficulty, nohit.Boss);
+            response += `\n${nohit.ID} - ${nohit.Boss} ${boss ? boss.emoji + ' ' : ""}- ${verificationEmoji(nohit)} - *${formattedDate}*`;
         }
     }
 

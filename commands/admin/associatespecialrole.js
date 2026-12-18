@@ -18,7 +18,7 @@ async function run(message, args, client){
         return message.reply("Couldn't find that boss");
     }
     if(difficulty){
-        const difficultyName = await NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
+        const difficultyName = NohitService.findDifficulty(message.guildId, difficulty, false)?.name;
         if(!difficultyName){
             return message.reply("Couldn't find that difficulty.");
         }

@@ -9,28 +9,7 @@ const {v, dq} = require("./emoji_util");
 
 
 
-// failed components popup
-async function buildCustomizationComponents(interaction, user, id){
-    const titleOptions = [];
-    for (const title of user.nohitTitles){
-        titleOptions.push(new StringSelectMenuOptionBuilder()
-			.setLabel(title)
-			.setValue(title)
-            .setDefault(title === user.selectedTitle));
-    }
 
-    const components = new ContainerBuilder()
-    .addTextDisplayComponents(
-            (textDisplay) => textDisplay.setContent(`Profile title selection`)
-        )
-    .addActionRowComponents((actionRow) =>
-		actionRow.setComponents(new StringSelectMenuBuilder()
-			.setCustomId('title')
-			.setPlaceholder(`No title selected! Somehow!`)
-			.addOptions(...titleOptions)
-        ))
-    return components;
-}
 
 async function buildCustomizationModal(interaction, user, id){
     const config = await ModerationService.getConfig(interaction.guildId);
@@ -95,11 +74,10 @@ async function buildCustomizationModal(interaction, user, id){
 
 
 async function buildProfileComponents(guild, user, top, nohits, journeys){
-    
     const config = await ModerationService.getConfig(guild)
     const displayName = await DiscordService.getDisplayName(user.ID, guild);
-    const roles = user.roles.map(e => NohitService.findDifficulty(guild, e)?.emoji ?? "");
-    const description = `${user.selectedTitle ? `***${user.selectedTitle}***\n` : ""}${user.nohitStatus?.length > 0 ? user.nohitStatus : ""}\n\n${user.favoriteBoss ? `*Favorite boss:* ***${user.favoriteBoss}***` : ""}`;
+    const roles = await getRoleIcons(guild, user);
+    const description = `${user.selectedTitle ? `***${user.selectedTitle}***\n` : ""}${user.nohitStatus?.length > 0 ? user.nohitStatus.slice(0, 500) : ""}\n\n${user.favoriteBoss ? `*Favorite boss:* ***${user.favoriteBoss}***` : ""}`;
     const profilePicture = await DiscordService.getProfilePicture(user.ID, guild);
     const nohit = await NohitService.lookup(guild, user.featuredNohit);
     const nohitStats = getNohitStats(top, nohits);
@@ -145,6 +123,46 @@ async function buildProfileComponents(guild, user, top, nohits, journeys){
 	))
     return components;
 }
+
+async function getRoleIcons(guild, user){
+    const filter = Array.from((await ModerationService.getAssignableRoles(guild))).filter(e => e[0].includes(" "));
+    const difficulties = Array.from((await NohitService.nohitData.getDifficulties(guild))).filter(e => !filter.some(j => j[0].includes(e[0])));
+    const fails = [];
+    const roles = [];
+    for (const name of user.roles){
+        const difficulty = NohitService.findDifficulty(guild, name)
+        if (difficulty){
+            roles.push(difficulty.emoji);
+            continue;
+        }
+        const specialDifficulty = NohitService.findDifficulty(guild, name.slice(0, name.indexOf(" ")));
+        if (specialDifficulty){
+            const boss = NohitService.resolveBoss(guild, specialDifficulty, name.slice(name.indexOf(" ") + 1));
+            if (boss){
+                roles.push(boss.emoji);
+                continue;
+            }
+        }
+        roles.push('fail');
+        fails.push(name);
+    }
+    for (const name of fails){
+        let emoji;
+        for (const [key, diff] of difficulties){
+            const boss = diff.specialBosses?.find(e => e.textName === name);
+            if (boss){
+                emoji = boss.emoji;
+                break;
+            }
+        }
+        roles[roles.indexOf('fail')] = emoji;
+    }
+
+    return roles;
+}
+
+
+
 
 function resolveEmoji(Verification){
     switch(Verification){
@@ -192,8 +210,8 @@ function getNohitStats(top, nohits){
     const vrPercent = Math.ceil(100*(top.User.VR + 1) / top.Verified.length);
 
     const value = `**__Submissions:__**
-- **${top.User.T}** nohits submitted, **${totalPercent}%** of all nohits
-- **${top.User.V}** nohits verified, **${verifiedPercent}%** of all verifications
+- **${top.User.T}** nohit${top.User.T === 1 ? '' : 's'} submitted, **${totalPercent}%** of all nohits
+- **${top.User.V}** nohit${top.User.V === 1 ? '' : 's'} verified, **${verifiedPercent}%** of all verifications
 
 **__Ranking:__**
 - **${top.User.TR + 1}${getSuffix(top.User.TR + 1)}** in submissions, top **${trPercent}%** of all users
@@ -205,7 +223,8 @@ async function getJourneyStats(guild, user, journeys){
     const nrPercent = Math.ceil(100*(journeys.User.NR + 1) / journeys.length);
 
     let value = `**__Completion:__**
-- **${journeys.User.N}** journeys completed${(journeys.User.S > 0) ? `\n- **${journeys.User.S}** miscellaneous journeys completed` : ""}
+- **${journeys.User.N}** journey${journeys.User.N === 1 ? '' : 's'} completed${(journeys.User.S > 0) ? `
+- **${journeys.User.S}** miscellaneous journey${journeys.User.S === 1 ? '' : 's'} completed` : ""}
 - Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**
 
 **__Active Journeys:__**`;
@@ -271,4 +290,4 @@ function getSuffix(value){
 }
 
 
-module.exports = { buildProfileComponents, buildCustomizationComponents, buildCustomizationModal };
+module.exports = { buildProfileComponents, buildCustomizationModal };

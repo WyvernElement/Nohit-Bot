@@ -1,5 +1,5 @@
 require('dotenv').config();
-const{Client, Events, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, ChannelType, MessageType, InteractionType} = require('discord.js');
+const{Client, Events, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, ChannelType, MessageType, InteractionType, MessageFlags} = require('discord.js');
 const cron = require('node-cron');
 const zip = require('zip-a-folder');
 const fs = require("fs");
@@ -59,12 +59,12 @@ const COMMANDS = new Map();
 addAlias("help", "h");
 addAlias("document", ["doc"]); // Remember to enclose any alias that's longer than 1 letter in an array too!
 addAlias("lookup", "l");
-addAlias("random", ["r", "rand"]);
+addAlias("random", ["rand"]);
 addAlias("progress", "p");
 addAlias("remaining", ["rem"]);
 addAlias("timeline", "t");
 addAlias("overview", "o");
-addAlias("profile");
+addAlias("profile", ["pf"]);
 addAlias("nohitstats", ["stats", "stat"]);
 addAlias("submit", "s");
 addAlias("queue", "q");
@@ -205,9 +205,32 @@ client.on(Events.InteractionCreate, async (interaction) =>{
   if (interaction.type != InteractionType.MessageComponent){
     return;
   }
-  
-    const user = NohitService.userData.getUser(interaction.guildId, interaction.user.id);
 
+
+  const maps = NohitService.userData.users.values();
+  const userInstances = [];
+  for (const map of maps){
+    userInstances.push(map.get(interaction.user.id));
+  }
+  if (interaction.channel.type === ChannelType.DM){
+    const newId = userInstances[0]?.recentGuildId;
+    if (newId){
+      interaction.guildId = newId;
+    }
+    else{
+      return interaction.reply({ content: "Interact with the bot in a server to access it in DMs!", flags: MessageFlags.Ephemeral });
+    }
+  }
+  else{
+    NohitService.userData.getUser(interaction.guildId, interaction.user.id).recentGuildId = interaction.guildId;
+    for (const user of userInstances){
+      if (user){
+        user.recentGuildId = interaction.guildId;
+      }
+    }
+  }
+
+  const user = NohitService.userData.getUser(interaction.guildId, interaction.user.id);
   await interactions(interaction, user);
 })
 

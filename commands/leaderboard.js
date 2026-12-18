@@ -4,11 +4,17 @@ const NohitService = require("../service/NohitService.js");
 const Description = "Shows you your position relative to other nohitters in terms of total and verified nohits.";
 
 async function run(message, args, client, user){
-    
     const { Top } = await NohitService.nohitStats(message.guildId);
-    const page = Number(args[0]);
+    
+    let swap = false;
+    const id = args[0]?.replace(/<@|>/g, "");
+    if (id && Number.isFinite(Number(id)) && NohitService.userData.checkUser(message.guildId, args[0])){
+        swap = true;
+    }
 
-    const replyPayload = await buildBoardEmbed(Top.Total, Top.Verified, page, message.author.id);
+    const page = swap ? undefined : Number(args[0]);
+
+    const replyPayload = await buildBoardEmbed(Top.Total, Top.Verified, page, swap ? id : message.author.id);
     return message.reply({embeds: [replyPayload]});
 }
 

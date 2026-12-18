@@ -1,6 +1,6 @@
-const { buildAliasesEmbeds } = require("../discord/embed_builder.js");
+const {MessageFlags} = require('discord.js');
+const { buildAliasesEmbeds, pageButtons } = require("../discord/embed_builder.js");
 const NohitService = require("../service/NohitService.js");
-const {aliasButtons} = require("../discord/embed_builder");
 
 const Description = "Fetches a list of all currently accepted boss aliases for a specified difficulty.";
 
@@ -22,7 +22,7 @@ async function run(message, args, client, user){
 
     const reply = await message.reply({
         embeds : [embeds[page]],
-        components: [await aliasButtons(page, embeds.length)]
+        components: [await pageButtons(page, embeds.length, 'alias')]
     });
 
     const collector = reply.createMessageComponentCollector({time : 180 * 1000});
@@ -31,7 +31,7 @@ async function run(message, args, client, user){
         if(interaction.user.id !== message.author.id){
             return interaction.reply({
                 content: "You did not run this command so you cannot change pages.",
-                ephemeral: true
+                flags: MessageFlags.Ephemeral
             });
         }
 
@@ -40,14 +40,14 @@ async function run(message, args, client, user){
 
         await interaction.update({
             embeds : [embeds[page]],
-            components: [await aliasButtons(page, embeds.length)]
+            components: [await pageButtons(page, embeds.length, 'alias')]
         });
-
-        collector.on("end", async() => {
-            await reply.edit({
-                components: []
-            }).catch(() => {});
-        })
+    })
+    
+    collector.on("end", async() => {
+        await reply.edit({
+            components: []
+        }).catch(() => {});
     })
 }
 

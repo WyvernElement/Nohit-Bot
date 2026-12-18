@@ -33,45 +33,7 @@ async function interactions(interaction, user){
 
 
 
-// failed components popup
 
-/*async function sendCustomizePanel(interaction, user){
-    const reply = await interaction.message?.fetchReference();
-    if (reply && reply.author.id != user.ID){
-        return interaction.reply({ content: "You can't edit someone else's profile!", flags: MessageFlags.Ephemeral });
-    }
-
-    const components = await buildCustomizationComponents(interaction, user);
-    const response = await interaction.reply({
-        components: [components],
-        flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral],
-        withResponse: true
-    });
-
-    const collector = response.resource.message.createMessageComponentCollector({
-    time: 60_000
-    });
-
-    collector.on('collect', async (secondInteraction) => {
-        switch (secondInteraction.customId){
-            case 'title':
-                await changeTitle(secondInteraction, user);
-                break;
-        }
-
-        const profile = reply.profileReferences;
-        if (profile){
-    console.log(user);
-            const components = await buildProfileComponents(profile.guild, user, profile.top, profile.nohits, profile.journeys);
-            
-            await interaction.message.edit({
-    	        components: [components],
-	            flags: MessageFlags.IsComponentsV2
-            })
-        }
-        await secondInteraction.deferUpdate();
-    });
-}*/
 
 async function sendCustomizePanel(interaction, user){
     const profile = interaction.message?.profileReferences;
@@ -94,6 +56,9 @@ async function sendCustomizePanel(interaction, user){
     });
 
     modalCollector.on('collect', async (secondInteraction) => {
+        if (!secondInteraction.guildId){
+            secondInteraction.guildId = interaction.guildId;
+        }
         await secondInteraction.deferUpdate();
 
 
@@ -134,7 +99,7 @@ async function customizeProfile(interaction, user){
     const values = interaction.fields.fields;
 
     user.selectedTitle = values.get('title').values[0] ?? user.selectedTitle;
-    user.nohitStatus = values.get('status').value.trim();
+    user.nohitStatus = values.get('status').value.trim().slice(0, 500);
 
     const fail = [];
 

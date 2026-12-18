@@ -84,10 +84,12 @@ ${dq} = Disqualified, needs redo
         response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)}`;
     }
 
-    if (journey.SpecialIDs?.length){
+    const specials = await nohitsInProgressionOrder(message.guildId, difficulty, journey.SpecialIDs, false);
+    if (specials?.length){
         response += "\n\n**__Special Nohits__**";
-        for (const nohit of await nohitsInProgressionOrder(message.guildId, difficulty, journey.SpecialIDs, false)){
-            response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)}`;
+        for (const nohit of specials){
+            const boss = NohitService.resolveBoss(message.guildId, difficulty, nohit.Boss);
+            response += `\n${nohit.ID} - ${nohit.Boss} ${boss ? boss.emoji + ' ' : ""}- ${verificationEmoji(nohit)}`;
         }
     }
 

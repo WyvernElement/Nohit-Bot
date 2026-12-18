@@ -1,4 +1,3 @@
-const { buildProfileEmbed } = require("../discord/embed_builder.js");
 const { buildProfileComponents } = require("../discord/components_v2.js");
 const NohitService = require("../service/NohitService.js");
 const { MessageFlags } = require('discord.js');
