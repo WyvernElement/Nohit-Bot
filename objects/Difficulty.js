@@ -33,6 +33,11 @@ class Difficulty{
                     this.addBoss(boss);
                 }
             }
+            for(const boss of other.specialBosses){
+                if(!this.specialBosses.some(e => e.name === boss)){
+                    this.addSpecialBoss(boss);
+                }
+            }
             for(const modifier of other.allowedModifiers){
                 if(!this.allowsModifier(modifier)){
                     this.addModifier(modifier);

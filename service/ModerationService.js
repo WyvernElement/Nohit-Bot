@@ -115,6 +115,7 @@ class ModerationService{
     async lockCommands(guildId, bool){
         const config = await this.getConfig(guildId);
         config.lockCommands(bool);
+        this.configData.saveConfig();
         return config.commandLock;
     }
 

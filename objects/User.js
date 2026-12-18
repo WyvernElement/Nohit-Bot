@@ -8,6 +8,11 @@ class User{
     ResponseTable = new Map();
     recentGuildId;
     roles = [];
+    featuredNohit;
+    selectedTitle;
+    nohitTitles = []//{ name: "Aspirant", color: "0xD3D3D3" };
+    nohitStatus;
+    favoriteBoss;
     archiveOptOut = false;
     archiveBlacklist = new Map();
 

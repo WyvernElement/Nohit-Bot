@@ -14,6 +14,7 @@ class ServerConfig{
     submissionsAllowed;
     assignableRoles = new Map();
     commandLock;
+    profileTitles = new Map();
 
     constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
@@ -66,6 +67,26 @@ class ServerConfig{
 
     lockCommands(bool){
         this.commandLock = bool ?? !this.commandLock; 
+    }
+
+    addTitle(name, color, condition){
+        this.profileTitles.set(name, { color, type: condition.type, value: condition.value, fancy: condition.fancy });
+    }
+
+    findTitle(token){
+        return this.profileTitles.keys().toArray().find(e => e.toLowerCase().includes(token.toLowerCase()));
+    }
+
+    getTitles(){
+        return this.profileTitles.entries().toArray();
+    }
+
+    getTitleColor(token){
+        return this.profileTitles.get(token)?.color;
+    }
+
+    removeTitle(key){
+        this.profileTitles.delete(key);
     }
 }
 

@@ -54,11 +54,22 @@ async function run(message, args, client, user) {
 
     const judge = NohitService.checkJudge(message.guildId, message.author.id);
 
+
+    const titles = await NohitService.awardTitles(message.guildId, user, parsed.Boss);
+    let awards = "";
+    if (titles){
+        if (titles.length > 1){
+            titles[titles.length - 1] = "and " + titles.at(-1);
+        }
+        awards = `\nTitle${titles.length > 1 ? "s" : ""} awarded: **${titles.join("**, **")}**!!`
+    }
+
+
     const comment = args.join(" ");
     const ver = flag === "Verified";
     let review = null;
     try{
-        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}
+        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}${awards}
 ${(comment.length > 0)
             ? `They also left a comment for you: "${comment}"`
             : "No comment was left."}`);
@@ -96,7 +107,7 @@ ${(comment.length > 0)
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
-            try { await DiscordService.removeRole(message.guildId, journey.UserID, "1582615547399635024"); } // Remove Suffering on journey judgement completion
+            try { await DiscordService.removeRole(message.guildId, journey.UserID, "512929151712493588"); } // Remove Suffering on journey judgement completion
             catch (err) { console.log(err) }
 
             if(!journey.Finished){

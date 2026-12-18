@@ -1,12 +1,14 @@
 const { buildProfileEmbed } = require("../discord/embed_builder.js");
+const { buildProfileComponents } = require("../discord/components_v2.js");
 const NohitService = require("../service/NohitService.js");
+const { MessageFlags } = require('discord.js');
 
 const Description = "Displays you or a provided user's nohitter profile!";
 
 async function run(message, args, client, user){
     const target = NohitService.userData.checkUser(message.guildId, args[0]) ? NohitService.userData.getUser(message.guildId, args[0]) : user;
     if (!target.OwnedNohits.size){
-        return message.reply("This command can only be used on people who have submitted nohits, sorry.");
+        return message.reply("This command can only be used for people who have submitted nohits, sorry.");
     }
     const {Stats: NStats, Top: NTop} = await NohitService.nohitStats(message.guildId);
     const {Top: JTop} = await NohitService.journeyStats(message.guildId);
@@ -28,8 +30,22 @@ async function run(message, args, client, user){
         NR: JTop.indexOf(journeys)
     };
 
-    const replyPayload = await buildProfileEmbed(message.guildId, target, NTop, NStats, JTop);
-    return message.reply({embeds: [replyPayload]});
+    
+
+    const components = await buildProfileComponents(message.guildId, target, NTop, NStats, JTop);
+    const reply = await message.reply({
+	components: [components],
+	flags: MessageFlags.IsComponentsV2
+    });
+    reply.profileReferences = {
+        guild: message.guildId,
+        user: target,
+        top: NTop,
+        nohits: NStats,
+        journeys: JTop
+    };
+
+    return reply;
 }
 
 module.exports = {

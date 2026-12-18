@@ -30,6 +30,7 @@ class JsonConfigDataAccess {
                 const config = Object.assign(new ServerConfig(), item);
                 config.reviewChannels = parser(config.reviewChannels); // fuck this fuck this fuck this
                 config.assignableRoles = parser(config.assignableRoles);
+                config.profileTitles = parser(config.profileTitles);
                 configsMap.set(item.guildId, config);
             }
         }
