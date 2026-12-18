@@ -17,6 +17,10 @@ class JsonConfigDataAccess {
         return path.join(this.dataFolderPath, this.configFilePath);
     }
 
+    configuredGuilds(){
+        return this.config.keys();
+    }
+
     importConfig(){
         const configsMap = new Map();
         if (fs.existsSync(this.configPath())) {

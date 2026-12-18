@@ -50,13 +50,25 @@ class ModerationService{
 
     async manageCommands(message, client, command, folder){
         const config = await this.getConfig(message.guildId);
-        if (!command || (config.commandLock && !message.member?.permissions.has(PermissionsBitField.Flags.Administrator) && message.author.id != '549451313553997825' && message.author.id != '1233943368426328094')){
+        if (!command){
             return false;
         }
 
         const special = folder === "admin/" || folder === "judging/"
         if ((message.channel.type === ChannelType.DM && special)){
             message.reply("This command cannot be used in DMs.");
+            return false;
+        }
+
+        if (!config){
+            if (folder === "admin/"){
+                return true;
+            }
+            message.reply("This server is not set up yet. An admin needs to run `!config` first.");
+            return false;
+        }
+
+        if (config.commandLock && !message.member?.permissions.has(PermissionsBitField.Flags.Administrator) && message.author.id != '549451313553997825' && message.author.id != '1233943368426328094'){
             return false;
         }
 
@@ -180,6 +192,10 @@ class ModerationService{
         user.removeRole(role);
         await this.userData.updateUser(guildId, userId, user);
         return removed;
+    }
+
+    configuredGuilds(){
+        return this.configData.configuredGuilds();
     }
 
 }

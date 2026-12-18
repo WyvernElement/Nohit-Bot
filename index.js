@@ -9,6 +9,10 @@ const ModerationService = require("./service/ModerationService.js");
 const DiscordService = require("./service/DiscordService.js");
 const { messageInteractions } = require("./discord/interactions");
 
+for (const guildId of ModerationService.configuredGuilds()){
+  NohitService.ensureGuild(guildId);
+}
+
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers],
   partials: [ Partials.Channel ],
@@ -119,6 +123,9 @@ let totalCommands = 0;
 const startTime = new Date();
 
 service.setClient(client);
+client.on('guildCreate', (guild) => {
+  NohitService.ensureGuild(guild.id);
+});
 client.on('messageCreate', async (message) => {
   if (await ModerationService.moderate(message, client)){
 
@@ -136,7 +143,10 @@ client.on('messageCreate', async (message) => {
         return message.reply("Interact with the bot in a server to access it in DMs!");
       }
     }
-    else{
+
+    NohitService.ensureGuild(message.guildId);
+
+    if (message.channel.type !== ChannelType.DM){
       NohitService.userData.getUser(message.guildId, message.author.id).recentGuildId = message.guildId;
       for (const user of userInstances){
         if (user){
@@ -163,7 +173,7 @@ client.on('messageCreate', async (message) => {
       }
       else if(ADMIN.has(commandAlias)){
         const mem = message.member;
-        if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id != '549451313553997825' && mem.id != '1233943368426328094'){
+        if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id !== '549451313553997825' && mem.id !== '1233943368426328094'){
           return;
         }
         folderExtension = `admin/`;

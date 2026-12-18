@@ -49,18 +49,18 @@ async function run(message, args, client, user) {
         );
     }
 
-    const config = await moderation.getConfig(message.guildId);
-    if (config.journeyQueueMessage){
-        await deleteQueueMessage(config.botCommandsChannel, config.currentJudgesMessage);
-        await deleteQueueMessage(config.nohitQueueChannel, config.journeyQueueMessage);
-        await deleteQueueMessage(config.nohitQueueChannel, config.rrQueueMessage);
+    const existing = await moderation.getConfig(message.guildId);
+    if (existing?.journeyQueueMessage){
+        await deleteQueueMessage(existing.botCommandsChannel, existing.currentJudgesMessage);
+        await deleteQueueMessage(existing.nohitQueueChannel, existing.journeyQueueMessage);
+        await deleteQueueMessage(existing.nohitQueueChannel, existing.rrQueueMessage);
     }
 
-    const aliases = await DiscordService.sendMessageInChannel(await NohitService.getAliasesComment(message.guildId), config.botCommandsChannel);
+    const aliases = await DiscordService.sendMessageInChannel(await NohitService.getAliasesComment(message.guildId), parsed.botCommandChannel);
     aliases.pin("Active judges and aliases message");
-    const queue = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId), config.nohitQueueChannel);
+    const queue = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId), parsed.nohitQueueChannel);
     queue.pin("Global journey queue message");
-    const rr = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId), config.nohitQueueChannel);
+    const rr = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId), parsed.nohitQueueChannel);
     rr.pin("Global requested review queue message");
 
     await moderation.configure(

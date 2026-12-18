@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { User } = require("../objects/User");
 const { Judge } = require("../objects/Judge");
+const { initializeData, initializeGuildFolders } = require("./folder_util");
 
 class JsonUserDataAccess{
 
@@ -10,11 +11,25 @@ class JsonUserDataAccess{
         userJsonPath = "/Backup/UserData.json",
         judgeJsonPath = "/Backup/JudgesData.json"
     ){
+        initializeData();
         this.dataFolderPath = dataFolderPath;
         this.userJsonPath = userJsonPath;
         this.judgeJsonPath = judgeJsonPath;
         this.users = this.importUsers();
         this.judges = this.importJudges();
+    }
+
+    ensureGuild(guildId){
+        if (!guildId){
+            return;
+        }
+        initializeGuildFolders(guildId);
+        if (!this.users.has(guildId)){
+            this.users.set(guildId, new Map());
+        }
+        if (!this.judges.has(guildId)){
+            this.judges.set(guildId, new Map());
+        }
     }
 
     getSubfolders(){
@@ -72,6 +87,7 @@ class JsonUserDataAccess{
     }
 
     getUser(guildId, id){
+        this.ensureGuild(guildId);
         this.users.get(guildId).delete(undefined);
         if (!this.users.get(guildId).has(id)) {
             this.users.get(guildId).set(id, new User(id));
@@ -80,14 +96,17 @@ class JsonUserDataAccess{
     }
 
     checkUser(guildId, id){
+        this.ensureGuild(guildId);
         return this.users.get(guildId).has(id);
     }
 
     getJudge(guildId, id){
+        this.ensureGuild(guildId);
         return this.judges.get(guildId).get(id);
     }
 
     getJudges(guildId){
+        this.ensureGuild(guildId);
         return this.judges.get(guildId).values().toArray();
     }
 
