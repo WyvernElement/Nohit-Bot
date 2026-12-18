@@ -70,6 +70,19 @@ class Difficulty{
         return this.bosses.some(boss => boss.name === name);
     }
 
+    replaceBoss(boss){
+        let index = this.bosses.findIndex(e => e.name === boss.name);
+        if (index === -1){
+            index = this.specialBosses.findIndex(e => e.name === boss.name);
+            if (index === -1){
+                return { fail: true };
+            }
+            this.specialBosses[index] = boss;
+            return;
+        }
+        this.bosses[index] = boss;
+    }
+
     removeBoss(name){
         let index = this.bosses.indexOf(name);
         if (index != -1){

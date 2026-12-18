@@ -1,6 +1,8 @@
 const NohitService = require("../../service/NohitService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
+const Description = "Creates a difficulty.";
+
 function parseBoolean(value) {
     const normalized = String(value).trim().toLowerCase();
     if (["true", "yes", "y", "1", "modifier", "mod"].includes(normalized)) {
@@ -65,4 +67,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };

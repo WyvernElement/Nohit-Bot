@@ -1,7 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
-const Description = "";
+const Description = "Connects a set of roles to a provided difficulty.";
 
 async function run(message, args, client){
     const difficulty = args[2];

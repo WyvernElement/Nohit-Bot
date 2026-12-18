@@ -1,5 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 
+const Description = "Allows you to change the abbreviation and emoji associated with a difficulty.";
+
 function parseCopyDifficultyArgs(args) {
     const difficulty = args[0];
     const abbreviation = args[1];
@@ -44,4 +46,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };

@@ -1,6 +1,6 @@
 const NohitService = require("../../service/NohitService.js");
 
-const Description = "Toggles the automatic color changing for *Boss Slayer Catgirl on Drugs*";
+const Description = "Wouldn't you like to know, pretty boy?";
 
 async function run(message, args, client, user){
     client.astraToggle = !client.astraToggle;

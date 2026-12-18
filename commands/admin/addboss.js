@@ -1,5 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 
+const Description = "Adds a boss to an existing difficulty.";
+
 function parseAddBossArgs(args) {
     if (args.length < 2) {
         return undefined;
@@ -48,4 +50,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };

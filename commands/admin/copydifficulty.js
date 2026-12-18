@@ -1,6 +1,8 @@
 const NohitService = require("../../service/NohitService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
+const Description = "Copies the details from an existing difficulty into a new difficulty.";
+
 function parseCopyDifficultyArgs(args) {
     const name = args[0];
     const abbreviation = args[1];
@@ -61,4 +63,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };

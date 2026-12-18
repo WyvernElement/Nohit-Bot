@@ -15,12 +15,14 @@ const { getAliases } = require("../index.js");
 
 
 async function buildNohitEmbed(nohit, guildId){
-    //takes in a nohit, returns an embed.
+    const difficulty = NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base;
+    const icons = NohitService.resolveBoss(guildId, difficulty, nohit.Boss)?.iconUrls;
     const embed = new EmbedBuilder()
     .setColor(getColor(nohit.Verification))
     .setTitle(`${nohit.Boss} on ${nohit.Difficulty} mode`)
     .setURL(nohit.Url)
     .setAuthor({name: await DiscordService.getDisplayName(nohit.UserID, guildId), iconURL: await DiscordService.getProfilePicture(nohit.UserID, guildId)})
+    .setThumbnail((icons ?? [null])[Math.floor(Math.random() * (icons?.length ?? 1))])
     .setDescription(`ID: ${nohit.ID}\nSubmitted on: ${formatTimestamp(nohit.Timestamp)}`)
     .addFields(
         {name: 'User Comment', value: (nohit.UserComment === "") ? "No user comment" : nohit.UserComment},
@@ -69,10 +71,12 @@ async function buildCatalogueEmbed (guildId, nohits, verified, disqualified, sam
     //takes in array of nohits, returns embed
     const bossName = sameBoss ? nohits[0].Boss : undefined;
     const bossString = bossName ? bossName + ((await getSpecialIcons(guildId, bossName, sameDiff)) ?? '') : undefined;
-    const resolved = NohitService.resolveDifficulty(guildId, sameDiff)?.emojis;
+    const resolved = NohitService.resolveDifficulty(guildId, sameDiff);
+    const icons = sameBoss?.name ? NohitService.resolveBoss(guildId, resolved?.base, sameBoss.name)?.iconUrls : undefined ;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
-        .setTitle(`${bossString ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff} ${resolved.join("")}` : ""}`)
+        .setTitle(`${bossString ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff} ${resolved?.emojis.join("")}` : ""}`)
+        .setThumbnail((icons ?? [null])[Math.floor(Math.random() * (icons?.length ?? 1))])
         .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName ?? "all bosses"}${sameDiff ? ` on ${sameDiff}` : ""}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
         .addFields(await constructFields(guildId, nohits, verified, !sameBoss, !sameDiff));
     return embed;
@@ -199,7 +203,7 @@ async function buildHelpEmbed(judge, admin, arg){
     .setDescription(((judge && arg != "j")
         ? "Use `!help j` for a list of judging commands!"
         : " ") + ((admin && arg != "a")
-        ? "Use `!help a` for a list of admin commands!"
+        ? "\nUse `!help a` for a list of admin commands!"
         : " ")
 )
     .addFields(
@@ -210,23 +214,23 @@ async function buildHelpEmbed(judge, admin, arg){
 
 async function reorder(fields){
     const order = [
-        "submit",                   "review",
-        "requestreview",            "judgerecomment",
-        "lookup",                   "completejourney",
-        "lookupdq",                 "ignorejourney",
-        "progress",                 "delete",
-        "remaining",                "addalias",
-        "changerole",               "removealias",
-        "document",                 "togglesubmissions",
-        "recomment",                "allowmodifier",
-        "journeycomment",           "grantrole",
-        "removerequest",            "revokerole",
-        "playlist",                 "addjudge",
-        "overview",                 "removejudge",
-        "profile",                  "addjudgealiases",
-        "leaderboard",
-        "catalogue",
-        "cataloguedqs",
+        "submit",                   "review",               "config",
+        "requestreview",            "judgerecomment",       "lockcommands",
+        "removerequest",            "completejourney",      "createdifficulty",
+        "lookup",                   "ignorejourney",        "modifydifficulty",
+        "progress",                 "delete",               "addboss",
+        "remaining",                "addalias",             "modifyboss",
+        "changerole",               "removealias",          "copydifficulty",
+        "document",                 "addtitle",             "togglemisc",
+        "lookupdq",                 "removetitle",          "associaterole",
+        "recomment",                "grantrole",            "associatespecialrole",
+        "journeycomment",           "revokerole",           "addreviewchannel",
+        "playlist",                 "addjudge",             "remove",
+        "overview",                 "removejudge",          "port",
+        "profile",                  "setjudgealiases",      "astra",
+        "leaderboard",              "togglesubmissions",    "setup",
+        "catalogue",                "allowmodifier",
+        "cataloguedqs",             "togglemodifier",
         "catalogueall",
         "dqblacklist",
         "queue",
@@ -264,7 +268,8 @@ async function commands(judge, admin){
             }
             fields.push({
                 name: name,
-                value: command.Description ?? "No description provided"
+                value: command.Description ?? "No description provided",
+                inline: true
             });
         }
     }

@@ -2,7 +2,7 @@ const moderation = require("../../service/ModerationService.js");
 const DiscordService = require("../../service/DiscordService.js");
 const NohitService = require("../../service/NohitService.js");
 
-const Description = "Set the channels for each function of the bot";
+const Description = "Set the channels for each function of the bot.";
 
 function parseChannel(value) {
     if (!value) {

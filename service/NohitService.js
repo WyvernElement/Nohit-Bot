@@ -892,6 +892,25 @@ class NohitService {
         return difficulty;
     }
 
+    async modifyBoss(guildId, difficulty, boss, order, icons){
+        if (order){
+            boss.reOrder(order);
+        }
+        if (icons){
+            for (const url of icons){
+                if (boss.iconUrls.includes(url)){
+                    boss.iconUrls.splice(boss.iconUrls.indexOf(url), 1);
+                }
+                else{
+                    boss.iconUrls.push(url);
+                }
+            }
+        }
+        const replace = difficulty.replaceBoss(boss);
+        this.nohitData.addDifficulty(guildId, difficulty);
+        return replace;
+    }
+
     deleteBoss(guildId, difficulty, name){
         if (difficulty.removeBoss(name)){
             this.nohitData.addDifficulty(guildId, difficulty);

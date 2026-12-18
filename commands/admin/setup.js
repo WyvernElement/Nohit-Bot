@@ -1,5 +1,7 @@
 const SetupService = require("../../service/SetupService.js");
 
+const Description = "Do not use this";
+
 async function run(message, args, client, user) {
     if (args[0] == "import") {
         const rolesAdded = await SetupService.run(message.guildId);
@@ -15,5 +17,6 @@ initialized successfully.`);
 }
 
 module.exports = {
-    run
+    run,
+    Description
 };

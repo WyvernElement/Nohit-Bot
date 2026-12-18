@@ -90,16 +90,17 @@ addAlias("leaderboard", ["lb"]);
 const JUDGING = new Map();
 addJudgeAlias("addjudge");
 addJudgeAlias("removejudge");
-addJudgeAlias("addjudgealiases", ["removejudgealiases", "removejudgealias", "addjudgealias"]);
+addJudgeAlias("setjudgealiases", ["sja"]);
 addJudgeAlias("judgerecomment", ["jrecomment", "jr"]);
 addJudgeAlias("review", "r");
 addJudgeAlias("delete", "d");
 addJudgeAlias("ignorejourney", ["ij", "ignore"]);
 addJudgeAlias("addalias", ["aa"]);
+addJudgeAlias("modifyboss", ["mb"]);
 addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("addtitle", ["at"]);
 addJudgeAlias("removetitle", ["rt"]);
-addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
+addJudgeAlias("allowmodifiers", ["am"]);
 addJudgeAlias("togglemodifier", ["tmod"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);
@@ -125,10 +126,10 @@ let totalCommands = 0;
 const startTime = new Date();
 
 service.setClient(client);
-client.on('guildCreate', (guild) => {
+client.on(Events.GuildCreate, (guild) => {
   NohitService.ensureGuild(guild.id);
 });
-client.on('messageCreate', async (message) => {
+client.on(Events.MessageCreate, async (message) => {
   if (await ModerationService.moderate(message, client)){
 
     const maps = NohitService.userData.users.values();

@@ -147,7 +147,7 @@ class JsonNohitDataAccess {
         if (typeof boss === "string") {
             return new Boss(boss.replace(/ /g, ""), undefined, boss);
         }
-        return new Boss(boss.name.toLowerCase(), boss.progressionOrder, boss.textName ?? boss.name, boss.special, boss.emoji);
+        return new Boss(boss.name.toLowerCase(), boss.progressionOrder, boss.textName ?? boss.name, boss.special, boss.emoji, boss.iconUrls);
     }
 
     toModifierMap(modifiers){

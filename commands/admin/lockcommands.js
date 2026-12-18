@@ -1,5 +1,7 @@
 const ModerationService = require("../../service/ModerationService.js");
 
+const Description = "Locks/unlocks all command usage for non-judges and non-admins.";
+
 async function run(message, args, client, user){
     
     const locked = await ModerationService.lockCommands(message.guildId, args[0]);
@@ -8,5 +10,6 @@ async function run(message, args, client, user){
 }
 
 module.exports = {
-    run
+    run,
+    Description
 };

@@ -1,7 +1,7 @@
 const NohitService = require("../../service/NohitService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
-
+const Description = "Deletes a provided difficulty or a provided boss within a provided difficulty.";
 
 function parseRemoveArgs(guild, args) {
     const difficulty = NohitService.findDifficulty(guild, args[0]);
@@ -39,4 +39,5 @@ async function run(message, args, client, user) {
 
 module.exports = {
     run,
+    Description
 };
