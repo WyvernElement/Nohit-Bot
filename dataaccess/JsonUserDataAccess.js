@@ -142,6 +142,7 @@ function rehydrateUser(item){
     user.OwnedNohits = item.OwnedNohits instanceof Map ? item.OwnedNohits : new Map(Object.entries(item.OwnedNohits ?? {}));
     user.ResponseTable = item.ResponseTable instanceof Map ? item.ResponseTable : new Map(Object.entries(item.ResponseTable ?? {}));
     user.roles = Array.isArray(item.roles) ? [...item.roles] : [];
+    user.nohitTitles = Array.isArray(item.nohitTitles) ? [...item.nohitTitles] : [];
     user.archiveBlacklist = item.archiveBlacklist instanceof Map ? item.archiveBlacklist : new Map(Object.entries(item.archiveBlacklist ?? {}));
     return user;
 }
@@ -154,6 +155,11 @@ function serializeUser(user){
         ResponseTable: user.ResponseTable instanceof Map ? Object.fromEntries(user.ResponseTable) : (user.ResponseTable ?? {}),
         recentGuildId: user.recentGuildId,
         roles: Array.isArray(user.roles) ? user.roles : [],
+        featuredNohit: user.featuredNohit,
+        selectedTitle: user.selectedTitle,
+        nohitTitles: user.nohitTitles,
+        nohitStatus: user.nohitStatus,
+        favoriteBoss: user.favoriteBoss,
         archiveOptOut: user.archiveOptOut,
         archiveBlacklist: user.archiveBlacklist instanceof Map ? Object.fromEntries(user.archiveBlacklist) : (user.archiveBlacklist ?? {})
     };

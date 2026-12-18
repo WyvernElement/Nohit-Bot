@@ -1,5 +1,5 @@
 require('dotenv').config();
-const{Client, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, ChannelType, MessageType} = require('discord.js');
+const{Client, Events, GatewayIntentBits, PermissionsBitField, Partials, ActivityType, ChannelType, MessageType, InteractionType} = require('discord.js');
 const cron = require('node-cron');
 const zip = require('zip-a-folder');
 const fs = require("fs");
@@ -7,7 +7,7 @@ const service = require('./service/DiscordService.js');
 const NohitService = require("./service/NohitService.js");
 const ModerationService = require("./service/ModerationService.js");
 const DiscordService = require("./service/DiscordService.js");
-const { messageInteractions } = require("./discord/interactions");
+const { messageInteractions, interactions } = require("./discord/interactions");
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers], partials: [ Partials.Channel ]});
 client.on('clientReady', () => {
@@ -88,6 +88,8 @@ addJudgeAlias("delete", "d");
 addJudgeAlias("ignorejourney", ["ij", "ignore"]);
 addJudgeAlias("addalias", ["aa"]);
 addJudgeAlias("removealias", ["ra"]);
+addJudgeAlias("addtitle", ["at"]);
+addJudgeAlias("removetitle", ["rt"]);
 addJudgeAlias("allowmodifier", ["allowmodifiers", "am"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);
@@ -113,7 +115,7 @@ let totalCommands = 0;
 const startTime = new Date();
 
 service.setClient(client);
-client.on('messageCreate', async (message) => {
+client.on(Events.MessageCreate, async (message) => {
   if (await ModerationService.moderate(message, client)){
 
     const maps = NohitService.userData.users.values();
@@ -142,7 +144,7 @@ client.on('messageCreate', async (message) => {
 
     const user = NohitService.userData.getUser(message.guildId, message.author.id);
     if (message.content.startsWith("!")){
-      const args = message.content.slice(1).split(" ").filter(e => e !== "");;
+      const args = message.content.slice(1).split(" ").filter(e => e !== "");
       const commandAlias = args.shift().toLowerCase();
       let folderExtension = "";
       let commandName;
@@ -193,7 +195,17 @@ client.on('messageCreate', async (message) => {
   }
 });
 
-client.on('error', (error) => {
+client.on(Events.InteractionCreate, async (interaction) =>{
+  if (interaction.type != InteractionType.MessageComponent){
+    return;
+  }
+  
+    const user = NohitService.userData.getUser(interaction.guildId, interaction.user.id);
+
+  await interactions(interaction, user);
+})
+
+client.on(Events.Error, (error) => {
   console.error('Client encountered error:', error);
 });
 

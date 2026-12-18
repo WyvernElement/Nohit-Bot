@@ -93,17 +93,25 @@ async function run(message, args, client, user) {
             }
         }
         if (flag && (journey.V + journey.Pending) / difficulty.bosses.length >= 0.8){
-            try{ await DiscordService.setRole(message.guildId, message.author.id, "1582615547399635024"); } // Add suffering if the number of bosses remaining is <=20% and includes the final boss
+            try{ await DiscordService.setRole(message.guildId, message.author.id, "512929151712493588"); } // Add suffering if the number of bosses remaining is <=20% and includes the final boss
             catch (err){ console.log(err) }
         }
     }
 
     NohitService.removeReview(message.guildId, nohit.ID);
+    const titles = await NohitService.awardTitles(message.guildId, user);
+    let awards = "";
+    if (titles){
+        if (titles.length > 1){
+            titles[titles.length - 1] = "and " + titles.at(-1);
+        }
+        awards = `\nTitle${titles.length > 1 ? "s" : ""} awarded: **${titles.join("**, **")}**!!`
+    }
 
     const action = existing
-        ? `Resubmitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}). Verification was reset to Pending.`
-        : `Submitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}).`;
-        
+        ? `Resubmitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}). Verification was reset to Pending.${awards}`
+        : `Submitted nohit **#${nohit.ID}** (${nohit.Boss} on ${nohit.Difficulty}).${awards}`;
+    
     const config = await ModerationService.getConfig(message.guildId);
     if(config.submissionLogChannel){
         const specialBoss = NohitService.resolveBoss(message.guildId, difficulty, nohit.Boss).special;

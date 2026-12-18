@@ -396,6 +396,7 @@ class NohitService {
             DQ: 0,
             P: 0,
             D: 0,
+            L: 0,
             T: 0
         };
         const Bosses = new Map();
@@ -404,9 +405,14 @@ class NohitService {
         for (const nohit of this.nohitData.nohits.get(guildId).values()){
             if (nohit.UserComment === "Deleted"){
                 Stats.D++;
+                continue;
             }
             const resolved = this.resolveDifficulty(guildId, nohit.Difficulty);
             if (!resolved){
+                continue;
+            }
+            if (!this.resolveBoss(guildId, resolved.base, nohit.Boss)){
+                Stats.L++
                 continue;
             }
 
@@ -415,7 +421,6 @@ class NohitService {
                     V: 0,
                     DQ: 0,
                     P: 0,
-                    D: 0,
                     T: 0,
                     Special: resolved.base.special
                 });
@@ -434,7 +439,6 @@ class NohitService {
                         V: 0,
                         DQ: 0,
                         P: 0,
-                        D: 0,
                         T: 0
                     });
                 }
@@ -451,9 +455,7 @@ class NohitService {
                         break;
                 }
                 
-                if (nohit.UserComment != "Deleted"){
-                    diff.T++;
-                }
+                diff.T++;
             }
 
             switch (nohit.Verification){
@@ -554,14 +556,104 @@ class NohitService {
         return this.nohitData.getTotal(guildId);
     }
 
+    async awardTitles(guildId, user, bossCheck, skipSave){
+        const config = await ModerationService.getConfig(guildId);
+        const filteredTitles = config.getTitles().filter(e => !user.nohitTitles.includes(e[0]));
+        let nohits = 0;
+        let journeys = 0;
+        let verified = 0;
+        for (const id of user.OwnedNohits.values()){
+            const journey = await this.lookupJourney(guildId, id);
+            if (!this.resolveDifficulty(guildId, journey.Difficulty)){
+                continue;
+            }
+            nohits += journey.getTotal();
+            if (journey.Completed){
+                journeys++;
+            }
+            verified += journey.V;
+            for (const id of journey.SpecialIDs){
+                const nohit = await this.lookup(guildId, id);
+                if (nohit.Verification === "Verified"){
+                        verified++;
+                }
+                nohits++;
+            }
+        }
+
+        let titles = [];
+        for (const [name, info] of filteredTitles){
+            switch (info.type){
+                case 'Nohit':
+                    if (info.value <= nohits) {
+                        titles.push(name);
+                    }
+                    break;
+                case 'Journey':
+                    if (info.value <= journeys) {
+                        titles.push(name);
+                    }
+                    break;
+                case 'Verified':
+                    if (info.value <= verified) {
+                        titles.push(name);
+                    }
+                    break;
+                case 'Boss':
+                    if (info.value === bossCheck) {
+                        titles.push(name);
+                    }
+                    break;
+            }
+        }
+
+        if (titles.length > 0){
+            user.selectedTitle = titles.at(-1);
+            user.nohitTitles.push(...titles);
+            await this.userData.addUser(guildId, user.ID, user);
+            if (!skipSave){
+                await this.userData.saveUsers(guildId);
+            }
+            return titles;
+        }
+    }
+
+    async addUserTitles(guildId, bossCheck){
+        let added = 0;
+        for (const user of this.userData.users.get(guildId).values()){
+            const titles = await this.awardTitles(guildId, user, bossCheck, true);
+            if (titles){
+                added += titles.length;
+            }
+        }
+        await this.userData.saveUsers(guildId);
+        return added;
+    }
+
+    async removeUserTitle(guild, key){
+        let removed = 0;
+        for (const user of this.userData.users.get(guild).values()){
+            const index = user.nohitTitles.indexOf(key);
+            if (index != -1){
+                user.nohitTitles.splice(index, 1);
+                if (user.selectedTitle === key){
+                    user.selectedTitle = user.nohitTitles.at(-1);
+                }
+                removed++;
+            }
+        }
+        await this.userData.saveUsers(guild);
+        return removed;
+    }
+
     resolveBoss(guildId, difficulty, token){
         if (!difficulty || typeof token !== "string") {
             return undefined;
         }
         const aliased = this.nohitData.getBoss(guildId, token);
-        const names = aliased ? [...token, aliased] : [token];
-        let returnBoss = difficulty.bosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName)) ??
-            difficulty.specialBosses?.find(boss => names.includes(boss.name) || names.includes(boss.textName));
+        const names = aliased ? [token, aliased] : [token];
+        let returnBoss = difficulty.bosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e)) ??
+            difficulty.specialBosses?.find(boss => names.some(e => [boss.name, boss.textName, boss.textName.replaceAll(" ", "")].includes(e))));
         return returnBoss;
     }
 
@@ -780,7 +872,7 @@ class NohitService {
         if (!Number.isFinite(progressionOrder)) {
             return undefined;
         }
-        const difficulty = this.resolveDifficulty(guildId, difficultyToken).base;
+        const difficulty = this.resolveDifficulty(guildId, difficultyToken)?.base;
         if (!difficulty || difficulty.isModifier) {
             return undefined;
         }
