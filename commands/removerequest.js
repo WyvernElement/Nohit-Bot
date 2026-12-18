@@ -8,7 +8,7 @@ const Description = "Removes a given currently pending review request.";
 
 async function run(message, args, client, user){
     if (args.length === 0){
-        return message.reply("Usage: `!removerequest <id>` or `!removerequest <boss> <difficulty>`.\nExample: `!removerequest 12504`, `!rr s-d scal`");
+        return message.reply("Usage: `!removerequest <id>` or `!removerequest <boss> <difficulty>`.\nExample: `!removerequest 12504`, `!rrr s-d scal`");
     }
     
     const isJudge = NohitService.checkJudge(message.guildId, message.author.id);

@@ -6,7 +6,7 @@ const NohitService = require("../service/NohitService.js");
 const ModerationService = require("../service/ModerationService.js");
 const {v, dq} = require("./emoji_util");
 
-const { EmbedBuilder} = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle} = require('discord.js');
 const { formatTimestamp } = require("./time_util");
 const { getAliases } = require("../index.js");
 const { diff } = require("util");
@@ -260,17 +260,37 @@ async function buildStatsEmbed(journeyStats, timeStats, nohitStats){
 }
 
 
+async function aliasButtons(page, total){
+    return new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId("alias:back")
+            .setLabel("Back")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(page <= 0),
+        new ButtonBuilder()
+            .setCustomId("alias:next")
+            .setLabel("Next")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(page >= total - 1)
+    );
+}
 
 
-
-async function buildAliasesEmbed(rDifficulty, aliasV){
-    const embed = new EmbedBuilder()
-    .setColor(0x00ffff)
-    .setTitle(`Boss aliases for ${rDifficulty.standard}`)
-    .setDescription(`Aliases are not case sensitive. The original names will also work.`)
-    .addFields(await aliasFields(rDifficulty, aliasV),)
-    .setFooter({text: "Cat got your tongue?"});
-    return embed;
+async function buildAliasesEmbeds(rDifficulty, aliasV){
+    let fields = await aliasFields(rDifficulty, aliasV);
+    let embeds = [];
+    let i = 1;
+    for(const field of fields){
+        const embed = new EmbedBuilder()
+            .setColor(0x00ffff)
+            .setTitle(`Boss aliases for ${rDifficulty.standard}`)
+            .setDescription(`Aliases are not case sensitive. The original names will also work.`)
+            .addFields(field)
+            .setFooter({text: `Page ${i} of ${fields.length}`});
+        i++;
+        embeds.push(embed);
+    }
+    return embeds;
 }
 
 async function aliasFields(rDifficulty, aliasV){
@@ -283,11 +303,16 @@ async function aliasFields(rDifficulty, aliasV){
         const index = fstring.lastIndexOf(" ");
         fields.push({
             name: `${boss.textName}`,
-            value: (filtered.length > 1) ? `${fstring.slice(0, index)} and${fstring.slice(index)}` : (filtered.length === 1) ? fstring : "This boss has no aliases! </3"
+            value: (filtered.length > 1) ? `${fstring.slice(0, index)} and${fstring.slice(index)}` : (filtered.length === 1) ? fstring : "This boss has no aliases! </3",
+            inline: true
         })
         
     }
-    return fields.slice(0, 25);
+    let splits = [];
+    for(let i = 0; i < sortedBosses.length; i += 15){
+        splits.push(fields.slice(i, i + 15));
+    }
+    return splits;
 }
 
 function compareBosses(a, b){
@@ -569,4 +594,4 @@ async function getJourneyStats(guild, user, journeys){
 }*/
 
 
-module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbed, buildBoardEmbed};//, buildProfileEmbed};
+module.exports = {buildNohitEmbed, buildCatalogueEmbed, buildOverviewEmbed, buildHelpEmbed, buildStatsEmbed, buildAliasesEmbeds, buildBoardEmbed, buildProfileEmbed, aliasButtons};

@@ -1,5 +1,6 @@
-const { buildAliasesEmbed } = require("../discord/embed_builder.js");
+const { buildAliasesEmbeds } = require("../discord/embed_builder.js");
 const NohitService = require("../service/NohitService.js");
+const {aliasButtons} = require("../discord/embed_builder");
 
 const Description = "Fetches a list of all currently accepted boss aliases for a specified difficulty.";
 
@@ -13,8 +14,41 @@ async function run(message, args, client, user){
         return message.reply("Couldn't quite get that, try again please.");
     }
 
-    const embed = await buildAliasesEmbed(parsed, NohitService.nohitData.aliases.get(message.guildId));
-    return message.reply({embeds: [embed]});
+    const embeds = await buildAliasesEmbeds(parsed, NohitService.nohitData.aliases.get(message.guildId));
+    if(embeds.length === 0){
+        return message.reply("No bosses found on that difficulty!");
+    }
+    let page = 0;
+
+    const reply = await message.reply({
+        embeds : [embeds[page]],
+        components: [await aliasButtons(page, embeds.length)]
+    });
+
+    const collector = reply.createMessageComponentCollector({time : 180 * 1000});
+
+    collector.on("collect", async (interaction) => {
+        if(interaction.user.id !== message.author.id){
+            return interaction.reply({
+                content: "You did not run this command so you cannot change pages.",
+                ephemeral: true
+            });
+        }
+
+        if(interaction.customId === "alias:next") page++;
+        if(interaction.customId === "alias:back") page--;
+
+        await interaction.update({
+            embeds : [embeds[page]],
+            components: [await aliasButtons(page, embeds.length)]
+        });
+
+        collector.on("end", async() => {
+            await reply.edit({
+                components: []
+            }).catch(() => {});
+        })
+    })
 }
 
 module.exports = {
