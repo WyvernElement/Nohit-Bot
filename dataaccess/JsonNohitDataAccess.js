@@ -297,9 +297,9 @@ class JsonNohitDataAccess {
         return this.difficulties.get(guildId);
     }
 
-    async submitNohit(guildId, nohit){
+    submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
-        await this.saveNohits(guildId);
+        this.saveNohits(guildId);
     }
 
     async archiveDQ(guildId, nohit){

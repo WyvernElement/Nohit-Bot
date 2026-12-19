@@ -55,7 +55,7 @@
     "nfnull2": "That nohit does not exist.",
 
     "jfnull": "That journey does not exist.",
-    "jfnull1": "{0} submitted any nohits for that difficulty.",
+    "jfnull1": "{0} done anything on that difficulty!",
     "jfnull2": "I cannot find anything under those identifiers. Try something else, I guess.",
 
     "dqfnull": "Can't find any disqualified nohits matching that description.",

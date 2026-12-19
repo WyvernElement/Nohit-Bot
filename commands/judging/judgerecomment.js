@@ -10,7 +10,7 @@ async function run(message, args, client, user) {
     }
 
     const parsed = parseForKeywords(message.guildId, args);
-    const comment = args.join(" ");
+    const comment = args.join(" ").slice(0, 1024);
     let recommentResult;
     if (parsed.num){
         recommentResult = await NohitService.judgeRecommentID(message.guildId, parsed.num, comment, message.author.id);
@@ -34,9 +34,11 @@ async function run(message, args, client, user) {
         case "Not Allowed": return message.reply("You didn't review that nohit, lol!");
         default: {
             const msg = await DiscordService.findDirectMessage(recommentResult.userId, recommentResult.id);
-            const newmsg = String(msg.content.slice(0, msg.content.indexOf('\n') + 1)) + `${(comment.length === 0) ? "No comment was left." : `They also left a comment for you: "${comment}"`}`
-            await DiscordService.editMessage(msg, newmsg);
-            return message.reply("Judge comment successfully rewritten. DM message updated.");
+            if (msg){
+                const newmsg = String(msg.content.slice(0, msg.content.indexOf('\n') + 1)) + `${(comment.length === 0) ? "No comment was left." : `They also left a comment for you: "${comment}"`}`
+                await DiscordService.editMessage(msg, newmsg);
+            }
+            return message.reply(`Judge comment successfully rewritten.${msg ? ' DM message updated.' : ''}`);
         }
     }
 }

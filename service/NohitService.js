@@ -212,14 +212,13 @@ class NohitService {
         const existingNohit = await this.lookupByBoss(guildId, userId, difficulty, boss);
         const id = existingNohit ? existingNohit.ID : (await this.totalNohits(guildId)) + 1;
         const newNohit = new Nohit(id, userId, resolved.standard, resolvedBoss.textName, url, comment);
+        this.nohitData.submitNohit(guildId, newNohit);
         const user = await this.userData.getUser(guildId, userId);
         let journey = await this.nohitData.getJourneyByData(guildId, userId, resolved.standard);
         if(!journey){
             journey = new Journey((await this.nohitData.totalJourneys(guildId)) + 1, userId, resolved.standard);
         }
         journey.addNohit(id, resolvedBoss.special);
-        await this.nohitData.submitNohit(guildId, newNohit);
-        this.nohitData.saveNohits(guildId);
         await this.nohitData.updateJourneySave(guildId, journey);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
@@ -1002,7 +1001,7 @@ class NohitService {
         }
         nohit.JudgeComment = newComment;
         await this.nohitData.submitNohit(guildId, nohit);
-        this.saveNohits(guildId);
+        this.nohitData.saveNohits(guildId);
         return {userId: nohit.UserID,
         id: nohit.ID};
     }

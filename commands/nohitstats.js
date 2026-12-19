@@ -3,7 +3,7 @@ const { buildStatsEmbed } = require("../discord/embed_builder.js");
 const { getCommands, startTime } = require("../index.js");
 const DiscordService = require("../service/DiscordService.js");
 
-const Description = "unfinished but will show a collection of misc overall stats regarding nohits and journeys";
+const Description = "Shows a collection of various stats concerning the greater collection of nohits, journeys, and users within the bot.";
 
 async function run(message, args, client, user){
     const {Stats: NStats, Diffs: NDiffs, Bosses, Top} = await NohitService.nohitStats(message.guildId);

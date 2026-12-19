@@ -16,7 +16,7 @@ async function run(message, args, client, user){
 
     const parsed = parseForKeywords(message.guildId, args);
 
-    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 5) ? 5 : parsed.num ?? 5;
+    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 1) ? 1 : parsed.num ?? 5;
     const catalogueData = await NohitService.catalogueDQs(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num);
 
     if(!catalogueData || catalogueData.length === 0){

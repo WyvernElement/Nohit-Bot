@@ -58,6 +58,21 @@ async function dq(message){
     return message.reply("Well, if you insist!");
 }
 
+async function meow(message){
+    return message.reply("there are cats in your walls");
+}
+
+async function fargo(message){
+    return message.reply("<a:fargo:1583887919628947576>");
+}
+async function calamity(message){
+    return message.reply("<a:calamity:1583888721319821372>");
+}
+
+async function death(message){
+    return message.reply("it's like... some king of... posmrotal");
+}
+
 module.exports = {
     await,
     buh,
@@ -65,5 +80,9 @@ module.exports = {
     ghouls,
     e,
     empyreal,
-    dq
+    dq,
+    meow,
+    fargo,
+    calamity,
+    death
 };

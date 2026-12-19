@@ -16,8 +16,8 @@ async function run(message, args, client, user){
     }
 
     if(nohit.UserComment === "Deleted" && nohit.UserID === 0){
-        if(parsed.id === '12504' && Math.random() < 0.1){
-            return message.reply(":12504:");
+        if(parsed.num === '12504' && Math.random() < 0.1){
+            return message.reply("<:12504:1004184204881436733>");
         }
         return message.reply("This nohit has been deleted.");
     }

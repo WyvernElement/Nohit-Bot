@@ -73,13 +73,12 @@ async function buildCatalogueEmbed (guildId, nohits, verified, disqualified, sam
     const bossName = sameBoss ? nohits[0].Boss : undefined;
     const bossString = bossName ? bossName + ((await getSpecialIcons(guildId, bossName, sameDiff)) ?? '') : undefined;
     const resolved = NohitService.resolveDifficulty(guildId, sameDiff ?? nohits[0].Difficulty);
-    console.log(sameBoss);
     const icons = sameBoss?.name ? NohitService.resolveBoss(guildId, resolved?.base, sameBoss.name)?.iconUrls : undefined ;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
         .setTitle(`${bossString ?? "All Bosses"}${(disqualified) ? " Disqualifications" : ""}${sameDiff ? ` on ${sameDiff} ${resolved?.emojis.join("")}` : ""}`)
         .setThumbnail((icons ?? [null])[Math.floor(Math.random() * (icons?.length ?? 1))])
-        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName ?? "all bosses"}${sameDiff ? ` on ${sameDiff}` : ""}. All are ${verified? 'verified and' : ''} in descending order from most recent submission to earliest.`)
+        .setDescription(`Here are ${nohits.length} of the latest ${(disqualified) ? "disqualified " : ""}nohits for ${bossName ?? "all bosses"}${sameDiff ? ` on ${sameDiff}` : ""}. All are${verified? ' verified and' : ''} in descending order from most recent submission to earliest.`)
         .addFields(await constructFields(guildId, nohits, verified, !sameBoss, !sameDiff));
     return embed;
 }
@@ -93,7 +92,7 @@ async function constructFields(guildId, nohits, verified, boss, diff){
         }
         const emoji = Difficulty.emojis.join("");
         fields.push({
-            name: `**\[${nohit.ID}\] ${diff ? emoji + " " : ""}${await DiscordService.getDisplayName(nohit.UserID, guildId)}${boss ? ` - ${nohit.Boss}` : ""}${!verified? ' - ' + resolveEmoji(nohit.Verification) : ''} **`,
+            name: `**\[${nohit.ID}\] ${diff ? emoji + " " : ""}${await DiscordService.getDisplayName(nohit.UserID, guildId)}${boss ? ` - ${nohit.Boss}` : ""} - ${resolveEmoji(nohit.Verification)}**`,
             value: `[Submitted: ${formatTimestamp(nohit.Timestamp)}](${nohit.Url})`
         });
     }
@@ -200,19 +199,25 @@ async function journeyFields(guildId, journeys){
 
 
 async function buildHelpEmbed(judge, admin, arg){
-    const embed = new EmbedBuilder()
-    .setColor(0xFF0000)
-    .setTitle(`Click here for a complete list of commands, their descriptions, and how to use them!`)
-    .setDescription(((judge && arg != "j")
-        ? "Use `!help j` for a list of judging commands!"
-        : " ") + ((admin && arg != "a")
-        ? "\nUse `!help a` for a list of admin commands!"
-        : " ")
-)
-    .addFields(
-        await reorder(await commands(judge && arg == "j", admin && arg == "a"))
+    const commandsPerPage = 15;
+    const fields = await reorder(await commands(judge && arg == "j", admin && arg == "a"));
+    const count = Math.ceil(fields.length / commandsPerPage);
+    const embeds = [];
+    for (i = 0; i < count; i++){
+        const embed = new EmbedBuilder()
+        .setColor(0xFF0000)
+        .setTitle(`Click here for a complete list of commands, their descriptions, and how to use them!`)
+        .setDescription(((judge && arg != "j")
+            ? "Use `!help j` for a list of judging commands!"
+            : " ") + ((admin && arg != "a")
+            ? "\nUse `!help a` for a list of admin commands!"
+            : " ")
     )
-    return embed;
+        .addFields(fields.slice(commandsPerPage * i, commandsPerPage * i + commandsPerPage))
+        .setFooter({text: `Page ${i + 1} of ${count}`});
+        embeds.push(embed);
+    }
+    return embeds;
 }
 
 async function reorder(fields){
@@ -335,11 +340,10 @@ async function aliasFields(rDifficulty, aliasV){
     let fields = [];
     for (const boss of sortedBosses){
         const filtered = aliases.filter(([key, value]) => value === boss.name).map(([key]) => key);
-        const fstring = filtered.join((filtered.length > 2) ? ", " : " ");
-        const index = fstring.lastIndexOf(" ");
+        const fstring = filtered.join(", ");
         fields.push({
             name: `${boss.textName}`,
-            value: (filtered.length > 1) ? `${fstring.slice(0, index)} and${fstring.slice(index)}` : (filtered.length === 1) ? fstring : "This boss has no aliases! </3",
+            value: (filtered.length > 0) ? fstring : "This boss has no aliases! </3",
             inline: true
         })
         
