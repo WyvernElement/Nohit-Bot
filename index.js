@@ -162,12 +162,12 @@ client.on(Events.MessageCreate, async (message) => {
     const user = NohitService.userData.getUser(message.guildId, message.author.id);
     if (message.content.startsWith("!")){
       const args = message.content.slice(1).split(" ").filter(e => e !== "");
-      const commandAlias = args.shift().toLowerCase();
+      const commandAlias = args.shift()?.toLowerCase();
       let folderExtension = "";
       let commandName;
 
       if(JUDGING.has(commandAlias)){
-        if (!NohitService.checkJudge(message.guildId, message.author.id)){
+        if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)){
           message.reply("You're not a judge lol get outta here")
           return;
         }

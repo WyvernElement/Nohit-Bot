@@ -29,7 +29,7 @@ async function run(message, args, client, user) {
         return message.reply("This journey's already been completely judged, go find a different one.");
     }
     if (parsed.UserID === message.author.id){
-        //return message.reply("You can't judge your own nohits lol");
+        return message.reply("You can't judge your own nohits lol");
     }
 
     const member = await DiscordService.getMember(parsed.UserID);
@@ -88,7 +88,7 @@ async function run(message, args, client, user) {
             try {
                 await DiscordService.removeRole(message.guildId, journey.UserID, "512929151712493588"); // Suffering
                 await DiscordService.removeRole(message.guildId, journey.UserID, "512931344968450066"); // Active
-                if (!diff.special) { await DiscordService.setRole(message.guildId, journey.UserID, "1583652168928337930"); } // Veterans 512936131768221717
+                if (!diff.special) { await DiscordService.setRole(message.guildId, journey.UserID, "512936131768221717"); } // Veterans 
             } // On journey completion
             catch (err) { console.log(err) }
 
