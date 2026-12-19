@@ -12,22 +12,29 @@ async function buh(message, args, client, user) {
 }
 
 async function kill(message, args, client, user) {
-    console.log(message.mentions.users);
-    const idList = [...message.mentions.users.keys()].toReversed();
-    console.log(idList);
+    let idList = [...message.mentions.users.keys()].toReversed();
     if (idList.length > 0){
-        const user = idList.shift();
-        let response = `<@${user}> was OBLITERATED VISCIOUSLY!!!!!!!!
-<@${user}> was RIPPED LIMB FROM LIMB!!! DESTROYED!!!!!! ANNIHILATED!!!!!! SUPERSATURATED!!!!!!!!!!!! <@${user}> was sent to SUPER HELL!!!!! <@${user}> was REDUCED TO CINDERS!!!!!
+        let response = '';
+        let target;
+        if (idList.some(e => ['549451313553997825', '1233943368426328094'].includes(String(e)))){
+            response = `BEGONE WITH YOUR PETTY GAMES.`
+            target = user.ID;
+            idList = [];
+        }
+        else {
+            target = idList.shift();
+        }
+        response += `\n\n<@${target}> was OBLITERATED VISCIOUSLY!!!!!!!!
+<@${target}> was RIPPED LIMB FROM LIMB!!! DESTROYED!!!!!! ANNIHILATED!!!!!! SUPERSATURATED!!!!!!!!!!!! <@${target}> was sent to SUPER HELL!!!!! <@${target}> was REDUCED TO CINDERS!!!!!
 DEVASTATED!!!!!! PUPPETED!!!!!!! A LIVING TAPESTRY OF TORMENT!!!!!!! blah blah blah IRRADIATED!!!!!!!!!!!!!!!!!!!!!!!!! did i mention DESTROYED!!!!!! already? okay good
 BRUTALLY EXSANGUINATED!!!!! turned into LONG- oh thats gross ew STRINGS WERE CUT!!!!!! TORMENTED BY UNFATHOMABLE GRIEF!!!!!!!! MASSACRED BY ILLUSIONS!!!!!!!!!!!!! met THE HORSE!!!!!!!!!!!!!!!!!!!!!!
 stubbed their TOE!!! titrated into a FINE POWDER!!!!! made into a VERY LOVELY COAT RACK!!!
 SHOVED INTO A HYDRAULIC PRESS! TWICE!!
 
-<@${user}> was FORCED TO NOHIT BOSS RUSH!!!!!!!`;
+<@${target}> was FORCED TO NOHIT BOSS RUSH!!!!!!!`;
 
         if (idList.length > 0){
-            response += `\n\n\n\n\n\n oh right and<@${idList.join("> <@")}> you guys too`;
+            response += `\n\n\n\n\n\n oh right and<@${idList.join("> <@")}> you${idList.length > 1 ? ' guys' : ''} too`;
         }
 
         return message.reply(response);
@@ -42,6 +49,11 @@ async function e(message, args, client, user){
     return message.reply("empyarel")
 }
 
+async function empyreal(message, args, client, user){
+    return message.reply(`If you want the Empyreal role, you'll need to install an older version of Calamity for access to the future bosses
+Head to this drive link for the download: [h](https://drive.google.com/open?id=1Bf6E8N4I5DohMs1HLsA2R3IVV9JJbXoH)[ttps://drive.google.com/open?id=1Bf6E8N4I5DohMs1HLsA2R3IVV9JJbXoH](<https://youtu.be/dQw4w9WgXcQ>)`)
+}
+
 async function dq(message){
     return message.reply("Well, if you insist!");
 }
@@ -52,5 +64,6 @@ module.exports = {
     kill,
     ghouls,
     e,
+    empyreal,
     dq
 };

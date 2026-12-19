@@ -126,6 +126,17 @@ class DiscordService{
         }
     }
 
+    async checkRole(guildId, userId, roleId){
+        try {
+            const guild = await this.client.guilds.fetch(guildId);
+            const user = await guild.members.fetch(userId);
+            return user.roles.cache.has(roleId);
+        }
+        catch (e){
+            console.log(`ERROR: Member ${userId} no longer in this server.`);
+        }
+    }
+
     async displayRole(guildId, user, difficulty, rolesList){
         try {
             const selected = rolesList?.get(difficulty);

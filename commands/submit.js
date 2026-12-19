@@ -93,11 +93,19 @@ async function run(message, args, client, user) {
             }
         }
         if (flag && (journey.V + journey.Pending) / difficulty.bosses.length >= 0.8){
-            try{ await DiscordService.setRole(message.guildId, message.author.id, "512929151712493588"); } // Add suffering if the number of bosses remaining is <=20% and includes the final boss
+            try{ await DiscordService.setRole(message.guildId, message.author.id, "512929151712493588"); } // Add Suffering if the number of bosses remaining is <=20% and includes the final boss
             catch (err){ console.log(err) }
         }
     }
-
+    try{
+        await DiscordService.setRole(message.guildId, message.author.id, "512931344968450066"); // Active
+        await DiscordService.removeRole(message.guildId, message.author.id, "512931435435393034"); // On Hiatus
+        await DiscordService.removeRole(message.guildId, message.author.id, "512931531069718540"); // Dormant
+        await DiscordService.removeRole(message.guildId, message.author.id, "512943514104102932"); // Non-Nohitter
+    } // On submission
+    catch (err){ console.log(err) }
+    
+    
     NohitService.removeReview(message.guildId, nohit.ID);
     const titles = await NohitService.awardTitles(message.guildId, user);
     let awards = "";
