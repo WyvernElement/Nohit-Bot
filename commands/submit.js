@@ -29,7 +29,7 @@ function isAllowedVideoUrl(rawUrl) {
 
 async function run(message, args, client, user) {
     if (args.length === 0) {
-        return message.reply("Usage: `!submit <difficulty> <boss> <video url> [comment]` — one word per parameter, no spaces.\nExample: `!submit Death ks https://youtu.be/example first try`");
+        return message.reply("Usage: `!submit <difficulty> <boss> <video url> [comment]`.\nExample: `!submit Death ks https://youtu.be/example first try`");
     }
 
     if(!await ModerationService.getSubmissionsAllowed(message.guildId)){

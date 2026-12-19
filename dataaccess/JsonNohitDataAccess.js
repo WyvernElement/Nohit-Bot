@@ -297,13 +297,18 @@ class JsonNohitDataAccess {
         return this.difficulties.get(guildId);
     }
 
-    submitNohit(guildId, nohit){
+    async submitNohit(guildId, nohit){
         this.nohits.get(guildId).set(nohit.ID, nohit);
-        this.saveNohits(guildId);
+        await this.saveNohits(guildId);
     }
 
     async archiveDQ(guildId, nohit){
         this.dqs.get(guildId).push(structuredClone(nohit));
+        await this.saveDQs(guildId);
+    }
+
+    async removeDQ(guildId, id){
+        this.dqs.get(guildId).splice(this.dqs.get(guildId).findLastIndex(e => e.ID === id), 1);
         await this.saveDQs(guildId);
     }
 

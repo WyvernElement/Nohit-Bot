@@ -29,7 +29,7 @@ async function nohitsInSubmissionOrder(guildId, difficulty, ids){
 
 async function run(message, args, client, user){
     if (args.length === 0){
-        return message.reply( "Usage: `!timeline <id>` or `!timeline <difficulty> <user>`.\nExample: `!timeline 101`, `!t d 1233943368426328094`")
+        return message.reply( "Usage: `!timeline <id>` or `!timeline <difficulty> <user (optional)>`.\nExample: `!timeline 101`, `!t d 1233943368426328094`")
     }
 
     const { journey, parsed } = await getJourneyAndReply(message, user, args, true);

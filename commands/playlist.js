@@ -3,6 +3,9 @@ const {getJourneyAndReply} = require("../discord/argument_util");
 const Description = "Allows you to set a playlist for a given journey.";
 
 async function run(message, args, client, user){
+    if (args.length === 0){
+        return message.reply("Usage: `!playlist <id OR difficulty> <playlist link>`\nAccepts playlists from YouTube and Bilibili.\nExample: `!playlist 1021 https://youtube.com/playlist?list=RDijJ15c8dzdo&playnext=1`");
+    }
     const acceptedLinks = ["https://youtu.be/", "https://www.youtube.com/", "https://youtube.com"]; // unsure if bilibili has playlists, I don't use it
     const { journey, parsed } = await getJourneyAndReply(message, user, args, true, true);
     if (!parsed){

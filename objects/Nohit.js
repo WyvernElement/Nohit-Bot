@@ -44,6 +44,10 @@ class Nohit{
         }
     }
 
+    updateId(id){
+        this.PreviousReviews[0][3] = id;
+    }
+
     undo(judgeId){
         let previousState = ["", 0, "", 0];
         let reviewsOverturned = [];

@@ -1,4 +1,4 @@
-const { PermissionsBitField } = require('discord.js');
+const { PermissionsBitField, MessageFlags } = require('discord.js');
 const { buildHelpEmbed, pageButtons } = require("../discord/embed_builder.js");
 const NohitService = require("../service/NohitService.js");
 

@@ -8,6 +8,9 @@ async function run(message, args, client, user){
     DiscordService.setClient(client);
 
     const difficulty = args[0];
+    if (!difficulty){
+        return message.reply("Usage: `!changerole <difficulty (optional)> <boss (optional)>`\nExample: `!changerole death` or `!cr infernum br` or `!cr br`");
+    }
     const boss = args[1];
     let difficultyStandard = "";
     if(boss){

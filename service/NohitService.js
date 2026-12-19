@@ -980,6 +980,10 @@ class NohitService {
         return false;
     }
 
+    async removeDQ(guildId, id){
+        await this.nohitData.removeDQ(guildId, id);
+    }
+
     async judgeRecommentID(guildId, id, newComment, judgeId){
         const nohit = await this.lookup(guildId, id);
         return await this.judgeRecommentHelper(guildId, nohit, newComment, judgeId);
