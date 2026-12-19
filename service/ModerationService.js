@@ -24,6 +24,10 @@ class ModerationService{
         await this.configData.setConfig(guildId, config);
     }
 
+    async isConfigured(guildId){
+        return await this.configData.hasConfig(guildId);
+    }
+
     async getConfig(guildId){
         return await this.configData.getConfig(guildId);
     }

@@ -166,6 +166,10 @@ client.on(Events.MessageCreate, async (message) => {
       let folderExtension = "";
       let commandName;
 
+      if(!(await ModerationService.isConfigured(message.guildId)) && commandAlias !== "config"){
+        return message.reply("This server is not configured. Have an admin run !config to unlock everything else.");
+      }
+
       if(JUDGING.has(commandAlias)){
         if (!NohitService.checkJudge(message.guildId, message.author.id)){
           message.reply("You're not a judge lol get outta here")
