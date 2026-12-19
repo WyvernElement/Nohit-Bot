@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const {ServerConfig} = require("../objects/ServerConfig");
+const { writeJsonAtomic, recoverJsonFile } = require("./json_file");
 
 class JsonConfigDataAccess {
 
@@ -23,6 +24,7 @@ class JsonConfigDataAccess {
 
     importConfig(){
         const configsMap = new Map();
+        recoverJsonFile(this.configPath());
         if (fs.existsSync(this.configPath())) {
             const rawJson = fs.readFileSync(this.configPath(), "utf-8");
             const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -56,7 +58,7 @@ class JsonConfigDataAccess {
 
     async saveConfig(){
         const items = Array.from(this.config.values());
-        fs.writeFileSync(this.configPath(), JSON.stringify(items, replacer, 2));
+        writeJsonAtomic(this.configPath(), JSON.stringify(items, replacer, 2));
     }
 }
 

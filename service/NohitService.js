@@ -210,7 +210,7 @@ class NohitService {
             return undefined; //this one too
         }
         const existingNohit = await this.lookupByBoss(guildId, userId, difficulty, boss);
-        const id = existingNohit ? existingNohit.ID : (await this.totalNohits(guildId)) + 1;
+        const id = existingNohit ? existingNohit.ID : (await this.nohitData.generateID(guildId));
         const newNohit = new Nohit(id, userId, resolved.standard, resolvedBoss.textName, url, comment);
         this.nohitData.submitNohit(guildId, newNohit);
         const user = await this.userData.getUser(guildId, userId);
@@ -558,6 +558,8 @@ class NohitService {
     async totalNohits(guildId){
         return this.nohitData.getTotal(guildId);
     }
+
+
 
     async awardTitles(guildId, user, bossCheck, skipSave){
         const config = await ModerationService.getConfig(guildId);

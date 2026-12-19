@@ -73,6 +73,10 @@ async function death(message){
     return message.reply("it's like... some king of... posmrotal");
 }
 
+async function fallgod(message){
+    return message.reply("Cute. Unfortunately, that won't work. You cannot escape me.");
+}
+
 module.exports = {
     await,
     buh,
@@ -84,5 +88,6 @@ module.exports = {
     meow,
     fargo,
     calamity,
-    death
+    death,
+    fallgod
 };

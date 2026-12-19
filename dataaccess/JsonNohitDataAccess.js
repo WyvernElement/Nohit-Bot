@@ -5,6 +5,7 @@ const { Journey } = require ("../objects/Journey");
 const { Difficulty } = require ("../objects/Difficulty");
 const { Boss } = require("../objects/Boss");
 const { initializeData, initializeGuildFolders } = require("./folder_util");
+const { writeJsonAtomic, recoverJsonFile } = require("./json_file");
 class JsonNohitDataAccess {
 
     constructor(
@@ -26,6 +27,7 @@ class JsonNohitDataAccess {
         this.rrJsonPath = rrJsonPath;
         this.completeJsonPath = completeJsonPath;
         this.dqsJsonPath = dqsJsonPath;
+        this.totalNohits = new Map();
         this.nohits = this.importNohits();
         this.journeys = this.importJourneys();
         this.difficulties = this.importDifficulties();
@@ -106,6 +108,7 @@ class JsonNohitDataAccess {
     importNohits() {
         const nohitsMap = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(this.nohitPath(id));
             if (fs.existsSync(this.nohitPath(id))) {
                 const rawJson = fs.readFileSync(this.nohitPath(id), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -115,6 +118,7 @@ class JsonNohitDataAccess {
                     nohitMap.set(item.ID, nohit);
                 }
                 nohitsMap.set(id, nohitMap);
+                this.totalNohits.set(id, nohitMap.size);
             }
             else{
                 nohitsMap.set(id, new Map());
@@ -126,6 +130,7 @@ class JsonNohitDataAccess {
     importJourneys() {
         const journeysMap = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(this.journeyPath(id));
             if (fs.existsSync(this.journeyPath(id))) {
                 const rawJson = fs.readFileSync(this.journeyPath(id), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -163,6 +168,7 @@ class JsonNohitDataAccess {
     importDifficulties() {
         const difficultiesMap = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(this.difficultyPath(id));
             if (fs.existsSync(this.difficultyPath(id))) {
                 const rawJson = fs.readFileSync(this.difficultyPath(id), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -186,6 +192,7 @@ class JsonNohitDataAccess {
     importMap(path, key, value, item){
         const sMap = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(path(id, this));
             if(fs.existsSync(path(id, this))){
                 const rawJson = fs.readFileSync(path(id, this), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -207,6 +214,7 @@ class JsonNohitDataAccess {
     importArray(path){
         const map = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(path(id, this));
             if(fs.existsSync(path(id, this))){
                 const rawJson = fs.readFileSync(path(id, this), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -261,6 +269,12 @@ class JsonNohitDataAccess {
             }
         }
         await this.saveJourneys(guildId);
+    }
+
+    async generateID(guildId){
+        const id = this.totalNohits.get(guildId) + 1;
+        this.totalNohits.set(guildId, id);
+        return id;
     }
 
     addAlias(guildId, alias, boss){
@@ -567,37 +581,37 @@ class JsonNohitDataAccess {
 
     async saveNohits(guildId){
         const items = Array.from(this.nohits.get(guildId).values());
-        fs.writeFileSync(this.nohitPath(guildId), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.nohitPath(guildId), JSON.stringify(items, null, 2));
     }
 
     async saveJourneys(guildId){
         const items = Array.from(this.journeys.get(guildId).values())
-        fs.writeFileSync(this.journeyPath(guildId), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.journeyPath(guildId), JSON.stringify(items, null, 2));
     }
 
     async saveAliases(guildId){
         const items = Array.from(this.aliases.get(guildId).entries()).map(([alias, boss]) => ({ alias, boss }));
-        fs.writeFileSync(this.aliasPath(guildId, this), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.aliasPath(guildId, this), JSON.stringify(items, null, 2));
     }
 
     async saveDifficulties(guildId){
         const items = Array.from(this.difficulties.get(guildId).values());
-        fs.writeFileSync(this.difficultyPath(guildId), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.difficultyPath(guildId), JSON.stringify(items, null, 2));
     }
 
     async saveRRs(guildId){
         const items = Array.from(this.rrNohits.get(guildId).entries()).map(([id, message]) => ({ id, message }));
-        fs.writeFileSync(this.rrPath(guildId, this), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.rrPath(guildId, this), JSON.stringify(items, null, 2));
     }
     
     async saveCompleteJourneys(guildId){
         const items = this.completedJourneys.get(guildId);
-        fs.writeFileSync(this.completePath(guildId, this), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.completePath(guildId, this), JSON.stringify(items, null, 2));
     }
     
     async saveDQs(guildId){
         const items = this.dqs.get(guildId);
-        fs.writeFileSync(this.dqsPath(guildId, this), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.dqsPath(guildId, this), JSON.stringify(items, null, 2));
     }
 
 }

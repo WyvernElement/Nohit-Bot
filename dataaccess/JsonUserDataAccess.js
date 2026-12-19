@@ -3,6 +3,7 @@ const path = require("path");
 const { User } = require("../objects/User");
 const { Judge } = require("../objects/Judge");
 const { initializeData, initializeGuildFolders } = require("./folder_util");
+const { writeJsonAtomic, recoverJsonFile } = require("./json_file");
 
 class JsonUserDataAccess{
 
@@ -49,6 +50,7 @@ class JsonUserDataAccess{
     importUsers() {
         const usersMap = new Map();
         for(const id of this.getSubfolders()){
+            recoverJsonFile(this.userPath(id));
             if (fs.existsSync(this.userPath(id))) {
                 const rawJson = fs.readFileSync(this.userPath(id), "utf-8");
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -70,6 +72,7 @@ class JsonUserDataAccess{
     importJudges() {
         const judgesMap = new Map();
         for (const id of this.getSubfolders()){
+            recoverJsonFile(this.judgePath(id));
             if (fs.existsSync(this.judgePath(id))) {
                 const rawJson = fs.readFileSync(this.judgePath(id), "utf-8")
                 const parsedJson = JSON.parse(rawJson.replace(/(:\s*)(\d{16,})(\s*[,}\]])/g, '$1"$2"$3'));
@@ -112,12 +115,12 @@ class JsonUserDataAccess{
 
     async saveUsers(guildId){
         const items = Array.from(this.users.get(guildId).values()).map(serializeUser);
-        fs.writeFileSync(this.userPath(guildId), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.userPath(guildId), JSON.stringify(items, null, 2));
     }
 
     async saveJudges(guildId){
         const items = Array.from(this.judges.get(guildId).values());
-        fs.writeFileSync(this.judgePath(guildId), JSON.stringify(items, null, 2));
+        writeJsonAtomic(this.judgePath(guildId), JSON.stringify(items, null, 2));
     }
 
     async updateUser(guildId, id, user){
