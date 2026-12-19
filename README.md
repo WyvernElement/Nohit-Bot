@@ -3,6 +3,24 @@
 
 ## Using Nohit Bot
 
+### Adding Nohit Bot to your Discord server:
+When Nohit Bot is added to a Discord server, it will need the following permissions:
+- Attach Files
+- Read Message History
+- Send Messages
+- Manage Messages
+- Manage Roles
+- Use External Emojis
+
+Following adding the bot to the server, an admin will need to run the config command.
+```
+!config [submissions] [submissions log] [journey log] [bot commands] [queue] [backups]
+```
+Each parameter is a channel. The submissions channel is where nohits are submitted. The bot logs these submissions in the submissions log channel, and journeys in the journey log channel. Bot commands are to be used in the bot commands channel. The nohit queue is stored in the queue channel. The bot will send a backup of the server's data each week in the backups channel.
+
+We also recommend that admins set up difficulties, bosses, and roles before opening up bot use for general server membership.
+
+
 ### Nohit Bot for Players:
 Nohit Bot allows players to submit recordings of challenge runs to server staff for verification, often eventually granting a role in the server.
 It also allows players to view others' runs and "journeys", collections of runs on a particular difficulty
@@ -134,6 +152,94 @@ Links this page.
 
 ### Nohit Bot for Judges:
 
+Judges can review and give verdict on the runs submitted by players. The following commands relate to judging nohits.
 
+```
+!review [id | next] [verdict] [comment]
+!review undo
+(!r)
+```
+Reviews a nohit, sending a DM to the submitter with the verdict and comment. Finds the nohit by ID, or if "next" is used, the next nohit in the journey being reviewed.
+
+Acceptable verdicts are
+```v, verified, real``` for verification and ```dq, disqualified, d, fake``` for disqualification.
+
+Accidentally reviewed the wrong nohit? Use the undo parameter to reverse your mistake.
+
+
+```
+!judgerecomment [id] [comment]
+(!jr, !jrecomment)
+```
+Replaces the comment on a nohit review with the new comment
+
+```
+!delete [id]
+(!d)
+```
+Completely deletes a nohit from the database.
+
+```
+!ignorejourney [id]
+!ignorejourney [user] [difficulty]
+(!ij, !ignore)
+```
+Ignores a journey, removing it from the queue and preventing it from being readded.
+
+```
+!addalias [boss] [aliases]
+(!aa)
+```
+Creates aliases for the specified boss that can be used to look them up.
+```
+!removealias [alias]
+(!ra)
+```
+Removes the specified alias.
+```
+!grantrole [user] [difficulty] [boss]
+(!gr)
+```
+Gives the specified user the role associated with the difficulty (or difficulty and boss).
+```
+!revokerole [user] [difficulty] [boss]
+(!rvr)
+```
+Removes from the specified user the role associated with the difficulty (or difficulty and boss).
+```
+!addjudge [user] [name] [emoji] [quote]
+```
+Adds the user as a judge under the name listed. Associates the specified emoji with them, adds their quote.
+```
+!removejudge [user]
+```
+Removes the user as a judge.
+```
+!modifyboss [difficulties] [boss] [progression order] [image]
+(!mb)
+```
+Modifies boss information. If listed, changes the progression order and image of the boss.
+```
+!allowmodifier [difficulty] [modifiers]
+```
+Allows specified modifiers to be submitted with the specified difficulty.
+
+```
+!togglemodifier [difficulty] [modifiers]
+(!tmod)
+```
+Toggles whether journeys on the specified difficulty award the specified modifier role.
+
+```
+!setjudgealiases [user] [aliases]
+(!sja)
+```
+Sets aliases for the listed judge.
+
+```
+!togglesubmissions [difficulty | "all"]
+(!ts)
+```
+Toggles submissions for the listed difficulties. If "all" is used, toggles ALL nohit submissions for the server.
 ### Nohit Bot for Server Admins:
 

@@ -72,7 +72,7 @@ class ModerationService{
             return false;
         }
 
-        if (config.commandLock && !message.member?.permissions.has(PermissionsBitField.Flags.Administrator) && message.author.id != '549451313553997825' && message.author.id != '1233943368426328094'){
+        if (config.commandLock && !message.member?.permissions.has(PermissionsBitField.Flags.Administrator) && !this.userData.getJudge(message.guildId, message.member?.id) && message.author.id != '549451313553997825' && message.author.id != '1233943368426328094'){
             return false;
         }
 
