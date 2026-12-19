@@ -241,5 +241,66 @@ Sets aliases for the listed judge.
 (!ts)
 ```
 Toggles submissions for the listed difficulties. If "all" is used, toggles ALL nohit submissions for the server.
+
 ### Nohit Bot for Server Admins:
+
+Admins can configure the bot and manage the server's difficulties, bosses, and roles. The following commands are available to server admins:
+
+```
+!config [submissions] [submissions log] [journey log] [bot commands] [queue] [backups]
+```
+Sets the channels used by the bot. See the setup instructions above for what each channel is used for.
+```
+!lockcommands
+```
+Locks ALL commands so they can only be used by server admins / nohit judges.
+```
+!addreviewchannel [bias] [review channel]
+(!arc)
+```
+Connects a review channel to a mod bias. Review requests associated with that bias go to the corresponding channel.
+```
+!createdifficulty [name] [abbreviation] [is modifier] [bias] [emoji]
+(!cd)
+```
+Creates a new difficulty with a name and abbreviation. ```is modifier``` determines whether the difficulty is a base difficulty or a modifier. The bias must match a review channel already added with ```addreviewchannel```. If the emoji is from another server, use the format ```<:name|:id>``` so it will save properly.
+```
+!copydifficulty [name] [abbreviation] [bias] [emoji] [source]
+(!cpd)
+```
+Creates a new base difficulty by copying the bosses, special bosses, and allowed modifiers from the specified source difficulty.
+```
+!modifydifficulty [difficulty] [new abbreviation] [new emoji]
+(!md)
+```
+Changes the abbreviation and emoji associated with a difficulty.
+```
+!addboss [difficulty] [boss identifier] [progression order] [boss name]
+(!ab)
+```
+Adds a boss to an existing base difficulty. If no boss identifier is included, one will be generated from the boss name. The boss name may contain spaces.
+```
+!togglemisc [difficulty]
+!togglemisc [difficulty] [boss] [emoji]
+(!tm)
+```
+Toggles whether completed journeys on a difficulty, or nohits of a specific boss, appear in the miscellaneous queue as opposed to the normal one. An emoji is required when marking a boss as special.
+```
+!associaterole [list role id] [display role id] [difficulty]
+(!ar)
+```
+Connects two roles to a difficulty. The display role is shown when a user selects that difficulty with ```changerole```; the list role is kept otherwise.
+```
+!associatespecialrole [list role id] [display role id] [boss] [difficulty]
+(!asr)
+```
+Connects a list role and a display role to a special boss. A specific difficulty can also be included.
+```
+!remove [difficulty] [boss]
+```
+Deletes a difficulty, or a boss from a difficulty.
+```
+!port [original user id] [new user id]
+```
+Moves all nohit information from one user to another. The destination account must have no existing nohits.
 
