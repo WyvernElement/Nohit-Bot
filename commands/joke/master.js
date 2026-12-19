@@ -58,6 +58,10 @@ async function dq(message){
     return message.reply("Well, if you insist!");
 }
 
+async function meow(message) {
+    return message.react("🐈");
+}
+
 module.exports = {
     await,
     buh,
@@ -65,5 +69,6 @@ module.exports = {
     ghouls,
     e,
     empyreal,
-    dq
+    dq,
+    meow
 };
