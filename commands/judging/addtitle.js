@@ -12,10 +12,11 @@ Use \`boss=<alias>\` for defeating a given boss (verified)
 Use \`nohit=#\` for certain number of submitted nohits
 Use \`verified=#\` for a certain number of verified nohits
 Use \`journey=#\` for completing a certain number of journeys
+Use \`role=id\` for granting alongside a given role
 Example: \`!addtitle Aspirant 0xD3D3D3 n=1\``);
     }
 
-    const parsed = await parseArgs(message.guildId, args);
+    const parsed = await parseArgs(message.guildId, args, message.guild.roles);
 
     if (!parsed.condition.value){
         return message.reply("Condition formatted improperly!");
@@ -38,10 +39,10 @@ Example: \`!addtitle Aspirant 0xD3D3D3 n=1\``);
     return message.reply(`Profile title ${parsed.title} added, automatically awarded to ${added} users!`)
 }
 
-async function parseArgs(guild, args){
+async function parseArgs(guild, args, roles){
     const last = args.pop().split("=");
     let type = last[0].toLowerCase()
-    for (const v of ['Nohit', 'Verified', 'Journey', 'Boss' ]){
+    for (const v of ['Nohit', 'Verified', 'Journey', 'Boss', 'Role' ]){
         if (v.toLowerCase().includes(type)){
             type = v;
             break;
@@ -51,14 +52,14 @@ async function parseArgs(guild, args){
         type: type,
         value: type === 'Boss' ? await NohitService.findBoss(guild, last[1]) : last[1]
     };
-    condition.fancy = formatDescription(condition);
+    condition.fancy = formatDescription(condition, roles);
     
     const color = Number(args.pop());
     const title = args.join(" ");
     return { condition, color, title };
 }
 
-function formatDescription(condition){
+function formatDescription(condition, roles){
     switch(condition.type){
         case 'Nohit':
             return `Submit ${condition.value} nohit${condition.value === '1' ? "" : "s"}`;
@@ -68,6 +69,8 @@ function formatDescription(condition){
             return `Finish ${condition.value} journey${condition.value === '1' ? "" : "s"}`;
         case 'Boss':
             return `Nohit ${condition.value}`;
+        case 'Role':
+            return `Earn the ${roles.cache.get(condition.value).name} role`;
     }
 }
 

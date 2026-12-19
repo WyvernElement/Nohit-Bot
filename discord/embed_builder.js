@@ -15,6 +15,7 @@ const { getAliases } = require("../index.js");
 
 
 async function buildNohitEmbed(nohit, guildId){
+    // takes in a nohit, returns an embed
     const difficulty = NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base;
     const icons = NohitService.resolveBoss(guildId, difficulty, nohit.Boss)?.iconUrls;
     const embed = new EmbedBuilder()
@@ -71,7 +72,8 @@ async function buildCatalogueEmbed (guildId, nohits, verified, disqualified, sam
     //takes in array of nohits, returns embed
     const bossName = sameBoss ? nohits[0].Boss : undefined;
     const bossString = bossName ? bossName + ((await getSpecialIcons(guildId, bossName, sameDiff)) ?? '') : undefined;
-    const resolved = NohitService.resolveDifficulty(guildId, sameDiff);
+    const resolved = NohitService.resolveDifficulty(guildId, sameDiff ?? nohits[0].Difficulty);
+    console.log(sameBoss);
     const icons = sameBoss?.name ? NohitService.resolveBoss(guildId, resolved?.base, sameBoss.name)?.iconUrls : undefined ;
     const embed = new EmbedBuilder()
         .setColor(0xE03322)
@@ -99,6 +101,7 @@ async function constructFields(guildId, nohits, verified, boss, diff){
 }
 
 async function getSpecialIcons(guild, boss, difficulty){
+    // gets the icon(s) associated with a specific special boss on one or all difficulties 
     if (difficulty){
         const diff = NohitService.resolveDifficulty(guild, difficulty)
         if (diff){
@@ -225,13 +228,13 @@ async function reorder(fields){
         "lookupdq",                 "removetitle",          "associaterole",
         "recomment",                "grantrole",            "associatespecialrole",
         "journeycomment",           "revokerole",           "addreviewchannel",
-        "playlist",                 "addjudge",             "remove",
-        "overview",                 "removejudge",          "port",
-        "profile",                  "setjudgealiases",      "astra",
-        "leaderboard",              "togglesubmissions",    "setup",
-        "catalogue",                "allowmodifier",
-        "cataloguedqs",             "togglemodifier",
-        "catalogueall",
+        "playlist",                 "modifyboss",           "remove",
+        "overview",                 "addjudge",             "port",
+        "profile",                  "removejudge",          "astra",
+        "leaderboard",              "setjudgealiases",      "setup",
+        "catalogue",                "togglesubmissions",
+        "cataloguedqs",             "allowmodifier",
+        "catalogueall",             "togglemodifier",
         "dqblacklist",
         "queue",
         "random",

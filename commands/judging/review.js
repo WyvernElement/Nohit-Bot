@@ -29,7 +29,7 @@ async function run(message, args, client, user) {
         return message.reply("This journey's already been completely judged, go find a different one.");
     }
     if (parsed.UserID === message.author.id){
-        return message.reply("You can't judge your own nohits lol");
+        //return message.reply("You can't judge your own nohits lol");
     }
 
     const member = await DiscordService.getMember(parsed.UserID);
@@ -53,32 +53,10 @@ async function run(message, args, client, user) {
 
 
     const judge = NohitService.checkJudge(message.guildId, message.author.id);
-
-
-    const titles = await NohitService.awardTitles(message.guildId, user, parsed.Boss);
-    let awards = "";
-    if (titles){
-        if (titles.length > 1){
-            titles[titles.length - 1] = "and " + titles.at(-1);
-        }
-        awards = `\nTitle${titles.length > 1 ? "s" : ""} awarded: **${titles.join("**, **")}**!!`
-    }
-
-
     const comment = args.join(" ");
     const ver = flag === "Verified";
-    let review = null;
-    try{
-        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}${awards}
-${(comment.length > 0)
-            ? `They also left a comment for you: "${comment}"`
-            : "No comment was left."}`);
-    }
-    catch(e){
-        console.log(e);
-    }
 
-    parsed.review(flag, message.author.id, comment, review?.id);
+    parsed.review(flag, message.author.id, comment, null);
     await NohitService.nohitData.submitNohit(message.guildId, parsed);
 
     if (!ver && !joke){
@@ -103,11 +81,15 @@ ${(comment.length > 0)
                 }
             }
         }
-        return message.reply(`Nohit **${parsed.ID}** reviewed!`);
+        message.reply(`Nohit **${parsed.ID}** reviewed!`);
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
-            try { await DiscordService.removeRole(message.guildId, journey.UserID, "512929151712493588"); } // Remove Suffering on journey judgement completion
+            try {
+                await DiscordService.removeRole(message.guildId, journey.UserID, "512929151712493588"); // Suffering
+                await DiscordService.removeRole(message.guildId, journey.UserID, "512931344968450066"); // Active
+                if (!diff.special) { await DiscordService.setRole(message.guildId, journey.UserID, "1583652168928337930"); } // Veterans 512936131768221717
+            } // On journey completion
             catch (err) { console.log(err) }
 
             if(!journey.Finished){
@@ -132,16 +114,41 @@ ${(comment.length > 0)
 
         if (await NohitService.lookupReview(message.guildId, parsed.ID)){
             await NohitService.removeReview(message.guildId, parsed.ID);
-            return message.reply(`Nohit **${parsed.ID}** reviewed!`);
+             message.reply(`Nohit **${parsed.ID}** reviewed!`);
         }
         else{
             judge.Prev.unshift(parsed.ID);
             const next = await findNext(message.guildId, journey);
             judge.Next = next?.ID;
 
-            return message.reply(`Nohit **${parsed.ID}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            message.reply(`Nohit **${parsed.ID}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
     }
+
+    const nohitUser = NohitService.userData.getUser(message.guildId, parsed.UserID);
+    const titles = await NohitService.awardTitles(message.guildId, nohitUser, parsed.Boss);
+    let awards = "";
+    if (titles){
+        if (titles.length > 1){
+            titles[titles.length - 1] = "and " + titles.at(-1);
+        }
+        awards = `\nTitle${titles.length > 1 ? "s" : ""} unlocked: **${titles.join("**, **")}**!!`
+    }
+
+    let review = null;
+    try{
+        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}${awards}
+${(comment.length > 0)
+            ? `They also left a comment for you: "${comment}"`
+            : "No comment was left."}`);
+    }
+    catch(e){
+        console.log(e);
+    }
+
+
+    parsed.review(flag, message.author.id, comment, review?.id);
+    await NohitService.nohitData.submitNohit(message.guildId, parsed);
 }
 
 async function parseNohit(guild, args, author){

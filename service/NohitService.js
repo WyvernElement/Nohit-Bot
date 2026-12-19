@@ -563,7 +563,7 @@ class NohitService {
 
     async awardTitles(guildId, user, bossCheck, skipSave){
         const config = await ModerationService.getConfig(guildId);
-        const filteredTitles = config.getTitles().filter(e => !user.nohitTitles.includes(e[0]));
+        const filteredTitles = config.getTitles().filter(e => !user.nohitTitles?.includes(e[0]));
         let nohits = 0;
         let journeys = 0;
         let verified = 0;
@@ -588,27 +588,12 @@ class NohitService {
 
         let titles = [];
         for (const [name, info] of filteredTitles){
-            switch (info.type){
-                case 'Nohit':
-                    if (info.value <= nohits) {
-                        titles.push(name);
-                    }
-                    break;
-                case 'Journey':
-                    if (info.value <= journeys) {
-                        titles.push(name);
-                    }
-                    break;
-                case 'Verified':
-                    if (info.value <= verified) {
-                        titles.push(name);
-                    }
-                    break;
-                case 'Boss':
-                    if (info.value === bossCheck) {
-                        titles.push(name);
-                    }
-                    break;
+            if ((info.type === 'Nohit' && info.value <= nohits) ||
+                (info.type === 'Journey' && info.value <= journeys) ||
+                (info.type === 'Verified' && info.value <= verified) ||
+                (info.type === 'Boss' && info.value === bossCheck) ||
+                (info.type === 'Role' && await DiscordService.checkRole(guildId, user.ID, info.value))){
+                titles.push(name);
             }
         }
 
