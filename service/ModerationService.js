@@ -119,7 +119,7 @@ class ModerationService{
     async lockCommands(guildId, bool){
         const config = await this.getConfig(guildId);
         config.lockCommands(bool);
-        this.configData.saveConfig();
+        await this.configData.setConfig(guildId, config);
         return config.commandLock;
     }
 
@@ -147,6 +147,17 @@ class ModerationService{
     async getAssignableRoles(guildId){
         const config = await this.getConfig(guildId);
         return config.assignableRoles;
+    }
+
+    async isSetupImported(guildId){
+        const config = await this.getConfig(guildId);
+        return !!config?.setupImported;
+    }
+
+    async markSetupImported(guildId){
+        const config = await this.getConfig(guildId);
+        config.setupImported = true;
+        await this.configData.setConfig(guildId, config);
     }
 
     async roleExists(guildId, role){

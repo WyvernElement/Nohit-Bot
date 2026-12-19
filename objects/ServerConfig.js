@@ -15,12 +15,14 @@ class ServerConfig{
     assignableRoles = new Map();
     commandLock;
     profileTitles = new Map();
+    setupImported = false;
 
     constructor(guildId, submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage) {
         this.guildId = guildId;
         this.reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage);
         this.submissionsAllowed = true;
         this.commandLock = true;
+        this.setupImported = false;
     }
 
     reconfigure(submissionChannel, submissionLogChannel, journeyLogChannel, botCommandsChannel, nohitQueueChannel, databaseBackupChannel, currentJudgesMessage, journeyQueueMessage, rrQueueMessage){

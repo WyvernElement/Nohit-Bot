@@ -237,7 +237,6 @@ class NohitService {
         const nohit = await this.nohitData.getNohit(guildId, id);
         nohit.UserComment = newComment.slice(0, 1024);
         await this.nohitData.submitNohit(guildId, nohit);
-        this.saveNohits(guildId);
     }
 
     async lookupCompletedJourney(guildId, id, nohit){

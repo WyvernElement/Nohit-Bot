@@ -95,6 +95,23 @@ async function verifiedBossSummary(guildId, journey){
     return { count: bosses.size, latest };
 }
 
+const REQUIRED_IMPORT_ROLES = [
+    "Revengeance",
+    "Death",
+    "Malice",
+    "Infernum",
+    "Empyreal",
+    "Defiled",
+    "Shroomed",
+    "Boss Rush",
+    "Infernum Boss Rush"
+];
+
+async function missingImportRoles(guildId){
+    const associated = await ModerationService.getAssignableRoles(guildId);
+    return REQUIRED_IMPORT_ROLES.filter(name => !associated?.has(name));
+}
+
 async function assignCompletedRoleIDs(guildId){
     const journeys = NohitService.nohitData.journeys.get(guildId);
     const nohits = NohitService.nohitData.nohits.get(guildId);
@@ -182,5 +199,6 @@ async function run(guildId){
 }
 
 module.exports = {
-    run
+    run,
+    missingImportRoles
 };

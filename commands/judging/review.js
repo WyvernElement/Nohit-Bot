@@ -222,13 +222,15 @@ async function findNext(guild, journey){
 }
 
 function parseVerification(key){
+    const verify = ["v", "verify", "verified", "real"];
+    const dq = ["jdq", "dq", "jokedq", "jokedisqualified", "disqualified", "d", "jd", "fake"];
     if (!key){
         return undefined;
     }
-    if ("verified".includes(key.toLowerCase()) || "real".includes(key.toLowerCase())){
+    if (verify.includes(key.toLowerCase())){
         return "Verified";
     }
-    if ("jokedisqualified".includes(key.toLowerCase()) || "jdq".includes(key.toLowerCase())){
+    if (dq.includes(key.toLowerCase())){
         return "Disqualified";
     }
     return undefined;

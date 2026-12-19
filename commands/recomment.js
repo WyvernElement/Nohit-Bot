@@ -14,7 +14,7 @@ async function run(message, args, client, user){
     }
 
     const comment = args.join(" ");
-    NohitService.recomment(message.guildId, nohit.ID, comment);
+    await NohitService.recomment(message.guildId, nohit.ID, comment);
     return message.reply((comment.length === 0) ? "Comment removed!" : "Comment rewritten!");
 }
 
