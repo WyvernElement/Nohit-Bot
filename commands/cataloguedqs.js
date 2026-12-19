@@ -1,13 +1,14 @@
 const NohitService = require("../service/NohitService.js");
 const {buildCatalogueEmbed} = require("../discord/embed_builder.js");
 const {parseForKeywords} = require("../discord/argument_util.js");
+const { dq } = require("../discord/emoji_util.js");
 
 const Description = "Fetches a list of the most recent disqualified nohits for a specific boss on a specific difficulty.";
 
 async function run(message, args, client, user){
     if (args.length === 0){
         if (Math.random() < 0.25){
-            return message.reply(":cat:");
+            return message.reply(dq + ":cat:" + dq);
         }
         return message.reply(
             "Usage: `!cataloguedqs <difficulty> <boss> <count (optional)>` — one word per field, no spaces.\nExample: `!cataloguedqs death KingSlime 10`"

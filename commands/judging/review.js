@@ -4,14 +4,14 @@ const {v, dq} = require("../../discord/emoji_util");
 const ModerationService = require("../../service/ModerationService");
 const {rolesGrantedList} = require("../../discord/argument_util");
 
-const Description = `Judges a given nohit by ID. "next", "random", and "undo" are also accepted as arguments.`;
+const Description = `Judges a given nohit by ID. "next" and "undo" are also accepted as arguments.`;
 
 async function run(message, args, client, user) {
 
     const parsed = await parseNohit(message.guildId, args, message.author.id);
 
     if (parsed.missing){
-        return message.reply("Usage: `!review <identifier: either ID, next/left empty, or random> <verification> <optional comment>`.\nExample: `!review next dq sorry, you were 5 seconds under mnl.` or `!review 37082 v`");
+        return message.reply("Usage: `!review <identifier: either ID or next/left empty> <verification> <optional comment>`.\nExample: `!review next dq sorry, you were 5 seconds under mnl.` or `!review 37082 v`");
     }
     if (parsed.next){
         return message.reply("No next nohit to judge!");
@@ -38,8 +38,16 @@ async function run(message, args, client, user) {
         const channel = await DiscordService.getDM(parsed.UserID);
         for (const id of parsed.reviewMessage){
             const message = await channel.messages.fetch(id);
-            await message.edit(`**This review was reverted.**
-            ${(parsed.apology.length > 0) ? `\nA message from the perpetrator: "${parsed.apology}"` : ""}`);
+            try{
+                await message.edit(`**This review was reverted.**
+                ${(parsed.apology.length > 0) ? `\nA message from the perpetrator: "${parsed.apology}"` : ""}`);
+            }
+            catch (e){
+                console.log(`**[${parsed.nohitId}]** DM review message could not be fetched.`)
+            }
+        }
+        if (parsed.verified){
+            NohitService.removeDQ(message.guildId, parsed.nohitId);
         }
         return message.reply(`Review on **${parsed.nohitId} - ${parsed.boss}** successfully undone!`);
     }
@@ -120,8 +128,9 @@ async function run(message, args, client, user) {
             judge.Prev.unshift(parsed.ID);
             const next = await findNext(message.guildId, journey);
             judge.Next = next?.ID;
+            NohitService.userData.saveJudges(message.guildId);
 
-            message.reply(`Nohit **${parsed.ID}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
     }
 
@@ -147,8 +156,8 @@ ${(comment.length > 0)
     }
 
 
-    parsed.review(flag, message.author.id, comment, review?.id);
-    await NohitService.nohitData.submitNohit(message.guildId, parsed);
+    parsed.updateId(review?.id);
+    NohitService.nohitData.submitNohit(message.guildId, parsed);
 }
 
 async function parseNohit(guild, args, author){
@@ -170,7 +179,7 @@ async function parseNohit(guild, args, author){
             args.shift();
             const apology = args.join(" ");
 
-            return { undone: true, UserID: nohit.UserID, nohitId: nohit.ID, boss: nohit.Boss, reviewMessage, apology };
+            return { undone: true, UserID: nohit.UserID, nohitId: nohit.ID, boss: nohit.Boss, reviewMessage, apology, verified: nohit.Verification };
         }
 
 
@@ -189,14 +198,14 @@ async function parseNohit(guild, args, author){
             }
         }
 
-        const random = ["r", "rand", "random"];
+        /*const random = ["r", "rand", "random"];
         if (random.includes(args[0].toLowerCase())){
             if (remaining.length === 0){
                 return { completed: true };
             }
             args.shift();
             return remaining[Math.floor(Math.random() * remaining.length)];
-        }
+        }*/ // i am in fucking shambles it genuinely randomly verifies or dqs wtf
 
         const next = ["n", "next"]
         if (next.includes(args[0].toLowerCase())){

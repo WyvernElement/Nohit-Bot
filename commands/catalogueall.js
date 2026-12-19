@@ -7,7 +7,7 @@ const Description = "Fetches a list of the most recent nohits for a specific bos
 async function run(message, args, client, user){
     if (args.length === 0){
         if (Math.random() < 0.25){
-            return message.reply(":cat:");
+            return message.reply(":cat::cat::cat::cat::cat::cat::cat:");
         }
         return message.reply(
             "Usage: `!catalogueall <difficulty (optional)> <boss (optional)> <count (optional)>` — one word per field, no spaces. Provide at least one argument.\nExample: `!catalogueall death KingSlime 10`"
