@@ -32,7 +32,7 @@ async function run(message, args, client, user) {
         if (!parsed.ID){
             return message.reply("Hey, uh... I can't find a nohit without a user ID. And it's not like you can judge your own nohits.");
         }
-        recommentResult = await NohitService.judgeRecomment(message.guildId, parsed.ID, parsed.Diff, parsed.Boss, comment, message.author.id);
+        recommentResult = await NohitService.judgeRecomment(message.guildId, parsed.ID, parsed.Diff, parsed.Boss?.name, comment, message.author.id);
 
     }
     switch (recommentResult){

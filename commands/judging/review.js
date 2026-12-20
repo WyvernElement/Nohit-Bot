@@ -35,7 +35,7 @@ async function run(message, args, client, user) {
         return message.reply("You can't judge your own nohits lol");
     }
 
-    const member = await DiscordService.getMember(parsed.UserID);
+    let member = await ModerationService.getUser(message.guildId, parsed.UserID);
 
     if (parsed.undone){
         const channel = await DiscordService.getDM(parsed.UserID);
