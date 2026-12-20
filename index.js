@@ -157,126 +157,140 @@ client.on(Events.GuildCreate, (guild) => {
   NohitService.ensureGuild(guild.id);
 });
 client.on(Events.MessageCreate, async (message) => {
-  if (await ModerationService.moderate(message, client)){
+  try {
+    if (await ModerationService.moderate(message, client)) {
 
-    const maps = NohitService.userData.users.values();
-    const userInstances = [];
-    for (const map of maps){
-      const guildUser = map.get(message.author.id);
-      if (guildUser){
-        userInstances.push(guildUser);
-      }
-    }
-    if (message.channel.type === ChannelType.DM){
-      const newId = userInstances[0]?.recentGuildId;
-      if (newId){
-        message.guildId = newId;
-      }
-      else{
-        return message.reply("Interact with the bot in a server to access it in DMs!");
-      }
-    }
-
-    NohitService.ensureGuild(message.guildId);
-
-    if (message.channel.type !== ChannelType.DM){
-      NohitService.userData.getUser(message.guildId, message.author.id).recentGuildId = message.guildId;
-      for (const user of userInstances){
-        if (user){
-          user.recentGuildId = message.guildId;
+      const maps = NohitService.userData.users.values();
+      const userInstances = [];
+      for (const map of maps) {
+        const guildUser = map.get(message.author.id);
+        if (guildUser) {
+          userInstances.push(guildUser);
         }
       }
-    }
-    
-
-    const user = NohitService.userData.getUser(message.guildId, message.author.id);
-    if (message.content.startsWith("!")){
-      const args = message.content.slice(1).split(" ").filter(e => e !== "");
-      const commandAlias = args.shift()?.toLowerCase();
-      let folderExtension = "";
-      let commandName;
-
-      if(!(await ModerationService.isConfigured(message.guildId)) && commandAlias !== "config"){
-        return message.reply("This server is not configured. Have an admin run !config to unlock everything else.");
+      if (message.channel.type === ChannelType.DM) {
+        const newId = userInstances[0]?.recentGuildId;
+        if (newId) {
+          message.guildId = newId;
+        } else {
+          return message.reply("Interact with the bot in a server to access it in DMs!");
+        }
       }
 
-      if(JUDGING.has(commandAlias)){
-        if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)){
-          message.reply("You're not a judge lol get outta here")
-          return;
-        }
-        folderExtension = `judging/`;
-        commandName = JUDGING.get(commandAlias);
-      }
-      else if(ADMIN.has(commandAlias)){
-        const mem = message.member;
-        if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id !== '549451313553997825' && mem.id !== '1233943368426328094'){
-          return;
-        }
-        folderExtension = `admin/`;
-        commandName = ADMIN.get(commandAlias); 
-      }
-      else if(COMMANDS.has(commandAlias)){
-        commandName = COMMANDS.get(commandAlias); 
-      }
-      else{
-        try
-        {
-          await require(`./commands/joke/master.js`)[commandAlias](message, args, client, user);
-          return;
-        }
-        catch(err){
+      NohitService.ensureGuild(message.guildId);
+
+      if (message.channel.type !== ChannelType.DM) {
+        NohitService.userData.getUser(message.guildId, message.author.id).recentGuildId = message.guildId;
+        for (const user of userInstances) {
+          if (user) {
+            user.recentGuildId = message.guildId;
+          }
         }
       }
-      if (await ModerationService.manageCommands(message, client, commandName, folderExtension)){
-        try{
+
+
+      const user = NohitService.userData.getUser(message.guildId, message.author.id);
+      if (message.content.startsWith("!")) {
+        const args = message.content.slice(1).split(" ").filter(e => e !== "");
+        const commandAlias = args.shift()?.toLowerCase();
+        let folderExtension = "";
+        let commandName;
+
+        if (!(await ModerationService.isConfigured(message.guildId)) && commandAlias !== "config") {
+          return message.reply("This server is not configured. Have an admin run !config to unlock everything else.");
+        }
+
+        if (JUDGING.has(commandAlias)) {
+          if(message.channel.type === ChannelType.DM){
+            return message.reply("You cannot use this command here!")
+          }
+          if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+            message.reply("You're not a judge lol get outta here")
+            return;
+          }
+          folderExtension = `judging/`;
+          commandName = JUDGING.get(commandAlias);
+        } else if (ADMIN.has(commandAlias)) {
+          if(message.channel.type === ChannelType.DM){
+            return message.reply("You cannot use this command here!")
+          }
+          const mem = message.member;
+          if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id !== '549451313553997825' && mem.id !== '1233943368426328094') {
+            return;
+          }
+          folderExtension = `admin/`;
+          commandName = ADMIN.get(commandAlias);
+        } else if (COMMANDS.has(commandAlias)) {
+          commandName = COMMANDS.get(commandAlias);
+        } else {
+          try {
+            await require(`./commands/joke/master.js`)[commandAlias](message, args, client, user);
+            return;
+          } catch (err) {
+          }
+        }
+        if (await ModerationService.manageCommands(message, client, commandName, folderExtension)) {
+          try {
             const command = require(`./commands/${folderExtension}${commandName}.js`);
             await command.run(message, args, client, user);
             totalCommands++;
-        }
-        catch(err){
+          } catch (err) {
             console.log(err);
+          }
         }
       }
-    }
 
-    if (message.mentions.has(client.user, { ignoreEveryone: true }) && !message.reference && message.type != MessageType.Reply) {
-      messageInteractions(message, client, user);
+      if (message.mentions.has(client.user, {ignoreEveryone: true}) && !message.reference && message.type != MessageType.Reply) {
+        messageInteractions(message, client, user);
+      }
     }
+  }
+  catch (e){
+    console.log(e);
+    message.reply("Something went wrong and I don't know what. Try again later.");
   }
 });
 
 client.on(Events.InteractionCreate, async (interaction) =>{
-  if (interaction.type != InteractionType.MessageComponent){
-    return;
-  }
+  try {
+    if (interaction.type !== InteractionType.MessageComponent) {
+      return;
+    }
 
 
-  const maps = NohitService.userData.users.values();
-  const userInstances = [];
-  for (const map of maps){
-    userInstances.push(map.get(interaction.user.id));
-  }
-  if (interaction.channel.type === ChannelType.DM){
-    const newId = userInstances[0]?.recentGuildId;
-    if (newId){
-      interaction.guildId = newId;
+    const maps = NohitService.userData.users.values();
+    const userInstances = [];
+    for (const map of maps) {
+      userInstances.push(map.get(interaction.user.id));
     }
-    else{
-      return interaction.reply({ content: "Interact with the bot in a server to access it in DMs!", flags: MessageFlags.Ephemeral });
-    }
-  }
-  else{
-    NohitService.userData.getUser(interaction.guildId, interaction.user.id).recentGuildId = interaction.guildId;
-    for (const user of userInstances){
-      if (user){
-        user.recentGuildId = interaction.guildId;
+    if (interaction.channel.type === ChannelType.DM) {
+      const newId = userInstances[0]?.recentGuildId;
+      if (newId) {
+        interaction.guildId = newId;
+      } else {
+        return interaction.reply({
+          content: "Interact with the bot in a server to access it in DMs!",
+          flags: MessageFlags.Ephemeral
+        });
+      }
+    } else {
+      NohitService.userData.getUser(interaction.guildId, interaction.user.id).recentGuildId = interaction.guildId;
+      for (const user of userInstances) {
+        if (user) {
+          user.recentGuildId = interaction.guildId;
+        }
       }
     }
-  }
 
-  const user = NohitService.userData.getUser(interaction.guildId, interaction.user.id);
-  await interactions(interaction, user);
+    const user = NohitService.userData.getUser(interaction.guildId, interaction.user.id);
+    await interactions(interaction, user);
+  }
+  catch (e){
+    console.log(e);
+    return interaction.reply({
+      content: "Something went wrong, please try again later."
+    })
+  }
 })
 
 client.on(Events.Error, (error) => {

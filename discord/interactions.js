@@ -1,7 +1,9 @@
 const{MessageFlags, InteractionCollector} = require('discord.js');
 const NohitService = require('../service/NohitService');
+const ModerationService = require("../service/ModerationService");
 const { buildCustomizationModal, buildProfileComponents } = require('./components_v2');
 const { parseForKeywords } = require("../discord/argument_util");
+
 
 function messageInteractions(message, client, user){
     if (message.channelId === '512928010651828224'){
@@ -43,6 +45,9 @@ async function sendCustomizePanel(interaction, user){
     }
     if (profile.user.ID != user.ID){
         return interaction.reply({ content: "You can't edit someone else's profile!", flags: MessageFlags.Ephemeral });
+    }
+    if(ModerationService.getUser(interaction.guildId, user.ID).nohitTitles.length === 0){
+        return interaction.reply({ content: "You have no titles!", flags: MessageFlags.Ephemeral });
     }
 
     
