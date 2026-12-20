@@ -25,6 +25,9 @@ async function run(message, args, client, user) {
     if (parsed.special){
         return message.reply("That's not an ID, but I don't know what it's supposed to be. Help me out here.");
     }
+    if (parsed.notJudge){
+        return message.reply("You can only use next and undo if you are a judge. Review by ID instead. Or just make yourself a judge. You're an admin.");
+    }
     if (parsed.completed){
         return message.reply("This journey's already been completely judged, go find a different one.");
     }
@@ -76,7 +79,9 @@ async function run(message, args, client, user) {
     const specialBoss = NohitService.resolveBoss(message.guildId, diff, parsed.Boss).special;
     if (specialBoss){
         await NohitService.removeCompletedJourney(message.guildId, parsed.ID, diff.bias, true);
-        judge.Prev.unshift(parsed.ID);
+        if (judge){
+            judge.Prev.unshift(parsed.ID);
+        }
         if(ver) {
             let name = diff.name + " " + parsed.Boss;
             if (await ModerationService.roleExists(message.guildId, name)) {
@@ -131,10 +136,13 @@ async function run(message, args, client, user) {
              message.reply(`Nohit **${parsed.ID}** reviewed!`);
         }
         else{
-            judge.Prev.unshift(parsed.ID);
-            const next = await findNext(message.guildId, journey);
-            judge.Next = next?.ID;
-            await NohitService.userData.saveJudges(message.guildId);
+            let next;
+            if (judge){
+                judge.Prev.unshift(parsed.ID);
+                next = await findNext(message.guildId, journey);
+                judge.Next = next?.ID;
+                await NohitService.userData.saveJudges(message.guildId);
+            }
 
             message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
@@ -152,7 +160,7 @@ async function run(message, args, client, user) {
 
     let review = null;
     try{
-        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge.Emoji ?? ":tada:"}${awards}
+        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge?.Emoji ?? ":tada:"}${awards}
 ${(comment.length > 0)
             ? `They also left a comment for you: "${comment}"`
             : "No comment was left."}`);
@@ -173,6 +181,9 @@ async function parseNohit(guild, args, author){
 
     if (!Number.isFinite(Number(args[0]))){
         const judge = NohitService.checkJudge(guild, author);
+        if (!judge){
+            return { notJudge: true };
+        }
         
         const undo = ["u", "undo"];
         if (undo.includes(args[0].toLowerCase())){
@@ -182,6 +193,7 @@ async function parseNohit(guild, args, author){
             
             const nohit = await NohitService.lookup(guild, judge.Prev.shift());
             const reviewMessage = nohit.undo(author);
+            await NohitService.nohitData.submitNohit(guild, nohit)
             args.shift();
             const apology = args.join(" ");
 

@@ -16,7 +16,10 @@ for (const guildId of ModerationService.configuredGuilds()){
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers],
   partials: [ Partials.Channel ],
-  allowedMentions: {repliedUser : false}
+  allowedMentions: {
+    parse: ['users', 'roles'],
+    repliedUser : false
+  }
 });
 
 client.on('clientReady', () => {
@@ -67,6 +70,19 @@ client.on('clientReady', () => {
     }
   })
 });
+
+client.on("error", (err) => {
+  console.error(err);
+})
+
+process.on('unhandledRejection', err => {
+  console.error(err);
+  process.exit(1);
+})
+process.on('uncaughtException', err => {
+  console.error(err);
+  process.exit(1);
+})
 
 let aliasConnector = new Map();
 

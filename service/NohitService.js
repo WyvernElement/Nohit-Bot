@@ -219,7 +219,7 @@ class NohitService {
             journey = new Journey((await this.nohitData.generateJourneyID(guildId)), userId, resolved.standard);
         }
         journey.addNohit(id, resolvedBoss.special);
-        user.addJourney(guildId, journey);
+        user.addJourney(journey.Difficulty, journey.ID);
         await this.nohitData.updateJourneySave(guildId, journey);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
@@ -227,9 +227,9 @@ class NohitService {
 
     async deleteNohit(guildId, nohit){
         await this.removeReview(guildId, nohit.ID);
-        this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
+        await this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
         const bias = this.resolveDifficulty(guildId, nohit.Difficulty).base.bias;
-        this.updatePinnedQueueMessages(guildId, bias);
+        await this.updatePinnedQueueMessages(guildId, bias);
         await this.nohitData.deleteNohit(guildId, nohit);
     }
 

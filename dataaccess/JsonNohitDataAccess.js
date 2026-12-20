@@ -70,6 +70,13 @@ class JsonNohitDataAccess {
         if (!this.dqs.has(guildId)){
             this.dqs.set(guildId, []);
         }
+        if (!this.totalNohits.has(guildId)){
+            this.totalNohits.set(guildId, this.nohits.get(guildId).size);
+        }
+        if (!this.totalJourneys.has(guildId)){
+            this.totalJourneys.set(guildId, this.journeys.get(guildId).size);
+        }
+
     }
 
     nohitPath(id){
@@ -142,7 +149,7 @@ class JsonNohitDataAccess {
                     journeyMap.set(item.ID, journey);
                 }
                 journeysMap.set(id, journeyMap);
-                this.totalJourneys.set(id, journeysMap.size);
+                this.totalJourneys.set(id, journeyMap.size);
             }
             else{
                 journeysMap.set(id, new Map());

@@ -37,7 +37,7 @@ async function run(message, args, client, user){
     if(await ModerationService.grantUserRole(message.guildId, userId, difficultyStandard)){
         const roles = await ModerationService.getAssignableRoles(message.guildId);
         try {
-            let member = await DiscordService.getMember(userId);
+            let member = await ModerationService.getUser(message.guildId, userId);
             await DiscordService.displayRole(message.guildId, member, difficultyStandard, roles);
         }
         catch(e){

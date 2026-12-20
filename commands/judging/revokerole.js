@@ -38,7 +38,7 @@ async function run(message, args, client, user){
         const roles = await ModerationService.getAssignableRoles(message.guildId);
         const revoke = roles.get(difficultyStandard);
         try {
-            let member = await DiscordService.getMember(userId);
+            let member = await ModerationService.getUser(message.guildId, userId);
             await DiscordService.removeRole(message.guildId, member.ID, revoke.display);
             await DiscordService.removeRole(message.guildId, member.ID, revoke.base);
             return message.reply("Role revoked!");

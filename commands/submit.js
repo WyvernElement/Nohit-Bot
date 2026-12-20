@@ -88,8 +88,8 @@ async function run(message, args, client, user) {
         let flag = true;
         for (const id of journey.NohitIDs){
             const nohit = await NohitService.lookup(message.guildId, id);
-            if (nohit.Boss === finalBoss.textName && nohit.Verification != "Disqualified"){
-                false;
+            if (nohit.Boss === finalBoss.textName && nohit.Verification !== "Disqualified"){
+                flag = false;
             }
         }
         if (flag && (journey.V + journey.Pending) / difficulty.bosses.length >= 0.8){
@@ -106,7 +106,7 @@ async function run(message, args, client, user) {
     catch (err){ console.log(err) }
     
     
-    NohitService.removeReview(message.guildId, nohit.ID);
+    await NohitService.removeReview(message.guildId, nohit.ID);
     const titles = await NohitService.awardTitles(message.guildId, user);
     let awards = "";
     if (titles){
@@ -130,7 +130,7 @@ async function run(message, args, client, user) {
         await DiscordService.sendMessageInChannel(msg, config.submissionLogChannel);
 
         if (specialBoss || remain === 0){
-            NohitService.addCompletedJourney(message.guildId, specialBoss ? nohit.ID : journey.ID, difficulty.bias, specialBoss);
+            await NohitService.addCompletedJourney(message.guildId, specialBoss ? nohit.ID : journey.ID, difficulty.bias, specialBoss);
 
             const judges = Array.from(NohitService.userData.judges.get(message.guildId).values());
             const randJudge = judges[Math.floor(Math.random() * judges.length)];
