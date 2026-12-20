@@ -7,12 +7,12 @@ const Description = "Grants a given difficulty role to a user.";
 async function run(message, args, client, user){
     DiscordService.setClient(client);
 
-    const userId = args[0];
+    const userId = args[0].replace(/<@|>/g, "");
     const difficulty = args[1];
     const boss = args[2];
 
-    if (!userId || !difficulty){
-        return message.reply("Usage: `!grantrole <user id> <difficulty> <optional boss>` - one word each, no spaces.\nExample: `!gr 1234567890 death`");
+    if (!await message.guild.members.cache.has(userId) || !difficulty){
+        return message.reply("Usage: `!grantrole <user id> <difficulty (optional)> <boss (optional)>` - one word each, no spaces.\nExample: `!gr 1234567890 death`");
     }
 
     let difficultyStandard = "";

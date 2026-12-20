@@ -3,10 +3,12 @@ const NohitService = require("../../service/NohitService.js");
 const Description = "Removes a provided boss aliases.";
 
 async function run(message, args, client, user){
-    const parsed = await parseArgs(message.guildId, args);
-    if (parsed.badargs){
-        return message.reply("Usage: `!removealias <alias>`\nExample: `!removealias ks`");
+    if (args.length === 0){
+        return message.reply("Usage: `!removealias <aliases>`\nExample: `!removealias ks ds eoc`");
     }
+    
+    const parsed = await parseArgs(message.guildId, args);
+
     if (parsed.missing.length === 0){
         if (args.length > 1) { args[args.length - 1] = `**and** ${args.at(-1)}` }
         return message.reply(`Aliases **${args.join((args.length > 2) ? ", " : " ")}** successfully removed!`);
@@ -18,9 +20,6 @@ async function run(message, args, client, user){
 }
 
 async function parseArgs(guild, args){
-    if (args.length === 0){
-        return { badargs: true }
-    }
     return { missing: await NohitService.removeAliases(guild, args) };
 }
 

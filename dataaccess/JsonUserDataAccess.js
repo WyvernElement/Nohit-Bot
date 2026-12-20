@@ -131,13 +131,13 @@ class JsonUserDataAccess{
     async addJudge(guildId, id, alias, emoji, quote){
         const judge = new Judge(id, alias, emoji, quote)
         this.judges.get(guildId).set(id, judge);
-        this.saveJudges(guildId);
+        await this.saveJudges(guildId);
     }
 
     async removeJudge(guildId, id){
         const judge = this.judges.get(guildId).get(id);
         this.judges.get(guildId).delete(id);
-        this.saveJudges(guildId);
+        await this.saveJudges(guildId);
         return judge;
     }
 
@@ -145,7 +145,7 @@ class JsonUserDataAccess{
         const judge = this.judges.get(guildId).get(id);
         judge.Aliases = aliases;
         this.judges.get(guildId).set(id, judge);
-        this.saveJudges(guildId);
+        await this.saveJudges(guildId);
     }
 
     async addUser(guild, id, user){

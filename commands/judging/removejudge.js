@@ -6,8 +6,8 @@ async function run(message, args, client, user){
     if (args.length === 0){
         return message.reply("Usage: `!removejudge <user id>`\nExample: `!removejudge 874464051697172492`")
     }
-    const id = args[0]
-    if (!Number.isFinite(Number(id))){
+    const id = args[0].replace(/<@|>/g, "");
+    if (!message.guild.members.cache.has(id)){
         return message.reply("That's not a valid user ID.");
     }
     if (!NohitService.checkJudge(message.guildId, id)){
@@ -16,7 +16,7 @@ async function run(message, args, client, user){
 
     const judge = await NohitService.removeJudge(message.guildId, id);
 
-    return message.reply(`${judge.DefaultAlias} removed as judge.`);
+    return message.reply(`<@${judge.JudgeID}> removed as judge.`);
 }
 
 

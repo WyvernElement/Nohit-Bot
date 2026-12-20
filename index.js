@@ -202,7 +202,7 @@ client.on(Events.MessageCreate, async (message) => {
 
         if (JUDGING.has(commandAlias)) {
           if(message.channel.type === ChannelType.DM){
-            return message.reply("You cannot use this command here!")
+            return message.reply("Can't use that command here, love.")
           }
           if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
             message.reply("You're not a judge lol get outta here")
@@ -212,7 +212,7 @@ client.on(Events.MessageCreate, async (message) => {
           commandName = JUDGING.get(commandAlias);
         } else if (ADMIN.has(commandAlias)) {
           if(message.channel.type === ChannelType.DM){
-            return message.reply("You cannot use this command here!")
+            return message.reply("Can't use that command here, love.")
           }
           const mem = message.member;
           if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id !== '549451313553997825' && mem.id !== '1233943368426328094') {

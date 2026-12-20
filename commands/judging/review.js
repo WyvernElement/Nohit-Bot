@@ -11,7 +11,7 @@ async function run(message, args, client, user) {
     const parsed = await parseNohit(message.guildId, args, message.author.id);
 
     if (parsed.missing){
-        return message.reply("Usage: `!review <identifier: either ID or next/left empty> <verification> <optional comment>`.\nExample: `!review next dq sorry, you were 5 seconds under mnl.` or `!review 37082 v`");
+        return message.reply("Usage: `!review <identifier: either ID or next/left empty or undo> <verification> <optional comment>`.\nExample: `!review next dq sorry, you were 5 seconds under mnl.` or `!review 37082 v` or `!r undo`");
     }
     if (parsed.next){
         return message.reply("No next nohit to judge!");
@@ -229,7 +229,7 @@ async function parseNohit(guild, args, author){
         if (next.includes(args[0].toLowerCase())){
             args.shift();                
         }
-        const verific = ["v", "verification", "d", "dq", "jdq", "disqualified", "jokedisqualified"]
+        const verific = ["v", "verification", "d", "dq", "jdq", "disqualified", "jokedisqualified", "jdisqualified"]
         if (verific.includes(args[0].toLowerCase())){
             if (nextNohit.Verification != "Pending"){
                 return await findNext(guild, journey) ?? { completed: true };
@@ -257,7 +257,7 @@ async function findNext(guild, journey){
 
 function parseVerification(key){
     const verify = ["v", "verify", "verified", "real"];
-    const dq = ["jdq", "dq", "jokedq", "jokedisqualified", "disqualified", "d", "jd", "fake"];
+    const dq = ["jdq", "dq", "jokedq", "jokedisqualified", "disqualified", "jdisqualified", "d", "jd", "fake"];
     if (!key){
         return undefined;
     }

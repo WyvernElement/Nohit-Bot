@@ -57,12 +57,6 @@ class ModerationService{
             return false;
         }
         
-        const special = folder === "admin/" || folder === "judging/"
-        if ((message.channel.type === ChannelType.DM && special)){
-            message.reply("This command cannot be used in DMs.");
-            return false;
-        }
-        
         const config = await this.getConfig(message.guildId);
         if (!config){
             if (folder === "admin/"){

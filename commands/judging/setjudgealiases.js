@@ -6,8 +6,8 @@ async function run(message, args, client, user){
     if (args.length === 0){
         return message.reply("Usage: `!addjudgealiases <user id> <alias list>`\nExample: `!addjudgealiases 874464051697172492 CongratsIsTrash SiT Congrats`")
     }
-    const id = args.shift();
-    if (!Number.isFinite(Number(id))){
+    const id = args.shift().replace(/<@|>/g, "");
+    if (!await message.guild.members.cache.has(id)){
         return message.reply("That's not a valid user ID.");
     }
     if (!NohitService.checkJudge(message.guildId, id)){

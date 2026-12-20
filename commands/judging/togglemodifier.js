@@ -1,6 +1,6 @@
 const NohitService = require("../../service/NohitService.js");
 
-const Description = "Allows a given difficulty to recognize a given list of modifiers. Do **__NOT__** use this unless all the judges are in agreement.";
+const Description = "Disables or enables a modifier awarding a role on a given difficulty.";
 
 function parseCreateDifficultyArgs(guild, args) {
     if (args.length < 2) {
@@ -18,7 +18,7 @@ async function run(message, args, client, user) {
     const parsed = parseCreateDifficultyArgs(message.guildId, args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!allowmodifier <base> <modifier(s)>`.\nExample: `!addmodifiers Death Shroomed Defiled` or `!addmodifier ceg d`"
+            "Usage: `!togglemodifier <base> <modifier(s)>`.\nExample: `!togglemodifier Death Shroomed Defiled` or `!tmod e d`"
         );
     }
 

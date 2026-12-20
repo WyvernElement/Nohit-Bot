@@ -10,7 +10,7 @@ async function run(message, args, client, user){
 
     const search = args.join(" ");
     if (search.length < 4){
-        return message.reply("Alias is too short. Don't want to be removing the wrong item now do we?")
+        return message.reply("Alias is too short. Don't want to be removing the wrong item now, do we?")
     }
     const config = await ModerationService.getConfig(message.guildId);
     const remove = config.findTitle(search);
@@ -18,7 +18,7 @@ async function run(message, args, client, user){
         return message.reply("That title doesn't exist. Did you spell the name right?")
     }
     config.removeTitle(remove);
-    await ModerationService.configData.saveConfig();
+    await ModerationService.configData.setConfig(message.guildId, config);
     const removed = await NohitService.removeUserTitle(message.guildId, remove);
     return message.reply(`Profile title ${remove} deleted, automatically removed from ${removed} users!`)
 }

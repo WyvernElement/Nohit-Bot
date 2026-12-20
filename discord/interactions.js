@@ -46,9 +46,6 @@ async function sendCustomizePanel(interaction, user){
     if (profile.user.ID != user.ID){
         return interaction.reply({ content: "You can't edit someone else's profile!", flags: MessageFlags.Ephemeral });
     }
-    if(ModerationService.getUser(interaction.guildId, user.ID).nohitTitles.length === 0){
-        return interaction.reply({ content: "You have no titles!", flags: MessageFlags.Ephemeral });
-    }
 
     
     const modalId = 'submit' + interaction.id;

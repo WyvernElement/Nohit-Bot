@@ -7,7 +7,7 @@ const Description = "Prevents (or reallows) a journey to show up in the queue.";
 
 async function run(message, args, client, user) {
     if (args.length === 0){
-        return message.reply("Usage: `!ignorejourney <id>` or `!ignore <difficulty> <userid>`");
+        return message.reply("Usage: `!ignorejourney <id>` or `!ignore <difficulty> <userid>`\nWorks on nohits, too. Example: `!ignorejourney 1108` or `!ij d br 1023578`");
     }
 
     const parsed = parseForKeywords(message.guildId, args);
@@ -20,14 +20,14 @@ async function run(message, args, client, user) {
         journey = await NohitService.lookupByUser(message.guildId, parsed.ID, parsed.Diff);
     }
 
-    let nohit;{
-        if (parsed.num){
-            nohit = await NohitService.lookup(message.guildId, parsed.num);
-        }
-        else{
-            nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID, parsed.Diff, parsed.Boss);
-        }
+    let nohit;
+    if (parsed.num){
+        nohit = await NohitService.lookup(message.guildId, parsed.num);
     }
+    else{
+        nohit = await NohitService.lookupByBoss(message.guildId, parsed.ID, parsed.Diff, parsed.Boss);
+    }
+    
     
     if (!nohit && !journey){
         if (!parsed.num){

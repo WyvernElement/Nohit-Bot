@@ -570,7 +570,7 @@ class JsonNohitDataAccess {
             return;
         }
         list[index] = completed;
-        this.saveCompleteJourneys(guildId);
+        await this.saveCompleteJourneys(guildId);
     }
 
     async checkJourneyCompletion(guildId, id, nohit){

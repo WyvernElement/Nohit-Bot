@@ -18,14 +18,14 @@ async function run(message, args, client, user) {
     const parsed = parseCreateDifficultyArgs(message.guildId, args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!allowmodifier <base> <modifier(s)>`.\nExample: `!addmodifiers Death Shroomed Defiled` or `!addmodifier ceg d`"
+            "Usage: `!allowmodifier <base> <modifier(s)>`.\nExample: `!allowmodifier Death Shroomed Defiled` or `!am e d`"
         );
     }
 
     const result = await NohitService.addModifiers(message.guildId, parsed.base, parsed.modifiers);
     let response = `**__${parsed.base.name}__**:`;
     for (let i = 0; i < parsed.modifiers.length; i++){
-        response += result[i] ? `\n*${parsed.modifiers[i].name}* modifier successfully added.` : `\n**Failed to add ${parsed.modifiers[i] ? parsed.modifiers[i].name : args[i + 1]}!**`
+        response += result[i] ? `\n**\`${parsed.modifiers[i].name}\` modifier successfully added.**` : `\n**Failed to add \`${parsed.modifiers[i] ? parsed.modifiers[i].name : args[i + 1]}\`!**`
     }
     return message.reply(response);
 }

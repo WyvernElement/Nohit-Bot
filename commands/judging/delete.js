@@ -32,17 +32,17 @@ async function run(message, args, client, user) {
         }
 
         const member = await DiscordService.getMember(nohit.UserID);
-        await member.send(`Your nohit **[${nohit.ID}]** - **${nohit.Boss}** on **${nohit.Difficulty}** mode was deleted by __${message.author.displayName}__.
+        await member.send(`Your nohit **[${nohit.ID}]** - **${nohit.Boss}** on **${nohit.Difficulty}** mode was deleted.
 ${(args.length === 0)
             ? ""
-            : `Reason: "${args.join(" ")}"`
-        }`);
+            : `Reason: "${args.join(" ")}"`}`
+        );
     }
     catch (e) {
         console.error(e);
     }
     const config = await ModerationService.getConfig(message.guildId);
-    const channelId = config.getReview(NohitService.resolveDifficulty(message.guildId, nohit.Difficulty).base.bias)?.ID;
+    const channelId = config.getReview(NohitService.resolveDifficulty(message.guildId, nohit.Difficulty)?.base.bias)?.ID;
     const messageId = (await NohitService.lookupReview(message.guildId, nohit.ID))?.ID; // need to find a better place for this, but it's fine, it's only here and in !rrr
     if (channelId && messageId){
         try {

@@ -18,6 +18,9 @@ Example: \`!addtitle Aspirant 0xD3D3D3 n=1\``);
 
     const parsed = await parseArgs(message.guildId, args, message.guild.roles);
 
+    if (!parsed){
+        return message.reply("Something went wrong; did you submit a bad role ID?");
+    }
     if (!parsed.condition.value){
         return message.reply("Condition formatted improperly!");
     }
@@ -34,9 +37,9 @@ Example: \`!addtitle Aspirant 0xD3D3D3 n=1\``);
 
     const config = await ModerationService.getConfig(message.guildId);
     config.addTitle(parsed.title, parsed.color, parsed.condition);
-    await ModerationService.configData.saveConfig();
+    await ModerationService.configData.setConfig(message.guildId, config);
     if (parsed.condition.type === 'Role'){
-        message.reply('This make take a long time, sit tight!');
+        message.reply('This may take a long time, sit tight!');
     }
     const added = await NohitService.addUserTitles(message.guildId, parsed.condition.type === 'Boss' ? parsed.condition.value : undefined);
     return message.reply(`Profile title ${parsed.title} added, automatically awarded to ${added} users!`)
@@ -56,6 +59,9 @@ async function parseArgs(guild, args, roles){
         value: type === 'Boss' ? await NohitService.findBoss(guild, last[1]) : last[1]
     };
     condition.fancy = formatDescription(condition, roles);
+    if (!condition.fancy){
+        return undefined;
+    }
     
     const color = Number(args.pop());
     const title = args.join(" ");
@@ -73,7 +79,11 @@ function formatDescription(condition, roles){
         case 'Boss':
             return `Nohit ${condition.value}`;
         case 'Role':
-            return `Earn the ${roles.cache.get(condition.value).name} role`;
+            const name = roles.cache.get(condition.value)?.name;
+            if (name === undefined){
+                return undefined;
+            }
+            return `Earn the ${name} role`;
     }
 }
 

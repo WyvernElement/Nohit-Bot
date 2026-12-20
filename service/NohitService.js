@@ -562,12 +562,13 @@ class NohitService {
 
 
 
-    async awardTitles(guildId, user, bossCheck, skipSave){
+    async awardTitles(guildId, user, bossCheck, skipSave, globalBossCheck){
         const config = await ModerationService.getConfig(guildId);
         const filteredTitles = config.getTitles().filter(e => !user.nohitTitles?.includes(e[0]));
         let nohits = 0;
         let journeys = 0;
         let verified = 0;
+        let verifiedBoss = false;
         for (const id of user.OwnedNohits.values()){
             const journey = await this.lookupJourney(guildId, id);
             if (!this.resolveDifficulty(guildId, journey.Difficulty)){
@@ -585,6 +586,15 @@ class NohitService {
                 }
                 nohits++;
             }
+
+            if (globalBossCheck){
+                for (const nid of journey.NohitIDs.concat(journey.SpecialIDs)){
+                    const nohit = await this.lookup(guildId, nid)
+                    if (nohit.Boss === globalBossCheck && nohit.Verification === "Verified"){
+                        verifiedBoss = true;
+                    }
+                }
+            }
         }
 
         let titles = [];
@@ -592,7 +602,7 @@ class NohitService {
             if ((info.type === 'Nohit' && info.value <= nohits) ||
                 (info.type === 'Journey' && info.value <= journeys) ||
                 (info.type === 'Verified' && info.value <= verified) ||
-                (info.type === 'Boss' && info.value === bossCheck) ||
+                (info.type === 'Boss' && (info.value === bossCheck || verifiedBoss)) ||
                 (info.type === 'Role' && await DiscordService.checkRole(guildId, user.ID, info.value))){
                 titles.push(name);
             }
@@ -612,7 +622,7 @@ class NohitService {
     async addUserTitles(guildId, bossCheck){
         let added = 0;
         for (const user of this.userData.users.get(guildId).values()){
-            const titles = await this.awardTitles(guildId, user, bossCheck, true);
+            const titles = await this.awardTitles(guildId, user, undefined, true, bossCheck);
             if (titles){
                 added += titles.length;
             }
@@ -928,7 +938,7 @@ class NohitService {
         const result = [];
         for(const modifier of modifiers){
             if(!modifier || !modifier.isModifier){
-                result.push(false);
+                result.push(null);
             }
             else{
                 result.push(difficulty.toggleModifierRole(modifier.name));
