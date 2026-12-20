@@ -45,7 +45,7 @@ async function nohitsInProgressionOrder(guildId, difficulty, ids, titles){
         }
     }
     if (titles){
-        nohits.push({ Boss: "**__Pre-Hardmode__**", progressionOrder: 0 })
+        nohits.push({ Boss: "**__Pre-Hardmode__**", progressionOrder: -0.1 })
         nohits.push({ Boss: "**__Hardmode__**", progressionOrder: progressionOrder(difficulty, { Boss: "wallofflesh" }) + 0.1 })
         nohits.push({ Boss: "**__Post-Moon Lord__**", progressionOrder: progressionOrder(difficulty, { Boss: "moonlord" }) + 0.1 })
     }

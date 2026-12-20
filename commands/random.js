@@ -10,7 +10,7 @@ async function run(message, args, client, user){
 
     const alias = NohitService.nohitData.getBoss(message.guildId, parsed.Boss?.name);
     const bossName = parsed.Boss?.textName ?? NohitService.nohitData.getBoss(message.guildId, alias) ?? alias;
-    const verif = parseVerification(args[0]);
+    const verif = parseVerification(args[0] ?? parsed.Boss?.name); // Equivalent to args.shift() because I didn't think ahead well
     const filteredNohits = NohitService.nohitData.nohits.get(message.guildId).values().filter((e) => 
         e.UserComment != "Deleted" && e.UserID != 0 &&
         (bossName ? e.Boss === bossName : true) &&

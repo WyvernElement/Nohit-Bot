@@ -8,9 +8,16 @@ async function run(message, args, client, user){
         return message.reply("C'mon. Gimme a nohit, then let me know what you want to change the comment to. `!recomment 12504 this will change the comment` and all that.");
     }
 
+    const savedArgs = [...args];
+
     const { nohit, parsed } = await getNohitAndReply(message, user, args, true, true, false, true, undefined, "rcfn", "rcfsn");
     if (!parsed){
         return;
+    }
+
+    if (parsed.num){ // parseForKeywords might remove the wrong things
+        savedArgs.splice(savedArgs.indexOf(parsed.num), 1);
+        args = savedArgs;
     }
 
     const comment = args.join(" ");

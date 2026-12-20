@@ -8,9 +8,16 @@ async function run(message, args, client, user){
         return message.reply("Usage: `!journeycomment <id OR difficulty> <comment (optional)>`\nExample: `!journeycomment 232 super happy with how I did this time :)` or `!jc d Let it be known that I HATE destroyer.`");
     }
 
+    const savedArgs = [...args];
+
     const { journey, parsed } = await getJourneyAndReply(message, user, args, true, true);
     if (!parsed){
         return;
+    }
+
+    if (parsed.num){ // parseForKeywords might remove the wrong things
+        savedArgs.splice(savedArgs.indexOf(parsed.num), 1);
+        args = savedArgs;
     }
 
     const comment = args.join(" ");

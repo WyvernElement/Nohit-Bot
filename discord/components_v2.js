@@ -89,7 +89,7 @@ async function buildProfileComponents(guild, user, top, nohits, journeys){
     .addSectionComponents((section) => section
         .addTextDisplayComponents(
             (textDisplay) => textDisplay.setContent(`**__${displayName}'s Profile__** ${roles.join(" ")}`),
-            (textDisplay) => textDisplay.setContent(`${description.length > 0 ? description : "I don't think it's actually possible for this message to show up, so if you're seeing this, congratulations! You broke something!"}`)
+            (textDisplay) => textDisplay.setContent(`${description.length > 4 ? description : "I don't think it's actually possible for this message to show up, so if you're seeing this, congratulations! You broke something!"}`)
         )
         .setThumbnailAccessory((thumbnail) => thumbnail.setURL(profilePicture))
 	)
@@ -222,12 +222,14 @@ function getNohitStats(top, nohits){
 async function getJourneyStats(guild, user, journeys){
     const nrPercent = Math.ceil(100*(journeys.User.NR + 1) / journeys.length);
 
-    let value = `**__Completion:__**
-- **${journeys.User.N}** journey${journeys.User.N === 1 ? '' : 's'} completed${(journeys.User.S > 0) ? `
+    let value = '';
+    if (journeys.User.N + journeys.User.S > 0){
+        value += `**__Completion:__**${(journeys.User.N > 0) ? `
+- **${journeys.User.N}** journey${journeys.User.N === 1 ? '' : 's'} completed` : ""}${(journeys.User.S > 0) ? `
 - **${journeys.User.S}** miscellaneous journey${journeys.User.S === 1 ? '' : 's'} completed` : ""}
-- Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**
-
-**__Active Journeys:__**`;
+- Ranked **${journeys.User.NR + 1}${getSuffix(journeys.User.NR + 1)}** for journeys completed, in the top **${nrPercent}%**`
+    }
+    value += `\n\n**__Active Journeys:__**`;
     let submitted = [];
     let verified = [];
     for (const id of user.OwnedNohits.values()){

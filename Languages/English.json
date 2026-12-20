@@ -1,5 +1,6 @@
 {
     "v": "Here!\nhttps://docs.google.com/document/d/1wclpNP2bOqETwiKO-24YqX0MMFsPJfsFOUAlhQyWl2I/\n\nThis list is occasionally updated by the judging team; if your name isn't on here and it should be, check back soon!",
+    "doc": "Here: https://docs.google.com/document/d/1y8eSOFCE1Yikp9SlNkXrJUVH3FBPe4aEuxUKjUpwAFc/edit?usp=sharing",
     "sf": "This {0} is not currently accepting submissions.",
     "sfu": "You need to submit a video link as well!",
 
@@ -59,17 +60,34 @@
     "jfnull2": "I cannot find anything under those identifiers. Try something else, I guess.",
 
     "dqfnull": "Can't find any disqualified nohits matching that description.",
-    "dqfnull1": "No, sorry, I got nothing. That's kinda impressive, honestly.",
+    "dqfnull1": "No, sorry, I got nothing. That's a little impressive, honestly.",
     "dqfnull2": "No DQ'ed nohits for this boss? Hell yeah!\n...Sorry I can't show you anything, though.",
     "dqfnull3": "Not... seeing anything, sorry. Try a different difficulty? Might be close enough.",
 
     "rrfi": "Lovely thought, but no, you can't submit someone else's nohits for review. At least I'm going to assume you're doing it out of benevolence. If not... well, I'd have to kill you.",
     "rrrfi": "You can't do that. Stop trying.",
     "rrfn": "Are you asking for a review on a boss you haven't done yet?",
+    "rrfnd": "Really? Why would- yeah, that's not happening.",
+    "rrfw": "Please be patient. The judges will get to it. If it's really been a while, ask them about it.",
+    "rrfbs": "You can't request reviews for submissions under this boss. If it's pending, it's already in the queue, anyways.",
+    "rrfd": "Unfortunately, I can't submit your request, as that difficulty is not being judged.",
+
     "rrrfn": "Removing a request for a nohit that doesn't even exist. Amazing.",
     "rrrfnj": "Sorry, dear, that nohit doesn't seem to exist. Did you forget the user ID?",
+    "rrrfbs": "I'm guessing you made a typo, but this boss can't be !rr'ed anyways.",
+    "rrrfr": "Removing a request for a nohit that can't even be reviewed. How do you do it?",
+    "rrrfnull": "You never put that nohit up for review.",
+    "rrrs": "Your request for review has been removed.",
+
+    "crfb": "That boss does not exist lmao",
+    "crfd": "I can't seem to find that role. Maybe you typed it wrong?",
+    "crff": "Does that even exist, or did you type some nonsense like !cr d scal??",
+    "crfl": "Nice try, but you don't have that role. Better get to nohitting, buddy.",
+    "crfs": "Role granted! Now you can go flex your accomplishments, or whatever.",
+
     "rcfn": "You rewriting a comment from the future? Lemme know how that goes.",
     "rcfsn": "Points for being funny, but you're not allowed to change other people's comments.",
+
     "dqma": "You blacklisting preemptively? Fair enough, I guess. Though, I'd just redo the nohit.\nUh. If I wasn't a discord bot, that is.\n\nWhat if I want to be a REAL boy? Or girl? Or even some mysterious third option?",
     "dqmr": "Yeah, yeah, condition removed on the nohit you haven't even done,",
     "dqva": "Uh, bit odd to blacklist something that's not disqualified, but I'm not here to judge!",

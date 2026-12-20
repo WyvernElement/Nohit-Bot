@@ -21,19 +21,19 @@ async function run(message, args, client, user){
     
     const diff = NohitService.resolveDifficulty(message.guildId, nohit.Difficulty).base;
     if (NohitService.resolveBoss(message.guildId, diff, nohit.Boss).special){
-        return message.reply("I'm guessing you made a typo, but this boss can't be !rr'ed anyways.");
+        return message.reply(user.getResponse("rrrfbs"));
     }
 
     const config = await ModerationService.getConfig(message.guildId);
     const channelId = config.getReview(diff.bias)?.ID;
     if (!channelId){
-        return message.reply("Removing a request for a nohit that can't even be reviewed. How do you do it?");
+        return message.reply(user.getResponse("rrrfr"));
     }
     
     const messageId = (await NohitService.lookupReview(message.guildId, nohit.ID))?.ID;
     if (!messageId){
         if (!isJudge){
-            return message.reply("You never put that nohit up for review.");
+            return message.reply(user.getResponse("rrrfnull"));
         }
         else{
             return message.reply("Hm, seems like you put in the wrong identifiers... that nohit isn't up for review.");
@@ -42,7 +42,7 @@ async function run(message, args, client, user){
     DiscordService.deleteMessageInChannel(channelId, messageId);
     NohitService.removeReview(message.guildId, nohit.ID);
     
-    return message.reply(`Your request for review has been removed.`);
+    return message.reply(user.getResponse("rrrs"));
 
 }
 

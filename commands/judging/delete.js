@@ -11,6 +11,8 @@ async function run(message, args, client, user) {
         return message.reply("Usage: `!delete <id>` or `!delete <boss> <difficulty> <userid>`");
     }
 
+    const savedArgs = [...args];
+
     const { nohit, parsed } = await getNohitAndReply(message, user, args, true, true, true, false);
     if (!parsed){
         return;
@@ -24,6 +26,11 @@ async function run(message, args, client, user) {
     }
     
     try {
+        if (parsed.num){ // parseForKeywords might remove the wrong things
+            savedArgs.splice(savedArgs.indexOf(parsed.num), 1);
+            args = savedArgs;
+        }
+
         const member = await DiscordService.getMember(nohit.UserID);
         await member.send(`Your nohit **[${nohit.ID}]** - **${nohit.Boss}** on **${nohit.Difficulty}** mode was deleted by __${message.author.displayName}__.
 ${(args.length === 0)
