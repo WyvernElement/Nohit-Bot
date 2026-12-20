@@ -37,9 +37,16 @@ async function run(message, args, client, user){
     if(await ModerationService.revokeUserRole(message.guildId, userId, difficultyStandard)){
         const roles = await ModerationService.getAssignableRoles(message.guildId);
         const revoke = roles.get(difficultyStandard);
-        await DiscordService.removeRole(message.guildId, user.ID, revoke.display);
-        await DiscordService.removeRole(message.guildId, user.ID, revoke.base);
-        return message.reply("Role revoked!");
+        try {
+            let member = await DiscordService.getMember(userId);
+            await DiscordService.removeRole(message.guildId, member.ID, revoke.display);
+            await DiscordService.removeRole(message.guildId, member.ID, revoke.base);
+            return message.reply("Role revoked!");
+        }
+        catch (e) {
+            console.error(e);
+        }
+
     }
     return message.reply("Role not revoked. The user may not have that role, or it may not exist.");
 }

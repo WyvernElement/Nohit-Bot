@@ -37,8 +37,8 @@ async function run(message, args, client, user) {
 
     const existing = await moderation.getReview(message.guildId, parsed.bias);
     if (existing && parsed.reviewChannel){
-        DiscordService.deleteMessageInChannel(existing.ID, existing.Queue);
-        DiscordService.deleteMessageInChannel(existing.ID, existing.RR);
+        await DiscordService.deleteMessageInChannel(existing.ID, existing.Queue);
+        await DiscordService.deleteMessageInChannel(existing.ID, existing.RR);
     }
 
     const rrMsg = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId, parsed.bias), parsed.reviewChannel);

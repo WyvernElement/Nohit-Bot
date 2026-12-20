@@ -47,7 +47,7 @@ async function run(message, args, client, user) {
             }
         }
         if (parsed.verified){
-            NohitService.removeDQ(message.guildId, parsed.nohitId);
+            await NohitService.removeDQ(message.guildId, parsed.nohitId);
         }
         return message.reply(`Review on **${parsed.nohitId} - ${parsed.boss}** successfully undone!`);
     }
@@ -116,7 +116,13 @@ async function run(message, args, client, user) {
                 let msg = rolesGrantedList(rolesGiven);
                 message.reply(msg);
             }
-            await DiscordService.displayRole(message.guildId, user, parts[0],  await ModerationService.getAssignableRoles(message.guildId));
+            try {
+                let member = await DiscordService.getMember(journey.UserID);
+                await DiscordService.displayRole(message.guildId, member, parts[0], await ModerationService.getAssignableRoles(message.guildId));
+            }
+            catch (e){
+                console.error(e);
+            }
             await NohitService.removeCompletedJourney(message.guildId, journey.ID, diff.bias, false);
         }
 
@@ -128,7 +134,7 @@ async function run(message, args, client, user) {
             judge.Prev.unshift(parsed.ID);
             const next = await findNext(message.guildId, journey);
             judge.Next = next?.ID;
-            NohitService.userData.saveJudges(message.guildId);
+            await NohitService.userData.saveJudges(message.guildId);
 
             message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }

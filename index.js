@@ -31,28 +31,39 @@ client.on('clientReady', () => {
   });
 
   cron.schedule('0 0 * * *', async () => {
-    if (client.astraToggle){
-      const guild = await client.guilds.fetch('512925739012849676');
-      const astraRole = await guild.roles.fetch('606430144755924992');
-      const primary = Math.floor(Math.random()*(16777215 + 1));
-      const secondary = Math.random() < 0.5 ? null : Math.floor(Math.random()*(16777215 + 1));
-      const tertiary = Math.random() < 0.9 ? null : 0;// This is quite literally just a flag, it cannot be changed, so no need to randomize it
-      if (guild.features.includes('ENHANCED_ROLE_COLORS')){
-        astraRole.setColors({ primaryColor: primary, secondaryColor: secondary, tertiaryColor: tertiary });
+    try {
+      if (client.astraToggle) {
+        const guild = await client.guilds.fetch('512925739012849676');
+        const astraRole = await guild.roles.fetch('606430144755924992');
+        const primary = Math.floor(Math.random() * (16777215 + 1));
+        const secondary = Math.random() < 0.5 ? null : Math.floor(Math.random() * (16777215 + 1));
+        const tertiary = Math.random() < 0.9 ? null : 0;// This is quite literally just a flag, it cannot be changed, so no need to randomize it
+        if (guild.features.includes('ENHANCED_ROLE_COLORS')) {
+          await astraRole.setColors({primaryColor: primary, secondaryColor: secondary, tertiaryColor: tertiary});
+        } else {
+          await astraRole.setColors({primaryColor: primary});
+        }
       }
-      else{
-        astraRole.setColors({ primaryColor: primary});
-      }
+    }
+    catch (e){
+      console.log(e);
     }
   })
 
   cron.schedule('0 1 * * 0', async () => {
     const configs = await ModerationService.getConfigs();
     for (const [guild, config] of configs){
-      const dir = './Data/' + guild;
-      await zip.zip(dir + '/Backup', dir + '/Backup.zip');
-      await DiscordService.sendFileInChannel(config.databaseBackupChannel, [{ attachment: dir + '/Backup.zip', name: 'Backup.zip'}]);
-      fs.unlinkSync(dir + '/Backup.zip');
+      try {
+        const dir = './Data/' + guild;
+        await zip.zip(dir + '/Backup', dir + '/Backup.zip');
+        await DiscordService.sendFileInChannel(config.databaseBackupChannel, [{
+          attachment: dir + '/Backup.zip',
+          name: 'Backup.zip'
+        }]);
+        fs.unlinkSync(dir + '/Backup.zip');
+      }catch(e){
+        console.log(e);
+      }
     }
   })
 });
@@ -100,7 +111,7 @@ addJudgeAlias("modifyboss", ["mb"]);
 addJudgeAlias("removealias", ["ra"]);
 addJudgeAlias("addtitle", ["at"]);
 addJudgeAlias("removetitle", ["rt"]);
-addJudgeAlias("allowmodifiers", ["am"]);
+addJudgeAlias("allowmodifier", ["am"]);
 addJudgeAlias("togglemodifier", ["tmod"]);
 addJudgeAlias("togglesubmissions", ["toggle", "ts"]);
 addJudgeAlias("grantrole", ["gr"]);

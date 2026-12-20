@@ -23,21 +23,30 @@ async function run(message, args, client, user) {
         return message.reply("Stop, stop! It's already dead!");
     }
     
-    const member = await DiscordService.getMember(nohit.UserID);
-    await member.send(`Your nohit **[${nohit.ID}]** - **${nohit.Boss}** on **${nohit.Difficulty}** mode was deleted by __${message.author.displayName}__.
+    try {
+        const member = await DiscordService.getMember(nohit.UserID);
+        await member.send(`Your nohit **[${nohit.ID}]** - **${nohit.Boss}** on **${nohit.Difficulty}** mode was deleted by __${message.author.displayName}__.
 ${(args.length === 0)
-        ? ""
-        : `Reason: "${args.join(" ")}"`
-    }`);
-
+            ? ""
+            : `Reason: "${args.join(" ")}"`
+        }`);
+    }
+    catch (e) {
+        console.error(e);
+    }
     const config = await ModerationService.getConfig(message.guildId);
     const channelId = config.getReview(NohitService.resolveDifficulty(message.guildId, nohit.Difficulty).base.bias)?.ID;
     const messageId = (await NohitService.lookupReview(message.guildId, nohit.ID))?.ID; // need to find a better place for this, but it's fine, it's only here and in !rrr
     if (channelId && messageId){
-        DiscordService.deleteMessageInChannel(channelId, messageId);
+        try {
+            await DiscordService.deleteMessageInChannel(channelId, messageId);
+        }
+        catch(e){
+            console.error(e);
+        }
     }
 
-    NohitService.deleteNohit(message.guildId, nohit);
+    await NohitService.deleteNohit(message.guildId, nohit);
 
     return message.reply(`Nohit **[${nohit.ID}]** deleted, I hope that was necessary.`);
 }

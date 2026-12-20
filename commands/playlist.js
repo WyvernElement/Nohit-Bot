@@ -1,4 +1,5 @@
 const {getJourneyAndReply} = require("../discord/argument_util");
+const NohitService = require("../service/NohitService");
 
 const Description = "Allows you to set a playlist for a given journey.";
 
@@ -13,7 +14,7 @@ async function run(message, args, client, user){
     }
     for (const link of acceptedLinks){
         if (args[0].startsWith(link)){
-            journey.setPlaylist(args[0]);
+            await NohitService.setPlaylist(message.guildId, journey, args[0]);
             return message.reply("Playlist set!");
         }
     }

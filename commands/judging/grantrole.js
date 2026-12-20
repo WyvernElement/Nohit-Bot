@@ -36,7 +36,13 @@ async function run(message, args, client, user){
 
     if(await ModerationService.grantUserRole(message.guildId, userId, difficultyStandard)){
         const roles = await ModerationService.getAssignableRoles(message.guildId);
-        await DiscordService.displayRole(message.guildId, user, difficultyStandard, roles);
+        try {
+            let member = await DiscordService.getMember(userId);
+            await DiscordService.displayRole(message.guildId, member, difficultyStandard, roles);
+        }
+        catch(e){
+            console.log(e);
+        }
         return message.reply("Role granted!");
     }
     return message.reply("Role not granted. The user may already have that role, or it may not exist.");

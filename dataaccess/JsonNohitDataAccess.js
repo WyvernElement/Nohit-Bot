@@ -28,6 +28,7 @@ class JsonNohitDataAccess {
         this.completeJsonPath = completeJsonPath;
         this.dqsJsonPath = dqsJsonPath;
         this.totalNohits = new Map();
+        this.totalJourneys = new Map();
         this.nohits = this.importNohits();
         this.journeys = this.importJourneys();
         this.difficulties = this.importDifficulties();
@@ -122,6 +123,7 @@ class JsonNohitDataAccess {
             }
             else{
                 nohitsMap.set(id, new Map());
+                this.totalNohits.set(id, 0);
             }
         }
         return nohitsMap;
@@ -140,9 +142,11 @@ class JsonNohitDataAccess {
                     journeyMap.set(item.ID, journey);
                 }
                 journeysMap.set(id, journeyMap);
+                this.totalJourneys.set(id, journeysMap.size);
             }
             else{
                 journeysMap.set(id, new Map());
+                this.totalJourneys.set(id, 0);
             }
         }
         return journeysMap;
@@ -274,6 +278,12 @@ class JsonNohitDataAccess {
     async generateID(guildId){
         const id = this.totalNohits.get(guildId) + 1;
         this.totalNohits.set(guildId, id);
+        return id;
+    }
+
+    async generateJourneyID(guildId){
+        const id = this.totalJourneys.get(guildId) +1;
+        this.totalJourneys.set(guildId, id);
         return id;
     }
 
@@ -445,10 +455,6 @@ class JsonNohitDataAccess {
         const journey = await this.fixJourney(guildId, numericId);
         await this.saveJourneys(guildId);
         return journey;
-    }
-
-    async totalJourneys(guildId){
-        return this.journeys.get(guildId).size;
     }
 
     async updateJourney(guildId, newJourney){
