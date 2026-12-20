@@ -219,7 +219,7 @@ class NohitService {
             journey = new Journey((await this.nohitData.generateJourneyID(guildId)), userId, resolved.standard);
         }
         journey.addNohit(id, resolvedBoss.special);
-        user.addJourney(journey.Difficulty, journey.ID);
+        user.addJourney(resolved.standard, journey.ID);
         await this.nohitData.updateJourneySave(guildId, journey);
         await this.userData.updateUser(guildId, userId, user);
         return newNohit;
@@ -350,7 +350,7 @@ class NohitService {
                     map.push(false);
                     continue;
                 }
-                if (filterMisc || !filterDQs){
+                if (filterMisc || !filterDQs || (bias && obj.Bias != bias)){
                     map.push(false);
                     continue;
                 }
@@ -551,7 +551,7 @@ class NohitService {
         }
         Stats.P *= 10000/Stats.T;
 
-        const Top = [...Users.entries()].sort((a, b) => (b[1].N + b[1].S) - (a[1].N + a[1].S));
+        const Top = [...Users.entries()].sort((a, b) => b[1].N - a[1].N);
 
         return { Stats, Diffs, Top }
     }
@@ -699,7 +699,7 @@ class NohitService {
             modifiers.some(modifier => modifier.name === name)
         );
         const standard = [...orderedModifiers, base.name].join("-");
-        const emojis = [...orderedModifiers.map(e => this.findDifficulty(guildId, e)?.emoji ?? ":sparkles:"), base.emoji ?? ":sparkles:"];
+        const emojis = [...orderedModifiers.map(e => this.findDifficulty(guildId, e)?.emoji ?? ""), base.emoji ?? ""];
         return { base, standard, emojis };
     }
 

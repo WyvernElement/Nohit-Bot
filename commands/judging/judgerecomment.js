@@ -8,8 +8,15 @@ async function run(message, args, client, user) {
     if (args.length === 0){
         return message.reply("Usage: `!judgerecomment <id> <comment>` or `!jr <boss> <difficulty> <userid> <comment>`.\nExample: `!judgerecomment 11578 *sorry, you were 5 seconds under mnl.` or `!jr d ks 1233943368426328094 actually this isn't bad i take it back`");
     }
+    
+    const savedArgs = [...args];
 
     const parsed = parseForKeywords(message.guildId, args);
+    
+    if (parsed.num){ // parseForKeywords might remove the wrong things
+        savedArgs.splice(savedArgs.indexOf(parsed.num), 1);
+        args = savedArgs;
+    }
     const comment = args.join(" ").slice(0, 1024);
     let recommentResult;
     if (parsed.num){

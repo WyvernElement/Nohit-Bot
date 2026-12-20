@@ -17,7 +17,7 @@ function parseCreateDifficultyArgs(guild, args) {
 
 async function run(message, args, client, user) {
     if (args.length === 0){
-        return message.reply("Usage: `!toggle <difficulties>`.\nExample: `!toggle Death` or `!ts ceg smg lmg`");
+        return message.reply("Usage: `!toggle <difficulties>` or `!toggle all`.\nExample: `!toggle Death` or `!ts ceg smg lmg`");
     }
     if(args.length === 1) {
         if(args[0] === "all"){

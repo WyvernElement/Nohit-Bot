@@ -6,7 +6,7 @@ const Description = "Shows all journeys currently ready to be judged.";
 
 async function run(message, args, client, user){
     const config = await ModerationService.getConfig(message.guildId);
-    const bias = config.reviewChannels.keys().find(e => e.includes(args[0]));
+    const bias = config.reviewChannels.keys().find(e => e.includes(args[0]?.toLowerCase()));
 
     let response = `**__Finished nohit journeys that currently need judging__**`
 

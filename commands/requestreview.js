@@ -19,10 +19,10 @@ async function run(message, args, client, user){
 
 
     if (nohit.UserComment === "Deleted" && nohit.UserID === 0){
-        return message.reply("Really? Why would- yeah, that's not happening.");
+        return message.reply(user.getResponse("rrfnd"));
     }
     if (await NohitService.lookupReview(message.guildId, nohit.ID)){
-        return message.reply("Please be patient. The judges will get to it. If it's really been a while, ask them about it.");
+        return message.reply(user.getResponse("rrfw"));
     }
 
     let j = undefined;
@@ -40,13 +40,13 @@ async function run(message, args, client, user){
 
     const diff = NohitService.resolveDifficulty(message.guildId, nohit.Difficulty);
     if (NohitService.resolveBoss(message.guildId, diff.base, nohit.Boss).special){
-        return message.reply("You can't request reviews for submissions under this boss. If it's pending, it's already in the queue, anyways.");
+        return message.reply(user.getResponse("rrfbs"));
     }
 
     const config = await ModerationService.getConfig(message.guildId);
     const channelId = config.getReview(diff.base.bias).ID;
     if (!channelId){
-        return message.reply("Unfortunately, I can't submit your request, as that difficulty is not being judged.");
+        return message.reply(user.getResponse("rrfd"));
     }
 
     const msg = `**[!]** <@${message.author.id}> has requested a ${(nohit.Verification != "Pending") ? "re-" : ""}review for their ${nohit.Boss} nohit on ${diff.standard}! ${(j)

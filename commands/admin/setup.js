@@ -1,7 +1,7 @@
 const SetupService = require("../../service/SetupService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
-const Description = "Do not use this";
+const Description = "Use a single time to reformat a Nohit Bot v2 folder into a Nohit Bot v3 folder. Can and should only be used once.";
 
 async function run(message, args, client, user) {
     if (args[0] == "import") {
@@ -17,6 +17,7 @@ async function run(message, args, client, user) {
         const rolesAdded = await SetupService.run(message.guildId);
         await ModerationService.markSetupImported(message.guildId);
         return message.reply(`Nohit names updated;
+Boss names updated;
 Disqualified nohits archived;
 Journey rework built;
 User journeys connected;

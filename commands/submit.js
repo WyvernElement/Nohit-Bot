@@ -129,8 +129,8 @@ async function run(message, args, client, user) {
 
         await DiscordService.sendMessageInChannel(msg, config.submissionLogChannel);
 
-        if (specialBoss || remain === 0){
-            await NohitService.addCompletedJourney(message.guildId, specialBoss ? nohit.ID : journey.ID, difficulty.bias, specialBoss);
+        if (config.journeyLogChannel && (specialBoss || remain === 0)){
+            NohitService.addCompletedJourney(message.guildId, specialBoss ? nohit.ID : journey.ID, difficulty.bias, specialBoss);
 
             const judges = Array.from(NohitService.userData.judges.get(message.guildId).values());
             const randJudge = judges[Math.floor(Math.random() * judges.length)];

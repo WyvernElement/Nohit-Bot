@@ -7,12 +7,12 @@ const Description = "Allows you to remove and blacklist your nohits from being a
 
 async function run(message, args, client, user){
     if (args.length === 0){
-        return message.reply("Usage: `!dqblacklist <id>` or `!dqb <boss> <difficulty>` or `!dqb optout` to remove and blacklist ALL of your DQs.\nExample: `!dqb 12504` or `!dqblacklist d ks`");
+        return message.reply("Usage: `!dqblacklist <id>` or `!dqb <boss> <difficulty>` to remove and blacklist specific DQs, or `!dqb optout` to remove and blacklist ALL of your DQs.\nExample: `!dqb 12504` or `!dqblacklist d ks`");
     }
 
     if (args[0].toLowerCase() === 'optout' || args[0].toLowerCase() === 'optin'){
         return message.reply(
-            user.getResponse(await NohitService.archiveOptOut(message.guildId, user)
+            user.getResponse((await NohitService.archiveOptOut(message.guildId, user))
             ? "dqoo"
             : "dqoi"));
     }

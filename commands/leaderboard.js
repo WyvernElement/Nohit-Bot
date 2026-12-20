@@ -12,7 +12,7 @@ async function run(message, args, client, user){
         swap = true;
     }
 
-    const page = swap ? undefined : Number(args[0]);
+    const page = swap ? undefined : Math.max(1, Number(args[0]));
 
     const replyPayload = await buildBoardEmbed(Top.Total, Top.Verified, page, swap ? id : message.author.id);
     return message.reply({embeds: [replyPayload]});

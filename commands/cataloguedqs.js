@@ -11,13 +11,13 @@ async function run(message, args, client, user){
             return message.reply(dq + ":cat:" + dq);
         }
         return message.reply(
-            "Usage: `!cataloguedqs <difficulty> <boss> <count (optional)>` — one word per field, no spaces.\nExample: `!cataloguedqs death KingSlime 10`"
+            "Usage: `!cataloguedqs <difficulty (optional)> <boss (optional)> <count (optional)>` — one word per field, no spaces. Provide at least one argument.\nExample: `!cataloguedqs death KingSlime 10`"
         );
     }
 
     const parsed = parseForKeywords(message.guildId, args);
 
-    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 1) ? 1 : parsed.num ?? 5;
+    parsed.num = (parsed.num > 25) ? 25 : (parsed.num < 3) ? 3 : parsed.num ?? 5;
     const catalogueData = await NohitService.catalogueDQs(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num);
 
     if(!catalogueData || catalogueData.length === 0){

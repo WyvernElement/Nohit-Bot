@@ -162,7 +162,10 @@ client.on(Events.MessageCreate, async (message) => {
     const maps = NohitService.userData.users.values();
     const userInstances = [];
     for (const map of maps){
-      userInstances.push(map.get(message.author.id));
+      const guildUser = map.get(message.author.id);
+      if (guildUser){
+        userInstances.push(guildUser);
+      }
     }
     if (message.channel.type === ChannelType.DM){
       const newId = userInstances[0]?.recentGuildId;
