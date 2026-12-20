@@ -35,6 +35,9 @@ Example: \`!addtitle Aspirant 0xD3D3D3 n=1\``);
     const config = await ModerationService.getConfig(message.guildId);
     config.addTitle(parsed.title, parsed.color, parsed.condition);
     await ModerationService.configData.saveConfig();
+    if (parsed.condition.type === 'Role'){
+        message.reply('This make take a long time, sit tight!');
+    }
     const added = await NohitService.addUserTitles(message.guildId, parsed.condition.type === 'Boss' ? parsed.condition.value : undefined);
     return message.reply(`Profile title ${parsed.title} added, automatically awarded to ${added} users!`)
 }

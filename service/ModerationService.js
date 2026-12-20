@@ -53,17 +53,17 @@ class ModerationService{
     }
 
     async manageCommands(message, client, command, folder){
-        const config = await this.getConfig(message.guildId);
         if (!command){
             return false;
         }
-
+        
         const special = folder === "admin/" || folder === "judging/"
         if ((message.channel.type === ChannelType.DM && special)){
             message.reply("This command cannot be used in DMs.");
             return false;
         }
-
+        
+        const config = await this.getConfig(message.guildId);
         if (!config){
             if (folder === "admin/"){
                 return true;
@@ -128,6 +128,11 @@ class ModerationService{
         return config.getReview(bias);
     }
 
+    async getReviewExact(guildId, bias){
+        const config = await this.getConfig(guildId);
+        return config.getReviewExact(bias);
+    }
+
     async getConfigs(){
         return await this.configData.getConfigs();
     }
@@ -135,6 +140,12 @@ class ModerationService{
     async addReviewChannel(guildId, bias, reviewChannel, queueMessageId, rrMessageId){
         const config = await this.getConfig(guildId);
         config.addReviewChannel(bias, reviewChannel, queueMessageId, rrMessageId);
+        await this.configData.setConfig(guildId, config);
+    }
+
+    async removeReviewChannel(guildId, bias){
+        const config = await this.getConfig(guildId);
+        config.removeReviewChannel(bias);
         await this.configData.setConfig(guildId, config);
     }
 

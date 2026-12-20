@@ -15,8 +15,9 @@ async function run(message, args, client, user){
 
 
     let search;
+    let difficulty;
     if(args.length > 1){
-        let difficulty = NohitService.findDifficulty(message.guildId, args[0], false);
+        difficulty = NohitService.findDifficulty(message.guildId, args[0], false);
         if (!difficulty){
             difficulty = NohitService.findDifficulty(message.guildId, args[1], false);
             if (!difficulty){
@@ -39,13 +40,12 @@ async function run(message, args, client, user){
         }
     }
 
-
     const unlocked = await ModerationService.checkUserRole(message.guildId, message.author.id, search);
     if(!unlocked){
         if (search.includes(' ')){
             search = search.slice(search.indexOf(' ') + 1);
             if (!(await ModerationService.checkUserRole(message.guildId, message.author.id, search))){
-                return message.reply(user.getResponse("crff"));
+                return message.reply(user.getResponse("crfl"));
             }
         }
         else{

@@ -2,32 +2,59 @@ const NohitService = require("../../service/NohitService.js");
 
 const Description = "Moves all the information associated with one user to a different user.";
 
-function parseArgs(args, guild){
-    const oldId = args[0]?.replace(/<@|>/g, "");
-    if (!Number.isFinite(Number(oldId))){
+async function parseUser(value, client) {
+    if (!value) {
         return undefined;
     }
-    const user = NohitService.userData.getUser(guild, oldId);
-    const id = args[1]?.replace(/<@|>/g, "");
-    const newUser = NohitService.userData.getUser(guild, id);
-    if (user && Number.isFinite(Number(id))){
-        return { ID: id, OldID: oldId, User: user, newUser: newUser };
+    const mention = String(value).match(/^<@(\d+)>$/);
+    if (mention) {
+        return mention[1];
     }
-    return undefined
+    if (/^\d+$/.test(value)) {
+        if (await client.users.fetch(value).catch(() => false)){
+            return value;
+        }
+    }
+    return undefined;
+}
+
+async function parseArgs(args, guild, client){
+    const oldId = await parseUser(args[0], client);
+    const newId = await parseUser(args[1], client);
+    if (!oldId || !newId){
+        return { id: true };
+    }
+    if (!NohitService.userData.checkUser(guild, oldId)){
+        return { missing: true };
+    }
+
+    const user = NohitService.userData.getUser(guild, oldId);
+    const newUser = NohitService.userData.getUser(guild, newId);
+
+    return { ID: newId, OldID: oldId, User: user, newUser: newUser };
 }
 
 async function run(message, args, client, user){
-    const parse = parseArgs(args, message.guildId);
-    if (!parse){
+    if (args.length < 2){
         return message.reply("Usage: `!port <original user id> <new user id>`\nExample: `!port 1234567890 0987654321`");
+    }
+    const parse = await parseArgs(args, message.guildId, client);
+    if (parse.id){
+        return message.reply("One or both of those IDs are invalid.");
+    }
+    if (parse.missing){
+        return message.reply("The user you're trying to port from doesn't even have an account here lol");
     }
     if (parse.newUser.OwnedNohits.size > 0){
         return message.reply("Information can only be ported to an empty account.");
     }
 
-    await NohitService.portUserData(message.guildId, parse.User, parse.ID);
+    const result = await NohitService.portUserData(message.guildId, parse.User, parse.ID);
+    if (!result){
+        return message.reply("Original account has no nohits!");
+    }
 
-    return message.reply(`Successfully transferred all information related to <@${parse.OldID}> to <@${parse.ID}>.`);
+    return message.reply(`**Successfully transferred all information related to <@${parse.OldID}> to <@${parse.ID}>.\nUpdated ${result.nohits} nohits across ${result.journeys} journeys.**`);
 }
 
 module.exports = {

@@ -13,6 +13,7 @@ function parseCopyDifficultyArgs(args) {
 }
 
 async function run(message, args, client, user) {
+    console.log(args);
     const parsed = parseCopyDifficultyArgs(args);
     if (!parsed) {
         return message.reply(
@@ -40,7 +41,7 @@ async function run(message, args, client, user) {
     }
 
     return message.reply(
-        `Modified difficulty **${result.name}** (\`${result.abbreviation}\` and ${result.emoji}).`
+        `**Modified difficulty \`${result.name}\` (\`${result.abbreviation}\` and \`${result.emoji}\`)**.`
     );
 }
 

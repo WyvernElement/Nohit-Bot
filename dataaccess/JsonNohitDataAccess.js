@@ -333,6 +333,10 @@ class JsonNohitDataAccess {
         await this.saveNohits(guildId);
     }
 
+    async setNohit(guildId, nohit){
+        this.nohits.get(guildId).set(nohit.ID, nohit);
+    }
+
     async archiveDQ(guildId, nohit){
         this.dqs.get(guildId).push(structuredClone(nohit));
         await this.saveDQs(guildId);

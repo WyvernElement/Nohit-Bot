@@ -3,7 +3,7 @@ const NohitService = require("../../service/NohitService.js");
 const Description = "Adds a boss to an existing difficulty.";
 
 function parseAddBossArgs(args) {
-    if (args.length < 2) {
+    if (args.length < 3) {
         return undefined;
     }
     
@@ -26,7 +26,7 @@ async function run(message, args, client, user) {
     const parsed = parseAddBossArgs(args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!addboss <difficulty> <boss identifier (optional)> <progression order> <boss name>`\nExample: `!addboss Death KingSlime 1000 King Slime`"
+            "Usage: `!addboss <difficulty> <boss identifier (optional)> <progression order> <boss name>`\nIf no identifier is supplied, a space-less lowercase version of the name will be used instead, e.g. King Slime -> kingslime\nExample: `!addboss Death KingSlime 1000 King Slime`"
         );
     }
 
@@ -34,7 +34,7 @@ async function run(message, args, client, user) {
 
     if (result === undefined) {
         return message.reply(
-            "Could not add that boss — use a base difficulty name or abbreviation (not a modifier)."
+            "Could not add that boss — use a base difficulty name or abbreviation (not a modifier), and make sure your order value is a number."
         );
     }
     if (result.duplicate) {
@@ -44,7 +44,7 @@ async function run(message, args, client, user) {
     }
 
     return message.reply(
-        `Added **${parsed.boss}** to **${result.name}** (${result.bosses.length} boss${result.bosses.length === 1 ? "" : "es"} total).`
+        `**Added \`${parsed.boss}\` to \`${result.name}\` (${result.bosses.length} boss${result.bosses.length === 1 ? "" : "es"} total)**.`
     );
 }
 

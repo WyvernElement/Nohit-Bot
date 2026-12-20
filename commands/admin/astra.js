@@ -1,9 +1,7 @@
-const NohitService = require("../../service/NohitService.js");
-
 const Description = "Wouldn't you like to know, pretty boy?";
 
 async function run(message, args, client, user){
-    client.astraToggle = !client.astraToggle;
+    client.astraToggle = !(client.astraToggle ?? true);
     return message.reply(`:cat: Role color changing ${client.astraToggle ? "un" : ""}paused! :3`);
 }
 

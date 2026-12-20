@@ -43,6 +43,13 @@ class ServerConfig{
         }
         return undefined;
     }
+    getReviewExact(key){
+        return this.reviewChannels.get(key);
+    }
+
+    parseReview(key){
+        return this.reviewChannels.keys().find(e => e.includes(key));
+    }
 
     getReviews(){
         return Array.from(this.reviewChannels.values());
@@ -59,6 +66,10 @@ class ServerConfig{
         this.reviewChannels.set(bias, { ID: id, Queue: qid, RR: rrid });
     }
 
+    removeReviewChannel(bias){
+        this.reviewChannels.delete(bias);
+    }
+
     toggleSubmissions(){
         this.submissionsAllowed = !this.submissionsAllowed;
     }
@@ -68,7 +79,7 @@ class ServerConfig{
     }
 
     lockCommands(bool){
-        this.commandLock = bool ?? !this.commandLock; 
+        this.commandLock = Boolean(bool) ?? !this.commandLock; 
     }
 
     addTitle(name, color, condition){

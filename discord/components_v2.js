@@ -32,14 +32,16 @@ async function buildCustomizationModal(interaction, user, id){
     const modal = new ModalBuilder()
     .setCustomId(id)
     .setTitle('Customize your profile!')
-    .addLabelComponents((label) => label
+    if (titleOptions.length > 0){
+    modal.addLabelComponents((label) => label
         .setLabel('Select a Profile Title:')
         .setStringSelectMenuComponent(new StringSelectMenuBuilder()
 		    .setCustomId('title')
 		    .setPlaceholder(`No title selected! Somehow!`)
 		    .addOptions(...titleOptions.slice(0,25)) // cap of 25 per dropdown
         ))
-    .addLabelComponents((label) => label
+    }
+    modal.addLabelComponents((label) => label
         .setLabel('Set a Status:')
         .setTextInputComponent(new TextInputBuilder()
             .setCustomId('status')

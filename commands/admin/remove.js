@@ -14,14 +14,18 @@ function parseRemoveArgs(guild, args) {
 
 async function run(message, args, client, user) {
     if (args.length === 0) {
-        return message.reply("Usage: `!remove <difficulty> <optional boss>` — one word per field, no spaces. If a boss name is included, only the boss will be removed. If excluded, the difficulty itself will be removed.\nExample: `!remove Vanilla` or `!remove death br`");
+        return message.reply(
+            "Usage: `!remove <difficulty> <optional boss>` — one word per field, no spaces. If a boss name is included, only the boss will be removed. If excluded, the difficulty itself will be removed.\nExample: `!remove Vanilla` or `!remove death br`"
+        );
     }
+
     const parsed = parseRemoveArgs(message.guildId, args);
-    if (!parsed.difficulty) {
-        return message.reply("Difficulty not recognized.");
-    }
+
     if (parsed.bossIssue) {
         return message.reply("Boss not recognized.");
+    }
+    if (!parsed.difficulty) {
+        return message.reply("Difficulty not recognized.");
     }
 
     if (parsed.boss){

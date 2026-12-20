@@ -20,7 +20,7 @@ function parseCreateDifficultyArgs(args) {
     const isModifier = parseBoolean(args[2]);
     const bias = args[3]?.toLowerCase();
     const emoji = args[4]?.replace("|", "");
-    if (isModifier === undefined || !name || !abbreviation || !emoji) {
+    if (isModifier === undefined || !name || !abbreviation || !bias || !emoji) {
         return undefined;
     }
     return { name, abbreviation, isModifier, bias, emoji };
@@ -30,12 +30,12 @@ async function run(message, args, client, user) {
     const parsed = parseCreateDifficultyArgs(args);
     if (!parsed) {
         return message.reply(
-            "Usage: `!createdifficulty <name> <abbreviation> <isModifier> <bias> <emoji>` — one word per field, no spaces.\nIf using an emoji from another server, make sure to use the format <:name|:id>. If you do not use the | to separate the name from the :, it will fail to conserve the id when sending.\nExample: `!createdifficulty Death D false Calamity :death:` or `!createdifficulty Shroomed S true :shroomed:`"
+            "Usage: `!createdifficulty <name> <abbreviation> <isModifier> <bias> <emoji>` — one word per field, no spaces.\nIf using an emoji from another server, make sure to use the format <:name|:id>. If you do not use the | to separate the name from the :, it will fail to conserve the id when sending.\nExample: `!createdifficulty Death D false Calamity :death:` or `!createdifficulty Shroomed S true cal :shroomed:`"
         );
     }
 
     const config = await ModerationService.getConfig(message.guildId);
-    const parsedBias = config.reviewChannels.keys().find(e => e.includes(parsed.bias));
+    const parsedBias = config.parseReview(parsed.bias);
     if (!parsedBias) {
         return message.reply(`The bias **${parsed.bias}** is incomprehensible.`);
     }
@@ -61,7 +61,7 @@ async function run(message, args, client, user) {
 
     const kind = result.isModifier ? "modifier" : "base difficulty";
     return message.reply(
-        `Created ${kind} **${result.name}** (\`${result.abbreviation}\`).`
+        `**Created ${kind} \`${result.name}\` (\`${result.abbreviation}\`).**`
     );
 }
 

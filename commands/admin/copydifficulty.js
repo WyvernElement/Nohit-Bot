@@ -27,9 +27,12 @@ async function run(message, args, client, user) {
     if (!source) {
         return message.reply(`No difficulty matching **${parsed.source}** was found.`);
     }
+    if (source.isModifier){
+        return message.reply("The main purpose of this role is to copy all the bosses and allowed modifiers over, you know. It's for base difficulties only, not modifiers.");
+    }
 
     const config = await ModerationService.getConfig(message.guildId)
-    const parsedBias = config.reviewChannels.keys().find(e => e.includes(parsed.bias))
+    const parsedBias = config.parseReview(parsed.bias);
     if (!parsedBias) {
         return message.reply(`The bias **${parsed.bias}** is incomprehensible.`);
     }
@@ -52,12 +55,9 @@ async function run(message, args, client, user) {
     if (result.conflict === "abbreviation") {
         return message.reply(`The abbreviation **${parsed.abbreviation}** is already in use.`);
     }
-    if (result.conflict === "bias") {
-        return message.reply(`The bias **${parsed.bias}** is incomprehensible.`);
-    }
 
     return message.reply(
-        `Created base difficulty **${result.name}** (\`${result.abbreviation}\`) copied from **${source.name}**.`
+        `**Created base difficulty \`${result.name}\` (\`${result.abbreviation}\`) copied from \`${source.name}\`**.`
     );
 }
 

@@ -4,7 +4,7 @@ const NohitService = require("../../service/NohitService.js");
 
 const Description = "Set the channels for each function of the bot.";
 
-function parseChannel(value) {
+async function parseChannel(value, client) {
     if (!value) {
         return undefined;
     }
@@ -13,18 +13,20 @@ function parseChannel(value) {
         return mention[1];
     }
     if (/^\d+$/.test(value)) {
-        return value;
+        if (await client.channels.cache.has(value)){
+            return value;
+        }
     }
     return undefined;
 }
 
-function parseConfigArgs(args) {
-    const submissionChannel = parseChannel(args[0]);
-    const submissionLogChannel = parseChannel(args[1]);
-    const journeyLogChannel = parseChannel(args[2]);
-    const botCommandChannel = parseChannel(args[3])
-    const nohitQueueChannel = parseChannel(args[4]);
-    const databaseBackupChannel = parseChannel(args[5]);
+async function parseConfigArgs(args, client) {
+    const submissionChannel = await parseChannel(args[0], client);
+    const submissionLogChannel = await parseChannel(args[1], client);
+    const journeyLogChannel = await parseChannel(args[2], client);
+    const botCommandChannel = await parseChannel(args[3], client);
+    const nohitQueueChannel = await parseChannel(args[4], client);
+    const databaseBackupChannel = await parseChannel(args[5], client);
     if (!submissionChannel || !submissionLogChannel || !journeyLogChannel || !botCommandChannel || !nohitQueueChannel || !databaseBackupChannel) {
         return undefined;
     }
@@ -42,11 +44,14 @@ async function deleteQueueMessage(channelId, messageId) {
 }
 
 async function run(message, args, client, user) {
-    const parsed = parseConfigArgs(args);
-    if (!parsed) {
+    if (args.length === 0){
         return message.reply(
             "Usage: `!config <submissionChannel> <submissionLogChannel> <journeyLogChannel> <botCommandsChannel> <nohitQueueChannel> <databaseBackupChannel>`\nExample: `!config #submissions #submission-log #journey-log #nohit-queue #database-backups`"
         );
+    }
+    const parsed = await parseConfigArgs(args, client);
+    if (!parsed) {
+        return message.reply("One or more of the channels you provided do not exist.");
     }
 
     const existing = await moderation.getConfig(message.guildId);
@@ -56,27 +61,33 @@ async function run(message, args, client, user) {
         await deleteQueueMessage(existing.nohitQueueChannel, existing.rrQueueMessage);
     }
 
-    const aliases = await DiscordService.sendMessageInChannel(await NohitService.getAliasesComment(message.guildId), parsed.botCommandChannel);
-    aliases.pin("Active judges and aliases message");
-    const queue = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId), parsed.nohitQueueChannel);
-    queue.pin("Global journey queue message");
-    const rr = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId), parsed.nohitQueueChannel);
-    rr.pin("Global requested review queue message");
+    try {
+        const aliases = await DiscordService.sendMessageInChannel(await NohitService.getAliasesComment(message.guildId), parsed.botCommandChannel);
+        aliases.pin("Active judges and aliases message");
+        const queue = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId), parsed.nohitQueueChannel);
+        queue.pin("Global journey queue message");
+        const rr = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId), parsed.nohitQueueChannel);
+        rr.pin("Global requested review queue message");
 
-    await moderation.configure(
-        message.guildId,
-        parsed.submissionChannel,
-        parsed.submissionLogChannel,
-        parsed.journeyLogChannel,
-        parsed.botCommandChannel,
-        parsed.nohitQueueChannel,
-        parsed.databaseBackupChannel,
-        aliases.id,
-        queue.id,
-        rr.id
-    );
+        await moderation.configure(
+            message.guildId,
+            parsed.submissionChannel,
+            parsed.submissionLogChannel,
+            parsed.journeyLogChannel,
+            parsed.botCommandChannel,
+            parsed.nohitQueueChannel,
+            parsed.databaseBackupChannel,
+            aliases.id,
+            queue.id,
+            rr.id
+        );
 
-    return message.reply("Server config updated.\nQueue messages replaced.");
+        return message.reply("**Server config updated.\nQueue messages replaced.**");
+    }
+    catch(e){
+        console.log(e);
+        return message.reply("Error: informational messages failed to send in one or more channels!");
+    }
 }
 
 module.exports = {

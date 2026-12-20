@@ -63,9 +63,11 @@ async function run(message, args, client, user){
         return;
     }
 
-
     const resolved = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
     const difficulty = resolved ? resolved.base : NohitService.findDifficulty(message.guildId, journey.Difficulty);
+    if (!difficulty){
+        return message.reply("Sorry, this journey can't be displayed as the difficulty it represents no longer exists.")
+    }
 
     let response = `**__${await DiscordService.getDisplayName(journey.UserID, message.guild.id)} on ${journey.Difficulty}__** ${resolved.emojis.join("")}
 ID: ${journey.ID}${journey.Playlist ? "\nPlaylist: <" + journey.Playlist + ">" : ""}

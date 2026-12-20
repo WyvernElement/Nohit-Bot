@@ -67,7 +67,9 @@ async function sendCustomizePanel(interaction, user){
 
         if (failures.length > 0){
             let issues = failures.map(e => e.name);
-            issues.splice(-1, 0, "or");
+            if (issues.length > 1){
+                issues.splice(-1, 0, "or");
+            }
             if (failures.length > 2){
                 issues = issues.join(", ");
             }

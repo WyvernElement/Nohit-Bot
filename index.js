@@ -33,9 +33,9 @@ client.on('clientReady', () => {
     status: 'online'
   });
 
-  cron.schedule('0 0 * * *', async () => {
+  cron.schedule('0 0 * * *', async () => { // Astra role toggleable color changing
     try {
-      if (client.astraToggle) {
+      if (client.astraToggle ?? true) {
         const guild = await client.guilds.fetch('512925739012849676');
         const astraRole = await guild.roles.fetch('606430144755924992');
         const primary = Math.floor(Math.random() * (16777215 + 1));
@@ -53,7 +53,7 @@ client.on('clientReady', () => {
     }
   })
 
-  cron.schedule('0 1 * * 0', async () => {
+  cron.schedule('0 1 * * 0', async () => { // Backup saving
     const configs = await ModerationService.getConfigs();
     for (const [guild, config] of configs){
       try {

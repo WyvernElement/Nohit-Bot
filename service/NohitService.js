@@ -797,7 +797,7 @@ class NohitService {
                 return { conflict: "abbreviation" };
             }
         }
-        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias, emoji.trim());
+        const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias.trim(), emoji.trim());
         this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
@@ -819,7 +819,7 @@ class NohitService {
         }
         const otherDiff = this.findDifficulty(guildId, otherDifficulty);
         for (const difficulty of this.nohitData.difficulties.get(guildId).values()) {
-            if (difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === otherDiff.isModifier) {
+            if (difficulty.abbreviation === trimmedAbbrev && !difficulty.isModifier) {
                 return { conflict: "abbreviation" };
             }
         }
@@ -1027,25 +1027,32 @@ class NohitService {
         userObj.ID = newID;
         await this.userData.addUser(guild, newID, userObj);
 
+        let journeys = 0;
+        let nohits = 0;
         for (const id of userObj.OwnedNohits.values()){
             const journey = await this.lookupJourney(guild, id);
             journey.UserID = newID;
+            journeys++;
             await this.nohitData.updateJourney(guild, journey);
             for (const nohitId of journey.NohitIDs){
                 const nohit = await this.lookup(guild, nohitId);
                 nohit.UserID = newID;
-                await this.nohitData.submitNohit(guild, nohit);
+                await this.nohitData.setNohit(guild, nohit);
+                nohits++;
             }
             for (const specialId of journey.SpecialIDs){
                 const nohit = await this.lookup(guild, specialId);
                 nohit.UserID = newID;
-                await this.nohitData.submitNohit(guild, nohit);
+                await this.nohitData.setNohit(guild, nohit);
+                nohits++;
             }
         }
 
         await this.nohitData.saveJourneys(guild);
         await this.nohitData.saveNohits(guild);
         await this.userData.saveUsers(guild);
+
+        return { journeys, nohits };
     }
 }
 const service = new NohitService();

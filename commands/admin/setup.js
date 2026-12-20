@@ -16,7 +16,7 @@ async function run(message, args, client, user) {
 
         const rolesAdded = await SetupService.run(message.guildId);
         await ModerationService.markSetupImported(message.guildId);
-        return message.reply(`Nohit names updated;
+        return message.reply(`**Nohit names updated;
 Boss names updated;
 Disqualified nohits archived;
 Journey rework built;
@@ -24,7 +24,7 @@ User journeys connected;
 Recorded ${rolesAdded} roles for completed difficulties;
 Completed journeys reformatted;
 Extraneous backup files deleted;
-initialized successfully.`);
+initialized successfully.**`);
     }
 }
 
