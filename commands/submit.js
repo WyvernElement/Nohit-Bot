@@ -98,10 +98,12 @@ async function run(message, args, client, user) {
         }
     }
     try{
-        await DiscordService.setRole(message.guildId, message.author.id, "512931344968450066"); // Active
-        await DiscordService.removeRole(message.guildId, message.author.id, "512931435435393034"); // On Hiatus
-        await DiscordService.removeRole(message.guildId, message.author.id, "512931531069718540"); // Dormant
-        await DiscordService.removeRole(message.guildId, message.author.id, "512943514104102932"); // Non-Nohitter
+        if(message.guildId === 512925739012849676) {
+            await DiscordService.setRole(message.guildId, message.author.id, "512931344968450066"); // Active
+            await DiscordService.removeRole(message.guildId, message.author.id, "512931435435393034"); // On Hiatus
+            await DiscordService.removeRole(message.guildId, message.author.id, "512931531069718540"); // Dormant
+            await DiscordService.removeRole(message.guildId, message.author.id, "512943514104102932"); // Non-Nohitter
+        }
     } // On submission
     catch (err){ console.log(err) }
     

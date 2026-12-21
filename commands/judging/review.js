@@ -36,6 +36,7 @@ async function run(message, args, client, user) {
     }
 
     let member = await ModerationService.getUser(message.guildId, parsed.UserID);
+    let discordMember = await DiscordService.getMember(parsed.UserId);
 
     if (parsed.undone){
         const channel = await DiscordService.getDM(parsed.UserID);
@@ -160,7 +161,7 @@ async function run(message, args, client, user) {
 
     let review = null;
     try{
-        review = await member.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge?.Emoji ?? ":tada:"}${awards}
+        review = await discordMember.send(`**[${parsed.ID}]** ${(ver) ? v : dq} Your **${parsed.Boss}** nohit on **${parsed.Difficulty}** has been ${flag.toLowerCase()} by __${message.author.displayName}__${(ver) ? "!!" : "."} ${judge?.Emoji ?? ":tada:"}${awards}
 ${(comment.length > 0)
             ? `They also left a comment for you: "${comment}"`
             : "No comment was left."}`);
@@ -171,7 +172,7 @@ ${(comment.length > 0)
 
 
     parsed.updateId(review?.id);
-    NohitService.nohitData.submitNohit(message.guildId, parsed);
+    await NohitService.nohitData.submitNohit(message.guildId, parsed);
 }
 
 async function parseNohit(guild, args, author){

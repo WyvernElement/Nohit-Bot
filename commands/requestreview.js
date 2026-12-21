@@ -12,11 +12,17 @@ async function run(message, args, client, user){
         return message.reply("Usage: `!requestreview <id>` or `!requestreview <boss> <difficulty>`.\nExample: `!requestreview 12504`, `!rr s-d scal`");
     }
 
+    const savedArgs = [...args];
+
     const { nohit, parsed } = await getNohitAndReply(message, user, args, true, true, false, true, "rrfi", "rrfn");
     if (!parsed){
         return;
     }
 
+    if (parsed.num){ // parseForKeywords might remove the wrong things
+        savedArgs.splice(savedArgs.indexOf(parsed.num), 1);
+        args = savedArgs;
+    }
 
     if (nohit.UserComment === "Deleted" && nohit.UserID === 0){
         return message.reply(user.getResponse("rrfnd"));

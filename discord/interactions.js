@@ -101,8 +101,9 @@ async function sendCustomizePanel(interaction, user){
 
 async function customizeProfile(interaction, user){
     const values = interaction.fields.fields;
-
-    user.selectedTitle = values.get('title').values[0] ?? user.selectedTitle;
+    if (values.has('title')){
+        user.selectedTitle = values.get('title').values[0] ?? user.selectedTitle;
+    }
     user.nohitStatus = values.get('status').value.trim().slice(0, 500);
 
     const fail = [];
