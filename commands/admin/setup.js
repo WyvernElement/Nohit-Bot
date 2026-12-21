@@ -14,7 +14,7 @@ async function run(message, args, client, user) {
             return message.reply(`Setup import needs these roles associated first:\n${missing.map(name => `- ${name}`).join("\n")}`);
         }
 
-        const rolesAdded = await SetupService.run(message.guildId);
+        const rolesAdded = await SetupService.run(message.guildId, message.guild);
         await ModerationService.markSetupImported(message.guildId);
         return message.reply(`**Nohit names updated;
 Boss names updated;

@@ -1,5 +1,6 @@
 const NohitService = require("./NohitService.js");
 const ModerationService = require("./ModerationService.js");
+const DiscordService = require("./DiscordService.js");
 
 const REVENGEANCE_DEATH_CUTOFFS = [
     { before: Date.UTC(2020, 3, 1), count: 39 },
@@ -183,7 +184,7 @@ async function reformatCompletedJourneys(guildId){
     NohitService.nohitData.saveCompleteJourneys(guildId);
 }
 
-async function run(guildId){
+async function run(guildId, guild){
     for (const nohit of NohitService.nohitData.nohits.get(guildId).values()){
         const boss = NohitService.resolveBoss(guildId, NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base, nohit.Boss);
         nohit.Boss = boss?.textName ?? nohit.Boss;
@@ -195,6 +196,23 @@ async function run(guildId){
     const rolesAdded = await assignCompletedRoleIDs(guildId);
     await reformatCompletedJourneys(guildId);
     await NohitService.nohitData.reformatBackup(guildId);
+
+    for (const [userId, value] of guild.members.cache){
+        const roles = value.roles.cache.keys();
+        if (roles.some(e => ['1574254588499071056', '1577455432883118301'].includes(e))){
+            await ModerationService.grantUserRole(guildId, userId, 'Eternity')
+            const roles = await ModerationService.getAssignableRoles(guildId);
+            let member = await ModerationService.getUser(guildId, userId);
+            await DiscordService.displayRole(guildId, member, 'Eternity', roles);
+        }
+        if (roles.some(e => ['1577455243203969134', '1574255267896623154'].includes(e))){
+            await ModerationService.grantUserRole(guildId, userId, 'Masochist')
+            const roles = await ModerationService.getAssignableRoles(guildId);
+            let member = await ModerationService.getUser(guildId, userId);
+            await DiscordService.displayRole(guildId, member, 'Masochist', roles);
+        }
+    }
+
     return rolesAdded;
 }
 
