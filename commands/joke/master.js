@@ -24,7 +24,7 @@ async function kill(message, args, client, user) {
         else {
             target = idList.shift();
         }
-        response += `\n\n<@${target}> was OBLITERATED VISCIOUSLY!!!!!!!!
+        response += `\n\n<@${target}> was OBLITERATED VICIOUSLY!!!!!!!!
 <@${target}> was RIPPED LIMB FROM LIMB!!! DESTROYED!!!!!! ANNIHILATED!!!!!! SUPERSATURATED!!!!!!!!!!!! <@${target}> was sent to SUPER HELL!!!!! <@${target}> was REDUCED TO CINDERS!!!!!
 DEVASTATED!!!!!! PUPPETED!!!!!!! A LIVING TAPESTRY OF TORMENT!!!!!!! blah blah blah IRRADIATED!!!!!!!!!!!!!!!!!!!!!!!!! did i mention DESTROYED!!!!!! already? okay good
 BRUTALLY EXSANGUINATED!!!!! turned into LONG- oh thats gross ew STRINGS WERE CUT!!!!!! TORMENTED BY UNFATHOMABLE GRIEF!!!!!!!! MASSACRED BY ILLUSIONS!!!!!!!!!!!!! met THE HORSE!!!!!!!!!!!!!!!!!!!!!!

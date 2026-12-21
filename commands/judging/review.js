@@ -36,7 +36,7 @@ async function run(message, args, client, user) {
     }
 
     let member = await ModerationService.getUser(message.guildId, parsed.UserID);
-    let discordMember = await DiscordService.getMember(parsed.UserId);
+    let discordMember = await DiscordService.getMember(parsed.UserID);
 
     if (parsed.undone){
         const channel = await DiscordService.getDM(parsed.UserID);

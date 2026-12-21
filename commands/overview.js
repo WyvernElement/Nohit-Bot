@@ -7,7 +7,7 @@ async function run(message, args, client, user){
     let caller;
     const id = args[0]?.replace(/<@|>/g, "");
     if (id && Number.isFinite(Number(id))){
-        caller = NohitService.userData.checkUser(message.guildId, args[0]) ? NohitService.userData.getUser(message.guildId, args[0]) : undefined;
+        caller = NohitService.userData.checkUser(message.guildId, id) ? NohitService.userData.getUser(message.guildId, id) : undefined;
     }
     else{
         if (args[0]){

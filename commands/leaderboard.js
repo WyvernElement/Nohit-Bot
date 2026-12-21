@@ -8,7 +8,7 @@ async function run(message, args, client, user){
     
     let swap = false;
     const id = args[0]?.replace(/<@|>/g, "");
-    if (id && Number.isFinite(Number(id)) && NohitService.userData.checkUser(message.guildId, args[0])){
+    if (id && Number.isFinite(Number(id)) && NohitService.userData.checkUser(message.guildId, id)){
         swap = true;
     }
 
