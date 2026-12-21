@@ -84,9 +84,9 @@ ${journey.DQ} DQs, ${journey.Pending} pending, and ${journey.V} verified nohits.
     }
     messages.push(response);
 
-    message.reply(messages.shift())
+    await message.reply(messages.shift())
     for (const response of messages){
-        message.channel.send(response);
+        await message.channel.send(response);
     }
 }
 

@@ -205,7 +205,7 @@ client.on(Events.MessageCreate, async (message) => {
             return message.reply("Can't use that command here, love.")
           }
           if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            message.reply("You're not a judge lol get outta here")
+            await message.reply("You're not a judge lol get outta here")
             return;
           }
           folderExtension = `judging/`;
@@ -240,14 +240,14 @@ client.on(Events.MessageCreate, async (message) => {
         }
       }
 
-      if (message.mentions.has(client.user, {ignoreEveryone: true}) && !message.reference && message.type != MessageType.Reply) {
-        messageInteractions(message, client, user);
+      if (message.mentions.has(client.user, {ignoreEveryone: true}) && !message.reference && message.type !== MessageType.Reply) {
+        await messageInteractions(message, client, user);
       }
     }
   }
   catch (e){
     console.log(e);
-    message.reply("Something went wrong and I don't know what. Try again later.");
+    await message.reply("Something went wrong and I don't know what. Try again later.");
   }
 });
 
@@ -299,7 +299,7 @@ client.on(Events.Error, (error) => {
 
 function addAlias(command, aliases){
   COMMANDS.set(command, command);
-  if(aliases != undefined){
+  if(aliases !== undefined){
     for(const alias of aliases){
       COMMANDS.set(alias, command);
     }
@@ -309,7 +309,7 @@ function addAlias(command, aliases){
 
 function addJudgeAlias(command, aliases){
   JUDGING.set(command, command);
-  if(aliases != undefined){
+  if(aliases !== undefined){
     for(const alias of aliases){
       JUDGING.set(alias, command);
     }
@@ -319,7 +319,7 @@ function addJudgeAlias(command, aliases){
 
 function addAdminAlias(command, aliases){
   ADMIN.set(command, command);
-  if(aliases != undefined){
+  if(aliases !== undefined){
     for(const alias of aliases){
       ADMIN.set(alias, command);
     }

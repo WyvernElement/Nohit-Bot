@@ -55,7 +55,7 @@ async function run(message, args, client, user){
         return message.reply(user.getResponse("rrfd"));
     }
 
-    const msg = `**[!]** <@${message.author.id}> has requested a ${(nohit.Verification != "Pending") ? "re-" : ""}review for their ${nohit.Boss} nohit on ${diff.standard}! ${(j)
+    const msg = `**[!]** <@${message.author.id}> has requested a ${(nohit.Verification !== "Pending") ? "re-" : ""}review for their ${nohit.Boss} nohit on ${diff.standard}! ${(j)
         ? `<@${j}>, you were specifically requested to judge this nohit.`
         : "Whenever a judge is available, a review would be appreciated."
     } ${(args.length === 0)
@@ -64,7 +64,7 @@ async function run(message, args, client, user){
 
     const replyPayload = await buildNohitEmbed(nohit, message.guildId);
     const rr = await DiscordService.sendMessageInChannel(msg, channelId, [replyPayload]);
-    NohitService.addReview(message.guildId, nohit.ID, rr.id, diff.base.bias);
+    await NohitService.addReview(message.guildId, nohit.ID, rr.id, diff.base.bias);
     
     return message.reply(`Your request has been submitted to ${(j) ? await DiscordService.getDisplayName(j, message.guildId) : "the judges"}!`);
 

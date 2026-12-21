@@ -36,7 +36,7 @@ class ModerationService{
 
         if (message.type === MessageType.ChannelPinnedMessage && message.author.id === client.user.id){
             try {
-                message.delete();
+                await message.delete();
             }
             catch (e) {
                 console.error(e);

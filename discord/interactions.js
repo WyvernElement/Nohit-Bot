@@ -5,8 +5,8 @@ const { buildCustomizationModal, buildProfileComponents } = require('./component
 const { parseForKeywords } = require("../discord/argument_util");
 
 
-function messageInteractions(message, client, user){
-    if (message.channelId === '512928010651828224'){
+async function messageInteractions(message, client, user) {
+    if (message.channelId === '512928010651828224') {
         return message.reply("what do you want")
     }
 
@@ -20,8 +20,8 @@ function messageInteractions(message, client, user){
         wrong.some(e => message.content.toLowerCase().includes(e)),
         rude.some(e => message.content.toLowerCase().includes(e))
     );
-    if (response){
-        message.reply(response);
+    if (response) {
+        await message.reply(response);
     }
 }
 
