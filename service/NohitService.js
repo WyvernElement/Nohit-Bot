@@ -374,7 +374,7 @@ class NohitService {
             if (obj.Nohit){
                 const nohit = await this.lookup(guildId, obj.ID);
                 if (nohit.UserID === 0){
-                    this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
+                    await this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
                     map.push(false);
                     continue;
                 }
@@ -830,7 +830,7 @@ class NohitService {
         }
     }
 
-    createDifficulty(guildId, name, abbreviation, isModifier, bias, emoji){
+    async createDifficulty(guildId, name, abbreviation, isModifier, bias, emoji){
         if (typeof name !== "string" || name.trim() === "") {
             return undefined;
         }
@@ -851,11 +851,11 @@ class NohitService {
             }
         }
         const difficulty = new Difficulty(trimmedName, trimmedAbbrev, Boolean(isModifier), bias.trim(), emoji.trim());
-        this.nohitData.addDifficulty(guildId, difficulty);
+        await this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
 
-    copyDifficulty(guildId, name, abbreviation, emoji, otherDifficulty, bias){
+    async copyDifficulty(guildId, name, abbreviation, emoji, otherDifficulty, bias){
         if (typeof name !== "string" || name.trim() === ""){
             return undefined;
         }
@@ -878,11 +878,11 @@ class NohitService {
         }
         const difficulty = new Difficulty(trimmedName, trimmedAbbrev, false, bias, emoji.trim());
         difficulty.copyAdd(otherDiff);
-        this.nohitData.addDifficulty(guildId, difficulty);
+        await this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
 
-    modifyDifficulty(guildId, currentDifficulty, abbreviation, emoji){
+    async modifyDifficulty(guildId, currentDifficulty, abbreviation, emoji){
         if(typeof abbreviation !== "string" || abbreviation.trim() === ""){
             return undefined;
         }
@@ -897,12 +897,12 @@ class NohitService {
         }
         currentDifficulty.abbreviation = trimmedAbbrev;
         currentDifficulty.emoji = emoji.trim();
-        this.nohitData.addDifficulty(guildId, currentDifficulty);
+        await this.nohitData.addDifficulty(guildId, currentDifficulty);
         return currentDifficulty;
     }
 
-    deleteDifficulty(guildId, name){
-        this.nohitData.deleteDifficulty(guildId, name);
+    async deleteDifficulty(guildId, name){
+        await this.nohitData.deleteDifficulty(guildId, name);
     }
 
     async addBoss(guildId, difficultyToken, bossName, order, textName){
@@ -926,8 +926,8 @@ class NohitService {
         }
         const boss = new Boss(trimmedBossName, progressionOrder, textName.trim());
         difficulty.addBoss(boss);
-        this.nohitData.addAlias(guildId, boss.name, boss.textName);
-        this.nohitData.addDifficulty(guildId, difficulty);
+        await this.nohitData.addAlias(guildId, boss.name, boss.textName);
+        await this.nohitData.addDifficulty(guildId, difficulty);
         return difficulty;
     }
 
@@ -946,13 +946,13 @@ class NohitService {
             }
         }
         const replace = difficulty.replaceBoss(boss);
-        this.nohitData.addDifficulty(guildId, difficulty);
+        await this.nohitData.addDifficulty(guildId, difficulty);
         return replace;
     }
 
-    deleteBoss(guildId, difficulty, name){
+    async deleteBoss(guildId, difficulty, name){
         if (difficulty.removeBoss(name)){
-            this.nohitData.addDifficulty(guildId, difficulty);
+            await this.nohitData.addDifficulty(guildId, difficulty);
             return true;
         }
         return false;
@@ -973,7 +973,7 @@ class NohitService {
                 result.push(difficulty.addModifier(modifier.name));
             }
         }
-        this.nohitData.addDifficulty(guildId, difficulty);
+        await this.nohitData.addDifficulty(guildId, difficulty);
         return result;
     }
 
@@ -986,7 +986,7 @@ class NohitService {
             else{
                 result.push(difficulty.toggleModifierRole(modifier.name));
             }
-            this.nohitData.addDifficulty(guildId, difficulty);
+            await this.nohitData.addDifficulty(guildId, difficulty);
         }
         return result;
     }
@@ -998,7 +998,7 @@ class NohitService {
                 duplicate.push(alias);
             }
             else {
-                this.nohitData.addAlias(guildId, alias, bossName);
+                await this.nohitData.addAlias(guildId, alias, bossName);
             }
         }
         return duplicate;
@@ -1011,7 +1011,7 @@ class NohitService {
                 missing.push(alias);
             }
             else {
-                this.nohitData.removeAlias(guildId, alias);
+                await this.nohitData.removeAlias(guildId, alias);
             }
         }
         return missing;
@@ -1026,7 +1026,7 @@ class NohitService {
         else{
             const base = resolved.base;
             base.isSubmittable = !base.isSubmittable;
-            this.nohitData.addDifficulty(guildId, base);
+            await this.nohitData.addDifficulty(guildId, base);
             return base.isSubmittable;
         }
     }

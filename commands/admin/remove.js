@@ -29,13 +29,13 @@ async function run(message, args, client, user) {
     }
 
     if (parsed.boss){
-        if (!NohitService.deleteBoss(message.guildId, parsed.difficulty, parsed.boss)){
+        if (!await NohitService.deleteBoss(message.guildId, parsed.difficulty, parsed.boss)){
             return message.reply(`Failed to remove ${parsed.textName} from ${parsed.difficulty.name}`);
         }
         return message.reply(`**Removed boss \`${parsed.boss.textName}\` from \`${parsed.difficulty.name}\`.**`);
     }
     else{
-        NohitService.deleteDifficulty(message.guildId, parsed.difficulty.name);
+        await NohitService.deleteDifficulty(message.guildId, parsed.difficulty.name);
     }
 
     return message.reply(`**Deleted difficulty \`${parsed.difficulty.name}\`.**`);

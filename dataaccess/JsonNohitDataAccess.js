@@ -294,14 +294,14 @@ class JsonNohitDataAccess {
         return id;
     }
 
-    addAlias(guildId, alias, boss){
+    async addAlias(guildId, alias, boss){
         this.aliases.get(guildId).set(alias, boss);
-        this.saveAliases(guildId);
+        await this.saveAliases(guildId);
     }
 
-    removeAlias(guildId, alias){
+    async removeAlias(guildId, alias){
         this.aliases.get(guildId).delete(alias);
-        this.saveAliases(guildId);
+        await this.saveAliases(guildId);
     }
 
     getBoss(guildId, alias){
@@ -314,14 +314,14 @@ class JsonNohitDataAccess {
         return this.difficulties.get(guildId).get(name);
     }
 
-    addDifficulty(guildId, difficulty){
+    async addDifficulty(guildId, difficulty){
         this.difficulties.get(guildId).set(difficulty.name, difficulty);
-        this.saveDifficulties(guildId);
+        await this.saveDifficulties(guildId);
     }
 
-    deleteDifficulty(guildId, name){
+    async deleteDifficulty(guildId, name){
         this.difficulties.get(guildId).delete(name);
-        this.saveDifficulties(guildId);
+        await this.saveDifficulties(guildId);
     }
 
     async getDifficulties(guildId){
@@ -409,7 +409,7 @@ class JsonNohitDataAccess {
             guildDQs = guildDQs.filter(e => e.ID != num && e.UserID != num);
         }
         this.dqs.set(guildId, guildDQs);
-        this.saveDQs(guildId);
+        await this.saveDQs(guildId);
     }
 
     async getReview(guildId, id){
@@ -419,12 +419,12 @@ class JsonNohitDataAccess {
 
     async addReview(guildId, id, messageId, bias){
         this.rrNohits.get(guildId).set(id, { ID: messageId, Bias: bias });
-        this.saveRRs(guildId);
+        await this.saveRRs(guildId);
     }
 
     async removeReview(guildId, id){
         this.rrNohits.get(guildId).delete(id);
-        this.saveRRs(guildId);
+        await this.saveRRs(guildId);
     }
 
     async getAllReviews(guildId, bias){
@@ -554,13 +554,13 @@ class JsonNohitDataAccess {
     async addCompletedJourney(guildId, id, bias, nohit){
         if (!this.completedJourneys.get(guildId).some((e) => e.ID === id && e.Bias === bias && e.Nohit === nohit)){
             this.completedJourneys.get(guildId).push({ID: id, Bias: bias, Ignore: false, Nohit: nohit});
-            this.saveCompleteJourneys(guildId);
+            await this.saveCompleteJourneys(guildId);
         }
     }
 
     async removeCompletedJourney(guildId, id, nohit){
         this.completedJourneys.set(guildId, this.completedJourneys.get(guildId).filter((e) => e.ID != id || e.Nohit != nohit));
-        this.saveCompleteJourneys(guildId);
+        await this.saveCompleteJourneys(guildId);
     }
 
     async updateCompletedJourney(guildId, completed){

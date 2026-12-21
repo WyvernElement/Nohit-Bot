@@ -39,8 +39,8 @@ async function run(message, args, client, user){
             return message.reply("Hm, seems like you put in the wrong identifiers... that nohit isn't up for review.");
         }
     }
-    DiscordService.deleteMessageInChannel(channelId, messageId);
-    NohitService.removeReview(message.guildId, nohit.ID);
+    await DiscordService.deleteMessageInChannel(channelId, messageId);
+    await NohitService.removeReview(message.guildId, nohit.ID);
     
     return message.reply(user.getResponse("rrrs"));
 

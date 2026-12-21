@@ -55,9 +55,9 @@ async function run(message, args, client, user) {
 
     try {
         const qMsg = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId, parsed.bias), parsed.reviewChannel);
-        qMsg.pin();
+        await qMsg.pin();
         const rrMsg = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId, parsed.bias), parsed.reviewChannel);
-        rrMsg.pin();
+        await rrMsg.pin();
 
         await moderation.addReviewChannel(
             message.guildId,

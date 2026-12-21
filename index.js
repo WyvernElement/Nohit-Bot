@@ -173,7 +173,7 @@ client.on(Events.MessageCreate, async (message) => {
         if (newId) {
           message.guildId = newId;
         } else {
-          return message.reply("Interact with the bot in a server to access it in DMs!");
+          return await message.reply("Interact with the bot in a server to access it in DMs!");
         }
       }
 
@@ -197,12 +197,12 @@ client.on(Events.MessageCreate, async (message) => {
         let commandName;
 
         if (!(await ModerationService.isConfigured(message.guildId)) && commandAlias !== "config") {
-          return message.reply("This server is not configured. Have an admin run !config to unlock everything else.");
+          return await message.reply("This server is not configured. Have an admin run !config to unlock everything else.");
         }
 
         if (JUDGING.has(commandAlias)) {
           if(message.channel.type === ChannelType.DM){
-            return message.reply("Can't use that command here, love.")
+            return await message.reply("Can't use that command here, love.")
           }
           if (!NohitService.checkJudge(message.guildId, message.author.id) && !message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
             await message.reply("You're not a judge lol get outta here")
@@ -212,7 +212,7 @@ client.on(Events.MessageCreate, async (message) => {
           commandName = JUDGING.get(commandAlias);
         } else if (ADMIN.has(commandAlias)) {
           if(message.channel.type === ChannelType.DM){
-            return message.reply("Can't use that command here, love.")
+            return await message.reply("Can't use that command here, love.")
           }
           const mem = message.member;
           if (!mem.permissions.has(PermissionsBitField.Flags.Administrator) && mem.id !== '549451313553997825' && mem.id !== '1233943368426328094') {
@@ -268,7 +268,7 @@ client.on(Events.InteractionCreate, async (interaction) =>{
       if (newId) {
         interaction.guildId = newId;
       } else {
-        return interaction.reply({
+        return await interaction.reply({
           content: "Interact with the bot in a server to access it in DMs!",
           flags: MessageFlags.Ephemeral
         });
@@ -287,7 +287,7 @@ client.on(Events.InteractionCreate, async (interaction) =>{
   }
   catch (e){
     console.log(e);
-    return interaction.reply({
+    return await interaction.reply({
       content: "Something went wrong, please try again later."
     })
   }

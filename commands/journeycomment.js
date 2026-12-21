@@ -21,7 +21,7 @@ async function run(message, args, client, user){
     }
 
     const comment = args.join(" ");
-    NohitService.journeyComment(message.guildId, journey, comment);
+    await NohitService.journeyComment(message.guildId, journey, comment);
     return message.reply((comment.length === 0) ? "Journey comment removed!" : "journey comment rewritten!");
 }
 

@@ -63,11 +63,11 @@ async function run(message, args, client, user) {
 
     try {
         const aliases = await DiscordService.sendMessageInChannel(await NohitService.getAliasesComment(message.guildId), parsed.botCommandChannel);
-        aliases.pin("Active judges and aliases message");
+        await aliases.pin("Active judges and aliases message");
         const queue = await DiscordService.sendMessageInChannel(await NohitService.getQueueComment(message.guildId), parsed.nohitQueueChannel);
-        queue.pin("Global journey queue message");
+        await queue.pin("Global journey queue message");
         const rr = await DiscordService.sendMessageInChannel(await NohitService.getReviewsComment(message.guildId), parsed.nohitQueueChannel);
-        rr.pin("Global requested review queue message");
+        await rr.pin("Global requested review queue message");
 
         await moderation.configure(
             message.guildId,

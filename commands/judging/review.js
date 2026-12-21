@@ -93,15 +93,15 @@ async function run(message, args, client, user) {
             let name = diff.name + " " + parsed.Boss;
             if (await ModerationService.roleExists(message.guildId, name)) {
                 if (await ModerationService.grantUserRole(message.guildId, journey.UserID, name)) {
-                    message.reply(`Role for ${name} granted!`);
+                    await message.reply(`Role for ${name} granted!`);
                 }
             } else {
                 if (await ModerationService.grantUserRole(message.guildId, journey.UserID, parsed.Boss)) {
-                    message.reply(`Role for ${parsed.Boss} granted!`);
+                    await message.reply(`Role for ${parsed.Boss} granted!`);
                 }
             }
         }
-        message.reply(`Nohit **${parsed.ID}** reviewed!`);
+        await message.reply(`Nohit **${parsed.ID}** reviewed!`);
     }
     else{
         if (journey.DQ === 0 && journey.Pending === 0 && diff.bosses.length <= journey.V){
@@ -126,7 +126,7 @@ async function run(message, args, client, user) {
             }
             if(rolesGiven.length > 0) {
                 let msg = rolesGrantedList(rolesGiven);
-                message.reply(msg);
+                await message.reply(msg);
             }
             try {
                 let member = await DiscordService.getMember(journey.UserID);
@@ -140,7 +140,7 @@ async function run(message, args, client, user) {
 
         if (await NohitService.lookupReview(message.guildId, parsed.ID)){
             await NohitService.removeReview(message.guildId, parsed.ID);
-             message.reply(`Nohit **${parsed.ID}** reviewed!`);
+             await message.reply(`Nohit **${parsed.ID}** reviewed!`);
         }
         else{
             let next;
@@ -151,7 +151,7 @@ async function run(message, args, client, user) {
                 await NohitService.userData.saveJudges(message.guildId);
             }
 
-            message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            await message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
     }
 

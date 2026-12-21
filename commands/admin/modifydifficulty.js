@@ -26,7 +26,7 @@ async function run(message, args, client, user) {
         return message.reply(`No difficulty matching **${parsed.difficulty}** was found.`);
     }
 
-    const result = NohitService.modifyDifficulty(
+    const result = await NohitService.modifyDifficulty(
         message.guildId,
         difficulty,
         parsed.abbreviation,

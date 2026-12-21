@@ -47,7 +47,7 @@ class ModerationService{
         const config = await this.getConfig(message.guildId);
         if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && !message.content.startsWith("!s")){
             try {
-                message.delete();
+                await message.delete();
             }
             catch (e) {
                 console.error(e);
@@ -72,7 +72,7 @@ class ModerationService{
             if (folder === "admin/"){
                 return true;
             }
-            message.reply("This server is not set up yet. An admin needs to run `!config` first.");
+            await message.reply("This server is not set up yet. An admin needs to run `!config` first.");
             return false;
         }
 
@@ -81,7 +81,7 @@ class ModerationService{
         }
 
         if (config.submissionChannel !== message.channel.id && command === "submit"){
-            message.reply(`This command can only be used in <#${config.submissionChannel}>!`);
+            await message.reply(`This command can only be used in <#${config.submissionChannel}>!`);
             return false;
         }
 
@@ -101,7 +101,7 @@ class ModerationService{
             "removerequest"
         ]
         if (config?.botCommandsChannel !== message.channelId && message.channel.type !== ChannelType.DM && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
-            message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
+            await message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
             return false;
         }
 

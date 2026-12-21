@@ -20,20 +20,41 @@ async function run(message, args, client, user){
     const collector = reply.createMessageComponentCollector({time : 180 * 1000});
 
     collector.on("collect", async (interaction) => {
-        if(interaction.user.id !== message.author.id){
-            return interaction.reply({
-                content: "You did not run this command so you cannot change pages.",
-                flags: MessageFlags.Ephemeral
+        try {
+            if(interaction.user.id !== message.author.id){
+                return await interaction.reply({
+                    content: "You did not run this command so you cannot change pages.",
+                    flags: MessageFlags.Ephemeral
+                });
+            }
+
+            let nextPage = page;
+            if(interaction.customId === "help:next") nextPage++;
+            if(interaction.customId === "help:back") nextPage--;
+
+            await interaction.update({
+                embeds : [embeds[nextPage]],
+                components: [await pageButtons(nextPage, embeds.length, 'help')]
             });
+            page = nextPage;
+        } catch (e) {
+            console.log(e);
+            try {
+                if (interaction.replied || interaction.deferred) {
+                    await interaction.followUp({
+                        content: "Something went wrong, please try again later.",
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await interaction.reply({
+                        content: "Something went wrong, please try again later.",
+                        flags: MessageFlags.Ephemeral
+                    });
+                }
+            } catch (replyError) {
+                console.log(replyError);
+            }
         }
-
-        if(interaction.customId === "help:next") page++;
-        if(interaction.customId === "help:back") page--;
-
-        await interaction.update({
-            embeds : [embeds[page]],
-            components: [await pageButtons(page, embeds.length, 'help')]
-        });
     })
     
     collector.on("end", async() => {

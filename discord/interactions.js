@@ -58,43 +58,62 @@ async function sendCustomizePanel(interaction, user){
     });
 
     modalCollector.on('collect', async (secondInteraction) => {
-        if (!secondInteraction.guildId){
-            secondInteraction.guildId = interaction.guildId;
-        }
-        await secondInteraction.deferUpdate();
-
-
-
-        const failures = await customizeProfile(secondInteraction, user);
-
-        if (failures.length > 0){
-            let issues = failures.map(e => e.name);
-            if (issues.length > 1){
-                issues.splice(-1, 0, "or");
+        try {
+            if (!secondInteraction.guildId){
+                secondInteraction.guildId = interaction.guildId;
             }
-            if (failures.length > 2){
-                issues = issues.join(", ");
+            await secondInteraction.deferUpdate();
+
+
+
+            const failures = await customizeProfile(secondInteraction, user);
+
+            if (failures.length > 0){
+                let issues = failures.map(e => e.name);
+                if (issues.length > 1){
+                    issues.splice(-1, 0, "or");
+                }
+                if (failures.length > 2){
+                    issues = issues.join(", ");
+                }
+                else{
+                    issues = issues.join(" ");
+                }
+                const warnings = failures.map(e => e.warning.slice(0, e.warning.length - 1)).join('*" and "*');
+
+                await interaction.followUp({ content:
+                    `Could not resolve ${issues}.\n\nEr, I mean, "*${warnings}*"!!`,
+                    flags: MessageFlags.Ephemeral
+                });
             }
-            else{
-                issues = issues.join(" ");
-            }
-            const warnings = failures.map(e => e.warning.slice(0, e.warning.length - 1)).join('*" and "*');
-
-            interaction.followUp({ content:
-                `Could not resolve ${issues}.\n\nEr, I mean, "*${warnings}*"!!`,
-                flags: MessageFlags.Ephemeral
-            });
-        }
-        
-
-
-        if (profile){
-            const components = await buildProfileComponents(profile.guild, user, profile.top, profile.nohits, profile.journeys);
             
-            await secondInteraction.editReply({
-    	        components: [components],
-	            flags: MessageFlags.IsComponentsV2
-            })
+
+
+            if (profile){
+                const components = await buildProfileComponents(profile.guild, user, profile.top, profile.nohits, profile.journeys);
+                
+                await secondInteraction.editReply({
+                    components: [components],
+                    flags: MessageFlags.IsComponentsV2
+                })
+            }
+        } catch (e) {
+            console.log(e);
+            try {
+                if (secondInteraction.deferred || secondInteraction.replied) {
+                    await secondInteraction.followUp({
+                        content: "Something went wrong, please try again later.",
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await secondInteraction.reply({
+                        content: "Something went wrong, please try again later.",
+                        flags: MessageFlags.Ephemeral
+                    });
+                }
+            } catch (replyError) {
+                console.log(replyError);
+            }
         }
     });
 }
@@ -138,7 +157,7 @@ async function customizeProfile(interaction, user){
         }
     }
 
-    NohitService.userData.saveUsers(interaction.guildId);
+    await NohitService.userData.saveUsers(interaction.guildId);
 
     return fail;
 }

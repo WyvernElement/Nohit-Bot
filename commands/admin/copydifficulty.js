@@ -37,7 +37,7 @@ async function run(message, args, client, user) {
         return message.reply(`The bias **${parsed.bias}** is incomprehensible.`);
     }
 
-    const result = NohitService.copyDifficulty(
+    const result = await NohitService.copyDifficulty(
         message.guildId,
         parsed.name,
         parsed.abbreviation,
