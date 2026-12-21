@@ -35,13 +35,23 @@ class ModerationService{
     async moderate(message, client){
 
         if (message.type === MessageType.ChannelPinnedMessage && message.author.id === client.user.id){
-            message.delete();
+            try {
+                message.delete();
+            }
+            catch (e) {
+                console.error(e);
+            }
             return false;
         }
 
         const config = await this.getConfig(message.guildId);
         if (config?.submissionChannel === message.channelId && message.author.id !== client.user.id && !message.content.startsWith("!s")){
-            message.delete();
+            try {
+                message.delete();
+            }
+            catch (e) {
+                console.error(e);
+            }
             return false;
         }
 
@@ -90,7 +100,7 @@ class ModerationService{
             "requestreview",
             "removerequest"
         ]
-        if (config?.botCommandsChannel !== message.channelId && message.channel.type != ChannelType.DM && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
+        if (config?.botCommandsChannel !== message.channelId && message.channel.type !== ChannelType.DM && !config?.getReviews().map(e => e.ID).includes(message.channelId) && locks.includes(command)){
             message.reply(`This command can only be used in <#${config.botCommandsChannel}>!`);
             return false;
         }

@@ -150,6 +150,7 @@ class JsonUserDataAccess{
 
     async addUser(guild, id, user){
         this.users.get(guild).set(id, user);
+        await this.saveUsers(guild);
     }
 
     async removeUser(guild, id){

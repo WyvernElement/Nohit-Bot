@@ -181,7 +181,7 @@ async function reformatCompletedJourneys(guildId){
         const ignored = ignore.some((e) => e.Key === journey.UserID && e.Value === journey.Difficulty);
         list[i] = { ID: journey?.ID, Bias: bias, Ignored: ignored, Nohit: false };
     }
-    NohitService.nohitData.saveCompleteJourneys(guildId);
+    await NohitService.nohitData.saveCompleteJourneys(guildId);
 }
 
 async function run(guildId, guild){

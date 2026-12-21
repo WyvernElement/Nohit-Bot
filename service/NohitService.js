@@ -80,19 +80,18 @@ class NohitService {
     async addBlacklist(guildId, user, key, value){
         const flag = user.addBlacklist(key, value);
         await this.userData.addUser(guildId, user.ID, user);
-        this.userData.saveUsers(guildId);
         if (flag){
             if (Number.isFinite(Number(key))){
-                this.nohitData.filterDQs(guildId, key);
+                await this.nohitData.filterDQs(guildId, key);
             }
             else{
-                this.nohitData.filterDQs(guildId, undefined, key, value);
+                await this.nohitData.filterDQs(guildId, undefined, key, value);
             }
         }
         else{
             const nohit = await this.lookup(guildId, key) ?? await this.lookupByBoss(guildId, user.ID, key, value);
             if (nohit && nohit.Verification === "Disqualified"){
-                this.nohitData.archiveDQ(guildId, nohit);
+                await this.nohitData.archiveDQ(guildId, nohit);
             }
         }
         return flag;
@@ -101,9 +100,8 @@ class NohitService {
     async archiveOptOut(guildId, user){
         user.archiveOptOut = !user.archiveOptOut;
         await this.userData.addUser(guildId, user.ID, user);
-        this.userData.saveUsers(guildId);
         if (user.archiveOptOut){
-            this.nohitData.filterDQs(guildId, user.ID);
+            await this.nohitData.filterDQs(guildId, user.ID);
         }
         else{
             for (const jid of user.OwnedNohits.values()){
@@ -112,7 +110,7 @@ class NohitService {
                 for (const id of ids){
                     const nohit = await this.lookup(guildId, id);
                     if (nohit && nohit.Verification === "Disqualified"){
-                        this.nohitData.archiveDQ(guildId, nohit);
+                        await this.nohitData.archiveDQ(guildId, nohit);
                     }
                 }
             }
@@ -127,9 +125,19 @@ class NohitService {
     async addReview(guildId, id, messageId, bias){
         await this.nohitData.addReview(guildId, id, messageId, bias);
         const config = await ModerationService.getConfig(guildId);
-        DiscordService.editMessageInChannel(config.nohitQueueChannel, config.rrQueueMessage, await this.getReviewsComment(guildId));
+        try {
+            await DiscordService.editMessageInChannel(config.nohitQueueChannel, config.rrQueueMessage, await this.getReviewsComment(guildId));
+        }
+        catch (e) {
+            console.error(e);
+        }
         const reviewChannel = config.reviewChannels.get(bias);
-        DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.RR, await this.getReviewsComment(guildId, bias));
+        try {
+            await DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.RR, await this.getReviewsComment(guildId, bias));
+        }
+        catch (e) {
+            console.error(e);
+        }
     }
 
     async removeReview(guildId, id){
@@ -137,9 +145,19 @@ class NohitService {
         if (bias){
             await this.nohitData.removeReview(guildId, id);
             const config = await ModerationService.getConfig(guildId);
-            DiscordService.editMessageInChannel(config.nohitQueueChannel, config.rrQueueMessage, await this.getReviewsComment(guildId));
+            try {
+                await DiscordService.editMessageInChannel(config.nohitQueueChannel, config.rrQueueMessage, await this.getReviewsComment(guildId));
+            }
+            catch (e) {
+                console.error(e);
+            }
             const reviewChannel = config.reviewChannels.get(bias);
-            DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.RR, await this.getReviewsComment(guildId, bias));
+            try {
+                await DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.RR, await this.getReviewsComment(guildId, bias));
+            }
+            catch (e) {
+                console.error(e);
+            }
         }
     }
 
@@ -157,7 +175,7 @@ class NohitService {
             }
         }
         message += `\n\n⋆.˚ —★ ─⟢───⟢───⟢───⟢───⟢───⟢───⟢───⟢───⟢─ ★— ˚.⋆`
-        return message;
+        return fitDiscordMessage(message);
     }
 
     async catalogue(guildId, difficulty, boss, count, verified){
@@ -244,13 +262,13 @@ class NohitService {
     }
 
     async addCompletedJourney(guildId, id, bias, nohit){
-        this.nohitData.addCompletedJourney(guildId, id, bias, nohit);
-        this.updatePinnedQueueMessages(guildId, bias);
+        await this.nohitData.addCompletedJourney(guildId, id, bias, nohit);
+        await this.updatePinnedQueueMessages(guildId, bias);
     }
 
     async removeCompletedJourney(guildId, id, bias, nohit){
-        this.nohitData.removeCompletedJourney(guildId, id, nohit);
-        this.updatePinnedQueueMessages(guildId, bias);
+        await this.nohitData.removeCompletedJourney(guildId, id, nohit);
+        await this.updatePinnedQueueMessages(guildId, bias);
     }
 
     async ignoreJourney(guildId, id, nohit){
@@ -258,7 +276,7 @@ class NohitService {
         if (completed){
             completed.Ignored = !completed.Ignored;
             await this.nohitData.updateCompletedJourney(guildId, completed);
-            this.updatePinnedQueueMessages(guildId, completed.Bias);
+            await this.updatePinnedQueueMessages(guildId, completed.Bias);
         }
         return completed;
     }
@@ -274,9 +292,19 @@ class NohitService {
 
     async updatePinnedQueueMessages(guildId, bias){
         const config = await ModerationService.getConfig(guildId);
-        DiscordService.editMessageInChannel(config.nohitQueueChannel, config.journeyQueueMessage, await this.getQueueComment(guildId));
+        try {
+            await DiscordService.editMessageInChannel(config.nohitQueueChannel, config.journeyQueueMessage, await this.getQueueComment(guildId));
+        }
+        catch (e) {
+            console.error(e);
+        }
         const reviewChannel = config.reviewChannels.get(bias);
-        DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.Queue, await this.getQueueComment(guildId, bias));
+        try {
+            await DiscordService.editMessageInChannel(reviewChannel.ID, reviewChannel.Queue, await this.getQueueComment(guildId, bias));
+        }
+        catch (e) {
+            console.error(e);
+        }
     }
 
     async getQueueComment(guildId, bias){
@@ -350,7 +378,7 @@ class NohitService {
                     map.push(false);
                     continue;
                 }
-                if (filterMisc || !filterDQs || (bias && obj.Bias != bias)){
+                if (filterMisc || !filterDQs || (bias && obj.Bias !== bias)){
                     map.push(false);
                     continue;
                 }
@@ -368,14 +396,14 @@ class NohitService {
                 map.push(false);
                 continue;
             }
-            if (bias && obj.Bias != bias){
+            if (bias && obj.Bias !== bias){
                 map.push(false);
                 continue;
             }
-            if (filterMisc != undefined){
+            if (filterMisc !== undefined){
                 const diff = this.resolveDifficulty(guildId, journey.Difficulty)?.base;
                 if (!diff){
-                    this.nohitData.removeCompletedJourney(guildId, journey.ID, false);
+                    await this.nohitData.removeCompletedJourney(guildId, journey.ID, false);
                     map.push(false);
                     continue;
                 }
@@ -388,7 +416,7 @@ class NohitService {
                 map.push(journey.DQ === 0 && journey.Pending > 0);
             }
             else{
-                map.push(journey.DQ != 0);
+                map.push(journey.DQ !== 0);
             }
         }
         return list.filter((e, i) => map[i]);
@@ -635,7 +663,7 @@ class NohitService {
         let removed = 0;
         for (const user of this.userData.users.get(guild).values()){
             const index = user.nohitTitles.indexOf(key);
-            if (index != -1){
+            if (index !== -1){
                 user.nohitTitles.splice(index, 1);
                 if (user.selectedTitle === key){
                     user.selectedTitle = user.nohitTitles.at(-1);
@@ -767,13 +795,23 @@ class NohitService {
     async addJudge(guildId, id, alias, emoji, quote){
         await this.userData.addJudge(guildId, id, alias, emoji, quote);
         const config = await ModerationService.getConfig(guildId);
-        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        try {
+            await DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        }
+        catch (e){
+            console.error(e);
+        }
     }
 
     async removeJudge(guildId, id){
         const judge = await this.userData.removeJudge(guildId, id);
         const config = await ModerationService.getConfig(guildId);
-        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        try {
+            await DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        }
+        catch (e){
+            console.error(e);
+        }
         return judge;
     }
 
@@ -784,7 +822,12 @@ class NohitService {
     async setJudgeAliases(guildId, id, aliases){
         await this.userData.setJudgeAliases(guildId, id, aliases);
         const config = await ModerationService.getConfig(guildId);
-        DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        try {
+            await DiscordService.editMessageInChannel(config.botCommandsChannel, config.currentJudgesMessage, await this.getAliasesComment(guildId));
+        }
+        catch (e){
+            console.error(e);
+        }
     }
 
     createDifficulty(guildId, name, abbreviation, isModifier, bias, emoji){
@@ -848,7 +891,7 @@ class NohitService {
         }
         const trimmedAbbrev = abbreviation.trim().toLowerCase();
         for (const difficulty of this.nohitData.difficulties.get(guildId).values()) {
-            if (difficulty != currentDifficulty && difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === currentDifficulty.isModifier) {
+            if (difficulty !== currentDifficulty && difficulty.abbreviation === trimmedAbbrev && difficulty.isModifier === currentDifficulty.isModifier) {
                 return { conflict: "abbreviation" };
             }
         }
