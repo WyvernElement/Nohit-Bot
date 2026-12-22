@@ -45,16 +45,16 @@ async function run(message, args, client, user) {
     }
 
     if (parsed.undone){
-        const channel = await DiscordService.getDM(parsed.UserID);
-        for (const id of parsed.reviewMessage){
-            const message = await channel.messages.fetch(id);
-            try{
-                await message.edit(`**This review was reverted.**
-                ${(parsed.apology.length > 0) ? `\nA message from the perpetrator: "${parsed.apology}"` : ""}`);
+        try {
+            const channel = await DiscordService.getDM(parsed.UserID);
+            for (const id of parsed.reviewMessage) {
+                const msg = await channel.messages.fetch(id);
+                await msg.edit(`**This review was reverted.**
+              ${(parsed.apology.length > 0) ? `\nA message from the perpetrator: "${parsed.apology}"` : ""}`);
             }
-            catch (e){
-                console.log(`**[${parsed.nohitId}]** DM review message could not be fetched.`)
-            }
+        }
+        catch (e){
+            console.log(`**[${parsed.nohitId}]** DM review message could not be fetched.`)
         }
         if (parsed.verified){
             await NohitService.removeDQ(message.guildId, parsed.nohitId);

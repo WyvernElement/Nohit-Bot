@@ -27,6 +27,15 @@ function isAllowedVideoUrl(rawUrl) {
     return false;
 }
 
+function normalizeUrl(url){
+    if(url.includes("http://") || url.includes("https://")){
+        return url;
+    }
+    else{
+        return "https://" + url;
+    }
+}
+
 async function run(message, args, client, user) {
     if (args.length === 0) {
         return message.reply("Usage: `!submit <difficulty> <boss> <video url> [comment]`.\nExample: `!submit Death ks https://youtu.be/example first try`");
@@ -57,6 +66,8 @@ async function run(message, args, client, user) {
         return message.reply(user.getResponse("urlf"));
     }
 
+    const normalUrl = normalizeUrl(url);
+
     const existing = await NohitService.lookupByBoss(
         message.guildId,
         message.author.id,
@@ -69,7 +80,7 @@ async function run(message, args, client, user) {
         message.author.id,
         parsed.Diff,
         parsed.Boss.textName,
-        url,
+        normalUrl,
         args.join(" ")
     );
 

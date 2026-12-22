@@ -198,6 +198,11 @@ function getThumbnailUrl(nohitUrl){
             break;
         case 'youtube.com':
             id = url.searchParams.get('v');
+            break;
+        case 'bilibili.com':
+        case 'b23.tv':
+            return "https://terraria.wiki.gg/images/Map_Icon_Eye_of_Cthulhu_%28first_form%29.png?1b90a8"
+
     }
     if (!id){
         return;

@@ -20,16 +20,35 @@ class DiscordService{
     }
 
     async getDisplayName(userId, guildId){
-        /*const guild = await this.client.guilds.fetch(guildId);
-        const member = await guild.members.fetch(userId);*/
-        const member = await this.client.users.fetch(userId);
+        let member = null;
+        try {
+            const guild = await this.client.guilds.fetch(guildId);
+            member = await guild.members.fetch(userId);
+        }
+        catch (e) {
+            try {
+                member = await this.client.users.fetch(userId);
+            }
+            catch (e) {
+                return "Deleted User";
+            }
+        }
         return member.nickname ?? member.displayName;
     }
 
     async getProfilePicture(userId, guildId, size){
-        /*const guild = await this.client.guilds.fetch(guildId);
-        const member = await guild.members.fetch(userId);*/
-        const member = await this.client.users.fetch(userId);
+        let member = null;
+        try {
+            const guild = await this.client.guilds.fetch(guildId);
+            member = await guild.members.fetch(userId);
+        } catch (e) {
+            try {
+                member = await this.client.users.fetch(userId);
+            }
+            catch (e) {
+                return "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYYQq56Kpdj4mo8HZUdF4nX4kmtNSTSEHAwQBbaUESTdaP41Zms5kBAqnr&s=10";
+            }
+        }
         return member.displayAvatarURL({dynamic: true, size: size});
     }
 
