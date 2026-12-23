@@ -33,7 +33,7 @@ async function run(message, args, client, user){
             const resolved = NohitService.resolveDifficulty(message.guildId, nohit.Difficulty);
             const boss = NohitService.resolveBoss(message.guildId, resolved.base, nohit.Boss);
             if (boss){
-                response += `\n${count}. **[${nohit.ID}]** ${await DiscordService.getDisplayName(nohit.UserID, message.guildId)} - ${boss.textName + ' ' + boss.emoji} on ${resolved.emojis.join("")}`;
+                response += `\n${count}. **[${nohit.ID}]** ${await DiscordService.getDisplayName(nohit.UserID, message.guildId)} - ${boss.textName + ' ' + boss.emoji} on ${resolved.standard} ${resolved.emojis.join("")}`;
             }
         }
         else{
