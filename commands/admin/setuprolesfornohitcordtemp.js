@@ -1,4 +1,4 @@
-const SetupService = require("../../service/SetupService.js");
+const DiscordService = require("../../service/DiscordService.js");
 const ModerationService = require("../../service/ModerationService.js");
 
 async function run(message, args, client, user) {
@@ -10,27 +10,27 @@ async function run(message, args, client, user) {
     for (const [userId, value] of await message.guild.members.fetch()){
         const roles = value.roles.cache.keys();
         if (roles.some(e => ['1574254588499071056', '1577455432883118301'].includes(e))){
-            if (await ModerationService.grantUserRole(guildId, userId, 'Eternity')){
+            if (await ModerationService.grantUserRole(message.guildId, userId, 'Eternity')){
                 emode++;
             }
             else{
                 dupemode++;
             }
             
-            const roles = await ModerationService.getAssignableRoles(guildId);
-            let member = await ModerationService.getUser(guildId, userId);
-            await DiscordService.displayRole(guildId, member, 'Eternity', roles);
+            const roles = await ModerationService.getAssignableRoles(message.guildId);
+            let member = await ModerationService.getUser(message.guildId, userId);
+            await DiscordService.displayRole(message.guildId, member, 'Eternity', roles);
         }
         if (roles.some(e => ['1577455243203969134', '1574255267896623154'].includes(e))){
-            if (await ModerationService.grantUserRole(guildId, userId, 'Masochist')){
+            if (await ModerationService.grantUserRole(message.guildId, userId, 'Masochist')){
                 maso++;
             }
             else{
                 dupemaso++;
             }
-            const roles = await ModerationService.getAssignableRoles(guildId);
-            let member = await ModerationService.getUser(guildId, userId);
-            await DiscordService.displayRole(guildId, member, 'Masochist', roles);
+            const roles = await ModerationService.getAssignableRoles(message.guildId);
+            let member = await ModerationService.getUser(message.guildId, userId);
+            await DiscordService.displayRole(message.guildId, member, 'Masochist', roles);
         }
     }
 
