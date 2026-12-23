@@ -140,7 +140,7 @@ async function run(message, args, client, user) {
 
         if (await NohitService.lookupReview(message.guildId, parsed.ID)){
             await NohitService.removeReview(message.guildId, parsed.ID);
-             await message.reply(`Nohit **${parsed.ID}** reviewed!`);
+             await message.reply(`Request **${parsed.ID}** reviewed!`);
         }
         else{
             let next;
@@ -151,7 +151,7 @@ async function run(message, args, client, user) {
                 await NohitService.userData.saveJudges(message.guildId);
             }
 
-            await message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            await message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** on **${parsed.Difficulty}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
         }
     }
 

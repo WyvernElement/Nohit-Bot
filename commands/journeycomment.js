@@ -22,7 +22,7 @@ async function run(message, args, client, user){
 
     const comment = args.join(" ");
     await NohitService.journeyComment(message.guildId, journey, comment);
-    return message.reply((comment.length === 0) ? "Journey comment removed!" : "journey comment rewritten!");
+    return message.reply((comment.length === 0) ? "Journey comment removed!" : "Journey comment rewritten!");
 }
 
 module.exports = {

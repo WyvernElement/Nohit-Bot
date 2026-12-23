@@ -207,6 +207,7 @@ async function buildHelpEmbed(judge, admin, arg){
         const embed = new EmbedBuilder()
         .setColor(0xFF0000)
         .setTitle(`Click here for a complete list of commands, their descriptions, and how to use them!`)
+        .setURL('https://github.com/WyvernElement/Nohit-Bot/blob/master/README.md')
         .setDescription(((judge && arg != "j")
             ? "Use `!help j` for a list of judging commands!"
             : " ") + ((admin && arg != "a")
@@ -302,7 +303,10 @@ async function buildStatsEmbed(journeyStats, timeStats, nohitStats){
 
 
 async function pageButtons(page, total, id){
-    return new ActionRowBuilder().addComponents(
+    if (total < 2){
+        return;
+    }
+    return [new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`${id}:back`)
             .setLabel("Back")
@@ -313,7 +317,7 @@ async function pageButtons(page, total, id){
             .setLabel("Next")
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(page >= total - 1)
-    );
+    )];
 }
 
 

@@ -22,7 +22,7 @@ async function run(message, args, client, user){
 
     const reply = await message.reply({
         embeds : [embeds[page]],
-        components: [await pageButtons(page, embeds.length, 'alias')]
+        components: await pageButtons(page, embeds.length, 'alias')
     });
 
     const collector = reply.createMessageComponentCollector({time : 180 * 1000});
@@ -42,7 +42,7 @@ async function run(message, args, client, user){
 
             await interaction.update({
                 embeds : [embeds[nextPage]],
-                components: [await pageButtons(nextPage, embeds.length, 'alias')]
+                components: await pageButtons(nextPage, embeds.length, 'alias')
             });
             page = nextPage;
         } catch (e) {

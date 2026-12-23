@@ -148,6 +148,7 @@ addAdminAlias("togglemisc", ["tm"]);
 addAdminAlias("remove");
 addAdminAlias("associaterole", ["ar"]);
 addAdminAlias("associatespecialrole", ["asr"]);
+addAdminAlias("setuprolesfornohitcordtemp"); // TO REMOVE
 
 let totalCommands = 0;
 const startTime = new Date();

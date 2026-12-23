@@ -126,7 +126,7 @@ async function run(message, args, client, user) {
         if (titles.length > 1){
             titles[titles.length - 1] = "and " + titles.at(-1);
         }
-        awards = `\nTitle${titles.length > 1 ? "s" : ""} awarded: **${titles.join("**, **")}**!!`
+        awards = `\nTitle${titles.length > 1 ? "s" : ""} awarded: **${titles.length > 2 ? titles.join("**, **") : titles.join("** **")}**!!`
     }
 
     const action = existing
@@ -162,9 +162,9 @@ async function run(message, args, client, user) {
 function resolveLogString(remaining, difficultyText){
     switch(remaining){
         case 0: return `This was their final nohit on **${difficultyText}**!!`;
-        case 1: return `They have 1 nohit remaining!!`;
+        case 1: return `They have **1** nohit remaining!!`;
         case true: return "";
-        default: return `They have ${remaining} nohits remaining!!`
+        default: return `They have **${remaining}** nohits remaining!!`
     }
 }
 

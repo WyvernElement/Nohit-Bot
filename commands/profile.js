@@ -5,7 +5,8 @@ const { MessageFlags } = require('discord.js');
 const Description = "Displays you or a provided user's nohitter profile!";
 
 async function run(message, args, client, user){
-    const target = NohitService.userData.checkUser(message.guildId, args[0]) ? NohitService.userData.getUser(message.guildId, args[0]) : user;
+    const id = args[0]?.replace(/<@|>/g, "");
+    const target = NohitService.userData.checkUser(message.guildId, id) ? NohitService.userData.getUser(message.guildId, id) : user;
     if (!target.OwnedNohits.size){
         return message.reply("This command can only be used for people who have submitted nohits, sorry.");
     }

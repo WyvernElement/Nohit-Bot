@@ -77,6 +77,14 @@ async function fallgod(message){
     return message.reply("Cute. Unfortunately, that won't work. You cannot escape me.");
 }
 
+async function cit(message){
+    return message.reply("https://tenor.com/view/mega-shark-versus-giant-octopus-gif-11543346");
+}
+
+async function woof(message){
+    return message.reply("https://cdn.discordapp.com/attachments/1584439650389331968/1585324133623795782/PXL_20260605_040531495.jpg?ex=6b2d3fa7&is=6b2bee27&hm=41459cddcb4c70354ab58381b85964b97d46476346500c53d3662b7fc2017bbb&");
+}
+
 module.exports = {
     await,
     buh,
@@ -89,5 +97,7 @@ module.exports = {
     fargo,
     calamity,
     death,
-    fallgod
+    fallgod,
+    cit,
+    woof
 };

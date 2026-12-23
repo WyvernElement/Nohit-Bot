@@ -16,7 +16,7 @@ async function run(message, args, client, user){
         count++;
         const journey = await NohitService.lookupJourney(message.guildId, obj.ID);
         const diff = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-        response += `\n${count}. **[${journey.ID}]** ${await DiscordService.getDisplayName(journey.UserID, message.guildId)} - ${journey.Difficulty} ${diff.emojis.join(" ")}`;
+        response += `\n${count}. **[${journey.ID}]** ${await DiscordService.getDisplayName(journey.UserID, message.guildId)} - ${journey.Difficulty} ${diff.emojis.join("")}`;
     }
     if (objects.length === 0){
         response += "\nNone!";
@@ -30,12 +30,16 @@ async function run(message, args, client, user){
         count++;
         if (obj.Nohit){
             const nohit = await NohitService.lookup(message.guildId, obj.ID);
-            response += `\n${count}. **[${nohit.ID}]** ${await DiscordService.getDisplayName(nohit.UserID, message.guildId)} - ${nohit.Boss} on ${nohit.Difficulty}`;
+            const resolved = NohitService.resolveDifficulty(message.guildId, nohit.Difficulty);
+            const boss = NohitService.resolveBoss(message.guildId, resolved.base, nohit.Boss);
+            if (boss){
+                response += `\n${count}. **[${nohit.ID}]** ${await DiscordService.getDisplayName(nohit.UserID, message.guildId)} - ${boss.textName + ' ' + boss.emoji} on ${resolved.emojis.join("")}`;
+            }
         }
         else{
             const journey = await NohitService.lookupJourney(message.guildId, obj.ID);
             const diff = NohitService.resolveDifficulty(message.guildId, journey.Difficulty);
-            response += `\n${count}. **[${journey.ID}]** ${await DiscordService.getDisplayName(journey.UserID, message.guildId)} - ${journey.Difficulty} ${diff.emojis.join(" ")}`;
+            response += `\n${count}. **[${journey.ID}]** ${await DiscordService.getDisplayName(journey.UserID, message.guildId)} - ${journey.Difficulty} ${diff.emojis.join("")}`;
         }
     }
     if (objects2.length === 0){
