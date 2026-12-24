@@ -6,6 +6,8 @@ async function run(message, args, client, user) {
     let maso = 0;
     let dupemode = 0;
     let dupemaso = 0;
+    let extra = 0;
+    const serverRoles = await ModerationService.getAssignableRoles(message.guildId);
 
     for (const [userId, value] of await message.guild.members.fetch()){
         const roles = value.roles.cache.keys();
@@ -31,9 +33,20 @@ async function run(message, args, client, user) {
                 dupemaso++;
             }
         }
+
+        for (const [name, ids] of serverRoles){
+            if (roles.some(e => ids.base === e || ids.display === e)){
+                if (await ModerationService.grantUserRole(message.guildId, userId, name)){
+                    extra++;
+                    const roles = await ModerationService.getAssignableRoles(message.guildId);
+                    let member = await ModerationService.getUser(message.guildId, userId);
+                    await DiscordService.displayRole(message.guildId, member, name, roles);
+                }
+            }
+        }
     }
 
-    return message.reply(`Recorded ${emode} Eternity completions and ${maso} Masochist completions, plus ${dupemode} Eternity and ${dupemaso} Masochist roles already awarded.`);
+    return message.reply(`Recorded ${emode} Eternity completions and ${maso} Masochist completions, plus ${dupemode} Eternity and ${dupemaso} Masochist roles already awarded.\n${extra} nohit roles were also discovered and given.`);
 }
 
 module.exports = {

@@ -8,6 +8,7 @@
 
     "lfdb": "Hey, you need to give a difficulty AND a boss alias.",
 
+    "d": "This {0} has been deleted.",
 
 
     "lfn": "That's not a valid {0} ID!",
@@ -58,6 +59,11 @@
     "jfnull": "That journey does not exist.",
     "jfnull1": "{0} done anything on that difficulty!",
     "jfnull2": "I cannot find anything under those identifiers. Try something else, I guess.",
+
+    "catfnull": "I can't find any nohits for those identifiers.",
+    "catfnull1": "Nope, got nothing. Try something else?",
+    "catfnull2": "Not seeing anything for that.",
+    "catfnull3": "I'd say it's kind of impressive I can't find anything, but you're probably just doing this on something that just got added.",
 
     "dqfnull": "Can't find any disqualified nohits matching that description.",
     "dqfnull1": "No, sorry, I got nothing. That's a little impressive, honestly.",

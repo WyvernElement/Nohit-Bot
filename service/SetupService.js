@@ -186,7 +186,7 @@ async function reformatCompletedJourneys(guildId){
 
 async function run(guildId, guild){
     for (const nohit of NohitService.nohitData.nohits.get(guildId).values()){
-        const boss = NohitService.resolveBoss(guildId, NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base, nohit.Boss.replace(" ", ""));
+        const boss = NohitService.resolveBoss(guildId, NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base, nohit.Boss.replaceAll(" ", ""));
         nohit.Boss = boss?.textName ?? nohit.Boss;
     }
     await NohitService.nohitData.saveNohits(guildId);

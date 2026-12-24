@@ -36,7 +36,7 @@ async function run(message, args, client, user){
             bossNames.splice(index, 1);
         }
     }
-    let response = `__Remaining nohits for **${await DiscordService.getDisplayName(journey.UserID)}** on **${journey.Difficulty}** mode__ ${resolved.emojis.join("")}\n\n`;
+    let response = `__Remaining nohits for **${await DiscordService.getDisplayName(journey.UserID, message.guildId)}** on **${journey.Difficulty}** mode__ ${resolved.emojis.join("")}\n\n`;
     if (bossNames.length){
         for(const boss of bossNames){
             response += boss + "\n";

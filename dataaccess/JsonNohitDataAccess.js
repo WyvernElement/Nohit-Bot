@@ -523,6 +523,7 @@ class JsonNohitDataAccess {
                     journey.Finished = true;
                 }
             }
+
             return journey;
         }
     }
@@ -545,6 +546,21 @@ class JsonNohitDataAccess {
             }
         }
         return undefined;
+    }
+
+    async deleteJourney(guildId, journey){
+        journey.UserID = 0;
+        journey.Difficulty = "Deleted";
+        journey.NohitIDs = [];
+        journey.SpecialIDs = [];
+        journey.Playlist = "Deleted";
+        journey.V = 0;
+        journey.DQ = 0;
+        journey.Pending = 0;
+        journey.Completed = false;
+        journey.Finished = false;
+        journey.Comment = "Deleted";
+        await this.updateJourneySave(guildId, journey);
     }
 
     async lookupCompletedJourney(guildId, id, nohit){
@@ -579,6 +595,10 @@ class JsonNohitDataAccess {
 
     async completedJourneysList(guildId){
         return this.completedJourneys.get(guildId);
+    }
+
+    getAllNohits(guildId){
+        return this.nohits.get(guildId);
     }
 
     getTotal(guildId){

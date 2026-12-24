@@ -15,7 +15,7 @@ async function run(message, args, client, user){
     }
     else{
         if (parsed.missing.length > 1) { parsed.missing[parsed.missing.length - 1] = `**and** ${parsed.missing.at(-1)}` }
-        return message.reply(`Error: aliases **${parsed.missing.join((parsed.missing.length > 2) ? ", " : " ")}** do not exist exist!`);
+        return message.reply(`Error: aliases **${parsed.missing.join((parsed.missing.length > 2) ? ", " : " ")}** do not exist!`);
     }
 }
 

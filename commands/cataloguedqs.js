@@ -21,7 +21,7 @@ async function run(message, args, client, user){
     const catalogueData = await NohitService.catalogueDQs(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num);
 
     if(!catalogueData || catalogueData.length === 0){
-        return message.reply(user.getResponse("dqfnull"));
+        return message.reply(user.getResponse((!parsed.Boss || parsed.Boss.textName) ? "dqfnull" : "nfb"));
     }
 
     const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false, true, parsed.Diff, parsed.Boss);

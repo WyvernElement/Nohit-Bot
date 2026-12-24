@@ -218,6 +218,13 @@ class NohitService {
         return journey;
     }
 
+    async deleteJourney(guild, journey){
+        await this.nohitData.removeCompletedJourney(guild, journey.ID, false);
+        const bias = this.resolveDifficulty(guild, journey.Difficulty)?.base.bias;
+        await this.updatePinnedQueueMessages(guild, bias);
+        await this.nohitData.deleteJourney(guild, journey);
+    }
+
     async submit(guildId, userId, difficulty, boss, url, comment){
         const resolved = this.resolveDifficulty(guildId, difficulty);
         if (!resolved) {
@@ -246,7 +253,7 @@ class NohitService {
     async deleteNohit(guildId, nohit){
         await this.removeReview(guildId, nohit.ID);
         await this.nohitData.removeCompletedJourney(guildId, nohit.ID, true);
-        const bias = this.resolveDifficulty(guildId, nohit.Difficulty).base.bias;
+        const bias = this.resolveDifficulty(guildId, nohit.Difficulty)?.base.bias;
         await this.updatePinnedQueueMessages(guildId, bias);
         await this.nohitData.deleteNohit(guildId, nohit);
     }
@@ -443,7 +450,8 @@ class NohitService {
             if (!resolved){
                 continue;
             }
-            if (!this.resolveBoss(guildId, resolved.base, nohit.Boss)){
+            const resolvedBoss = this.resolveBoss(guildId, resolved.base, nohit.Boss);
+            if (!resolvedBoss){
                 Stats.L++
                 continue;
             }
@@ -454,7 +462,7 @@ class NohitService {
                     DQ: 0,
                     P: 0,
                     T: 0,
-                    Special: resolved.base.special
+                    Special: resolved.base.special || resolvedBoss.special
                 });
             }
             if (!Users.has(nohit.UserID)){
@@ -1071,6 +1079,68 @@ class NohitService {
         id: nohit.ID};
     }
 
+    async mergeUserData(guild, currentUser, replacingUser, swap){
+        const toReplace = new Map();
+        const newID = replacingUser.ID;
+        let journeys = 0;
+        let nohits = 0;
+        let deletes = 0;
+        for (const jid of replacingUser.OwnedNohits.values()){
+            const journey = await this.lookupJourney(guild, jid);
+            const remove = new Map();
+            for (const nid of journey.NohitIDs.concat(journey.SpecialIDs)){
+                const nohit = await this.lookup(guild, nid);
+                remove.set(nohit.Boss, nohit.ID);
+            }
+            toReplace.set(journey.Difficulty, remove);
+        }
+
+        for (const jid of currentUser.OwnedNohits.values()){
+            const journey = await this.lookupJourney(guild, jid);
+            const needingRemoval = toReplace.get(journey.Difficulty);
+            for (const nid of journey.NohitIDs.concat(journey.SpecialIDs)){
+                const nohit = await this.lookup(guild, nid);
+                if (needingRemoval?.get(nohit.Boss)){
+                    console.log(nohit.Difficulty + ' -> ' + nohit.Boss);
+                    await this.deleteNohit(guild, nohit);
+                    deletes++;
+                }
+                else{
+                    nohit.UserID = newID;
+                    await this.nohitData.setNohit(guild, nohit);
+                    nohits++;
+                }
+            }
+
+            if (needingRemoval){
+                currentUser.OwnedNohits.delete(journey.Difficulty);
+                await this.deleteJourney(guild, journey);
+            }
+            else{
+                journey.UserID = newID;
+                await this.nohitData.updateJourney(guild, journey)
+                journeys++;
+            }
+        }
+
+        if (swap){
+            const temp = structuredClone(currentUser); // unfinished and i prob wont bother finishing it
+            currentUser = structuredClone(replacingUser);
+            replacingUser = temp;
+        }
+        await this.userData.removeUser(guild, currentUser.ID);
+        replacingUser.OwnedNohits = new Map([...currentUser.OwnedNohits, ...replacingUser.OwnedNohits]);
+        await this.userData.addUser(guild, newID, replacingUser);
+
+        await this.portReplaceReviews(guild, currentUser.ID, newID);
+
+        await this.nohitData.saveJourneys(guild);
+        await this.nohitData.saveNohits(guild);
+        await this.userData.saveUsers(guild);
+
+        return { journeys, nohits, deletes };
+    }
+
     async portUserData(guild, userObj, newID){
         if (userObj.OwnedNohits.size === 0){
             return;
@@ -1101,12 +1171,31 @@ class NohitService {
             }
         }
 
+        await this.portReplaceReviews(guild, oldID, newID);
+
         await this.nohitData.saveJourneys(guild);
         await this.nohitData.saveNohits(guild);
         await this.userData.saveUsers(guild);
 
         return { journeys, nohits };
     }
+
+    async portReplaceReviews(guildId, oldID, replacementID){
+        for (const [id, nohit] of this.nohitData.getAllNohits(guildId)){
+            if (nohit.JudgeID === oldID){
+                nohit.JudgeID = replacementID;
+                this.nohitData.setNohit(guildId, nohit);
+            }
+        }
+
+        if (this.checkJudge(guildId, oldID)){
+            const judge = this.userData.getJudge(guildId, oldID);
+            await this.removeJudge(guildId, oldID);
+            await this.addJudge(guildId, replacementID, judge.DefaultAlias, judge.Emoji, judge.Quote);
+            await this.userData.setJudgeAliases(guildId, replacementID, judge.Aliases);
+        }
+    }
+    
 }
 const service = new NohitService();
 ModerationService.userData = service.userData;

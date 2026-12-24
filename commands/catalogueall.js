@@ -20,7 +20,7 @@ async function run(message, args, client, user){
     const catalogueData = await NohitService.catalogue(message.guildId, parsed.Diff, parsed.Boss?.name, parsed.num, false);
 
     if(!catalogueData || catalogueData.length === 0){
-        return message.reply(user.getResponse("nfb"));
+        return message.reply(user.getResponse((!parsed.Boss || parsed.Boss.textName) ? "catfnull" : "nfb"));
     }
 
     const replyPayload = await buildCatalogueEmbed(message.guildId, catalogueData, false, false, parsed.Diff, parsed.Boss);

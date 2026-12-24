@@ -130,6 +130,9 @@ async function getJourneyAndReply(message, user, args, diffWarn, self){ // self 
     if (self && journey.UserID != message.author.id){
         return message.reply(user.getResponse("lfu", "journey"));
     }
+    if (journey.Difficulty === 'Deleted' && journey.UserID === 0){
+        return message.reply(user.getResponse("d", "journey"));
+    }
     return { journey, parsed };
 }
 

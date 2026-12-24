@@ -79,6 +79,7 @@ async function buildProfileComponents(guild, user, top, nohits, journeys){
     const config = await ModerationService.getConfig(guild)
     const displayName = await DiscordService.getDisplayName(user.ID, guild);
     const roles = await getRoleIcons(guild, user);
+    const judge = NohitService.checkJudge(guild, user.ID);
     const description = `${user.selectedTitle ? `***${user.selectedTitle}***\n` : ""}${user.nohitStatus?.length > 0 ? user.nohitStatus.slice(0, 500) : ""}\n\n${user.favoriteBoss ? `*Favorite boss:* ***${user.favoriteBoss}***` : ""}`;
     const profilePicture = await DiscordService.getProfilePicture(user.ID, guild);
     const nohit = await NohitService.lookup(guild, user.featuredNohit);
@@ -90,7 +91,7 @@ async function buildProfileComponents(guild, user, top, nohits, journeys){
     .setAccentColor(Number(config.getTitleColor(user.selectedTitle) ?? 0xD3D3D3))
     .addSectionComponents((section) => section
         .addTextDisplayComponents(
-            (textDisplay) => textDisplay.setContent(`**__${displayName}'s Profile__** ${roles.join(" ")}`),
+            (textDisplay) => textDisplay.setContent(`**__${displayName}'s Profile__** ${roles.join(" ")} ${judge ? "\n-# **__Nohit Judge__**": ""}`),
             (textDisplay) => textDisplay.setContent(`${description.length > 4 ? description : "I don't think it's actually possible for this message to show up, so if you're seeing this, congratulations! You broke something!"}`)
         )
         .setThumbnailAccessory((thumbnail) => thumbnail.setURL(profilePicture))

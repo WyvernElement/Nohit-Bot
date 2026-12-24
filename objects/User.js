@@ -85,6 +85,7 @@ class User{
                 value = this.random(10);
                 break;
             case "lfsnarky":
+            case "catfnull":
             case "dqfnull":
                 value = this.random(3);
                 break;
