@@ -151,7 +151,10 @@ async function run(message, args, client, user) {
                 await NohitService.userData.saveJudges(message.guildId);
             }
 
-            await message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** on **${parsed.Difficulty}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**` : ""}`);
+            await message.reply(`Nohit **${parsed.ID} - ${parsed.Boss}** on **${parsed.Difficulty}** reviewed${(!ver && !joke) ? "; DQ added to archive." : "!"}${(next?.ID) ? `\nNext nohit: **${next.ID} - [${next.Boss}](<${next.Url}>)**${
+                next.UserComment && next.UserComment != 'No user comment'
+                ? `\nUser comment: *"${next.UserComment}"*`
+                : ''}` : ""}`);
         }
     }
 

@@ -85,7 +85,7 @@ class NohitService {
                 await this.nohitData.filterDQs(guildId, key);
             }
             else{
-                await this.nohitData.filterDQs(guildId, undefined, key, value);
+                await this.nohitData.filterDQs(guildId, undefined, user.ID, key, value);
             }
         }
         else{
@@ -169,9 +169,13 @@ class NohitService {
             message += "\n~✦~ None! ;3c"
         }
         else{
-            for (const id of ids){
+            const rem = ids - 20
+            for (const id of ids.slice(0, 20)){
                 const nohit = await this.lookup(guildId, id);
                 message += `\n\t\t~✦~     **[${id}] ${nohit.Boss}** on **${nohit.Difficulty}** by <@${nohit.UserID}>`
+            }
+            if (rem > 0){
+                message += `... *+${rem}*`
             }
         }
         message += `\n\n⋆.˚ —★ ─⟢───⟢───⟢───⟢───⟢───⟢───⟢───⟢───⟢─ ★— ˚.⋆`
@@ -318,7 +322,8 @@ class NohitService {
         let message = `**┌──────── ⋆⋅☆⋆♡⋆☆⋅⋆ ────────┐**
     ♡**__Finished nohit journeys that currently need judging__**♡`
         let count = 0;
-        for (const obj of await this.getViableCompletedJourneys(guildId, bias, true, true)){
+        const { journeys: objects, remaining: rem } = await this.getViableCompletedJourneys(guildId, bias, true, true, 10);
+        for (const obj of objects){
             count++;
             const journey = await this.lookupJourney(guildId, obj.ID);
             message += `\n${count}. **[${journey.ID}]** - <@${journey.UserID}> (${journey.Difficulty})`;
@@ -326,12 +331,16 @@ class NohitService {
         if (count === 0){
             message += `\n\t֎ None! :3 ֎`;
         }
+        if (rem > 0){
+            message += `... *+${rem}*`;
+        }
         message += `\n**└──────── ⋆⋅☆⋆♡⋆☆⋅⋆ ────────┘**
 
 •⋅⋅•⋅⊰⋅⋅•⋅⋅•⋅⊰⋅•⋅⋅•∙∘☽༓☾∘∙•⋅⋅•⋅⊰⋅•⋅⋅•⋅⋅⊰⋅•⋅⋅•
     ❅**__Finished miscellaneous nohit journeys__ **❅`
         count = 0;
-        for (const obj of await this.getViableCompletedJourneys(guildId, bias, true, false)){
+        const { journeys: objects2, remaining: rem2 } = await this.getViableCompletedJourneys(guildId, bias, true, false, 8);
+        for (const obj of objects2){
             count++;
             if (obj.Nohit){
                 const nohit = await this.lookup(guildId, obj.ID);
@@ -345,18 +354,25 @@ class NohitService {
         if (count === 0){
             message += `\n\t֎ None! :3 ֎`;
         }
+        if (rem2 > 0){
+            message += `... *+${rem2}*`;
+        }
         message += `\n•⋅⋅•⋅⊰⋅⋅•⋅⋅•⋅⊰⋅•⋅⋅•∙∘☽༓☾∘∙•⋅⋅•⋅⊰⋅•⋅⋅•⋅⋅⊰⋅•⋅⋅•
 
 ✿•∘ɷ∘•✿••✿•∘ɷ∘•✿•✿•∘ɷ∘•✿••✿•∘ɷ∘•✿
     ✰**__Completed journeys with DQs__**✰`
         count = 0;
-        for (const obj of await this.getViableCompletedJourneys(guildId, bias, false)){
+        const { journeys: objects3, remaining: rem3 } = await this.getViableCompletedJourneys(guildId, bias, false, 7);
+        for (const obj of objects3){
             count++;
             const journey = await this.lookupJourney(guildId, obj.ID);
             message += `\n${count}. **[${journey.ID}]** - <@${journey.UserID}> (${journey.Difficulty} | ${journey.DQ})`;
         }
         if (count === 0){
             message += `\n\t֎ None! :3 ֎`;
+        }
+        if (rem3 > 0){
+            message += `\n... *+${rem3}*`;
         }
         message += `\n✿•∘ɷ∘•✿••✿•∘ɷ∘•✿•✿•∘ɷ∘•✿••✿•∘ɷ∘•✿`
         return fitDiscordMessage(message);
@@ -370,7 +386,7 @@ class NohitService {
         return await this.nohitData.completedJourneysList(guildId);
     }
 
-    async getViableCompletedJourneys(guildId, bias, filterDQs, filterMisc){
+    async getViableCompletedJourneys(guildId, bias, filterDQs, filterMisc, max){
         let list = await this.nohitData.completedJourneysList(guildId);
         let map = [];
         for (const obj of list){
@@ -426,7 +442,8 @@ class NohitService {
                 map.push(journey.DQ !== 0);
             }
         }
-        return list.filter((e, i) => map[i]);
+        list = list.filter((e, i) => map[i])
+        return { journeys: list.slice(0, max ?? 10), remaining: list.length - (max ?? 10)};
     }
 
     async nohitStats(guildId){
@@ -974,8 +991,11 @@ class NohitService {
     async addModifiers(guildId, difficulty, modifiers){
         const result = [];
         for(const modifier of modifiers){
-            if(!modifier || difficulty.allowedModifiers.has(modifier.name) || !modifier.isModifier){
-                result.push(false)
+            if(!modifier || !modifier.isModifier){
+                result.push(undefined)
+            }
+            else if (difficulty.allowedModifiers.has(modifier.name)){
+                result.push(!difficulty.removeModifier(modifier.name));
             }
             else{
                 result.push(difficulty.addModifier(modifier.name));

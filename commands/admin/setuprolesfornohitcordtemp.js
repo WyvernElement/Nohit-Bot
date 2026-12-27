@@ -34,7 +34,7 @@ async function run(message, args, client, user) {
             }
         }
 
-        for (const [name, ids] of serverRoles){
+        for (const name of serverRoles.keys()){
             if (roles.some(e => ids.base === e || ids.display === e)){
                 if (await ModerationService.grantUserRole(message.guildId, userId, name)){
                     extra++;

@@ -1,4 +1,3 @@
-const { buildNohitEmbed } = require("../discord/embed_builder.js");
 const NohitService = require("../service/NohitService.js");
 
 const { parseForKeywords } = require("../discord/argument_util.js");
@@ -18,13 +17,19 @@ async function run(message, args, client, user){
     }
 
     let flag;
+    let judge = NohitService.checkJudge(message.guildId, user.ID);
     const parsed = parseForKeywords(message.guildId, args);
+    if (judge){
+        if (parsed.ID && parsed.ID != user.ID){
+            user = NohitService.userData.getUser(message.guildId, parsed.ID);
+        }
+    }
     if (parsed.num){
         nohit = await NohitService.lookup(message.guildId, parsed.num);
         if (!nohit){
             return message.reply(user.getResponse("lfn", "DQ"));
         }
-        if (nohit.UserID != message.author.id){
+        if (!judge && nohit.UserID != message.author.id){
             return message.reply(user.getResponse("lfu", "nohit"));
         }
         flag = await NohitService.addBlacklist(message.guildId, user, parsed.num, true);
@@ -36,7 +41,7 @@ async function run(message, args, client, user){
         if (!parsed.Boss){
             return message.reply(user.getResponse("nfb"));
         }
-        nohit = await NohitService.lookupByBoss(message.guildId, message.author.id, parsed.Diff, parsed.Boss.name);
+        nohit = await NohitService.lookupByBoss(message.guildId, user.ID, parsed.Diff, parsed.Boss.name);
         flag = await NohitService.addBlacklist(message.guildId, user, parsed.Diff, parsed.Boss.textName);
         if (!nohit){
             return message.reply(user.getResponse(flag ? "dqma" : "dqmr"));

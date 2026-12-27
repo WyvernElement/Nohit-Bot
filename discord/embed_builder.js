@@ -191,7 +191,7 @@ async function journeyFields(guildId, journeys){
             value: `${(j.V > 0) ? `\nVerified: ${j.V}` : ""}${(j.DQ > 0) ? `\nDisqualified: ${j.DQ}` : ""}${(j.Pending > 0) ? `\nPending: ${j.Pending}` : ""}${special}`
         })
     }
-    return fields;
+    return fields.slice(0,20); // could go to 25 but i really hate how long these get
 }
 
 

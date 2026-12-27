@@ -1,3 +1,5 @@
+const getRandomPetPull = require('./gambling');
+
 async function await(message, args, client, user) {
     return message.reply(`${awai()}`);
 }
@@ -85,6 +87,25 @@ async function woof(message){
     return message.reply("https://cdn.discordapp.com/attachments/1584439650389331968/1585324133623795782/PXL_20260605_040531495.jpg?ex=6b2d3fa7&is=6b2bee27&hm=41459cddcb4c70354ab58381b85964b97d46476346500c53d3662b7fc2017bbb&");
 }
 
+async function que(message){
+    return message.reply(`**__Members awaiting execution:__**
+1. reddj`);
+}
+
+async function gamble(message, args, client, user){
+    const day = (new Date()).getDate();
+    if (user.ResponseTable.get('date') != day){
+        user.ResponseTable.set('date', day);
+        const {stars, rarity, name, url} = getRandomPetPull();
+        return message.reply({
+            content: `A command that allows you to glimpse NEVER-BEFORE SEEN\\*, EXCLUSIVE\\* images of our lovely staff members' pets!\n
+Your pull: ${stars}\n**__${rarity}__**\n*"${name}"*\n\n
+-# *\*Images provided are not exclusive and may have been seen before.*`,
+            files: [`${url}`]
+        })
+    }
+}
+
 module.exports = {
     await,
     buh,
@@ -99,5 +120,7 @@ module.exports = {
     death,
     fallgod,
     cit,
-    woof
+    woof,
+    que,
+    //gamble
 };

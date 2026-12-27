@@ -400,10 +400,10 @@ class JsonNohitDataAccess {
         return match[0];
     }
 
-    async filterDQs(guildId, num, diff, boss){
+    async filterDQs(guildId, num, user, diff, boss){
         let guildDQs = this.dqs.get(guildId)
         if (diff){
-            guildDQs = guildDQs.filter(e => e.Difficulty != diff || e.Boss != boss);
+            guildDQs = guildDQs.filter(e => e.UserID != user || e.Difficulty != diff || e.Boss != boss);
         }
         else{
             guildDQs = guildDQs.filter(e => e.ID != num && e.UserID != num);

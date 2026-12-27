@@ -105,6 +105,14 @@ class Difficulty{
         }
         return false;
     }
+    
+    removeModifier(modifier){
+        if(!this.isModifier){
+            this.allowedModifiers.delete(modifier);
+            return true;
+        }
+        return false;
+    }
 
     allowsModifier(modifier){
         if(!this.isModifier){
