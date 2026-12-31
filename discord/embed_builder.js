@@ -18,13 +18,14 @@ async function buildNohitEmbed(nohit, guildId){
     // takes in a nohit, returns an embed
     const difficulty = NohitService.resolveDifficulty(guildId, nohit.Difficulty)?.base;
     const icons = NohitService.resolveBoss(guildId, difficulty, nohit.Boss)?.iconUrls;
+    const journey = await NohitService.lookupByUser(guildId, nohit.UserID, nohit.Difficulty);
     const embed = new EmbedBuilder()
     .setColor(getColor(nohit.Verification))
     .setTitle(`${nohit.Boss} on ${nohit.Difficulty} mode`)
     .setURL(nohit.Url)
     .setAuthor({name: await DiscordService.getDisplayName(nohit.UserID, guildId), iconURL: await DiscordService.getProfilePicture(nohit.UserID, guildId)})
     .setThumbnail((icons ?? [null])[Math.floor(Math.random() * (icons?.length ?? 1))])
-    .setDescription(`ID: ${nohit.ID}\nSubmitted on: ${formatTimestamp(nohit.Timestamp)}`)
+    .setDescription(`ID: ${nohit.ID}${journey ? '-' + journey.ID : ''}\nSubmitted on: ${formatTimestamp(nohit.Timestamp)}`)
     .addFields(
         {name: 'User Comment', value: (nohit.UserComment === "") ? "No user comment" : nohit.UserComment},
         {name: `${nohit.Verification} ${(nohit.Verification === "Pending") ? "verification": ""}`, value: (nohit.JudgeComment === "Pending") ? "No judge comment" : nohit.JudgeComment},
@@ -321,14 +322,14 @@ async function pageButtons(page, total, id){
 }
 
 
-async function buildAliasesEmbeds(rDifficulty, aliasV){
-    let fields = await aliasFields(rDifficulty, aliasV);
+async function buildAliasesEmbeds(standard, difficulty, aliasV){
+    let fields = await aliasFields(difficulty, aliasV);
     let embeds = [];
     let i = 1;
     for(const field of fields){
         const embed = new EmbedBuilder()
             .setColor(0x00ffff)
-            .setTitle(`Boss aliases for ${rDifficulty.standard}`)
+            .setTitle(`Boss aliases for ${standard}`)
             .setDescription(`Aliases are not case sensitive. The original names will also work.`)
             .addFields(field)
             .setFooter({text: `Page ${i} of ${fields.length}`});
@@ -339,7 +340,7 @@ async function buildAliasesEmbeds(rDifficulty, aliasV){
 }
 
 async function aliasFields(rDifficulty, aliasV){
-    const sortedBosses = rDifficulty.base.bosses.sort((a, b) => compareBosses(a, b));
+    const sortedBosses = rDifficulty.bosses.sort((a, b) => compareBosses(a, b));
     let aliases = [...aliasV];
     let fields = [];
     for (const boss of sortedBosses){

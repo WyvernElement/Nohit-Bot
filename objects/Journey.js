@@ -49,7 +49,7 @@ class Journey{
     }
 
     setPlaylist(link){
-        const cleanedLink = link.split("?si=")[0].split("&si=")[0];  // removes stupid tracker from links automatically
+        const cleanedLink = link?.split("?si=")[0].split("&si=")[0];  // removes stupid tracker from links automatically
         this.Playlist = cleanedLink;
     }
 

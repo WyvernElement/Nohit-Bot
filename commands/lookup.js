@@ -1,6 +1,4 @@
 const { buildNohitEmbed } = require("../discord/embed_builder.js");
-const NohitService = require("../service/NohitService.js");
-
 const { getNohitAndReply } = require("../discord/argument_util");
 
 const Description = "Looks up a nohit by ID or boss, difficulty, and user.";

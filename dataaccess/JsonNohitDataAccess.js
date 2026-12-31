@@ -294,6 +294,10 @@ class JsonNohitDataAccess {
         return id;
     }
 
+    getAliases(guildId){
+        return this.aliases.get(guildId);
+    }
+
     async addAlias(guildId, alias, boss){
         this.aliases.get(guildId).set(alias, boss);
         await this.saveAliases(guildId);

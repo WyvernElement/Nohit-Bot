@@ -83,7 +83,7 @@ async function run(message, args, client, user) {
 
     const journey = await NohitService.lookupByUser(message.guildId, parsed.UserID, parsed.Difficulty);
     const diff = NohitService.resolveDifficulty(message.guildId, parsed.Difficulty).base;
-    const specialBoss = NohitService.resolveBoss(message.guildId, diff, parsed.Boss).special;
+    const specialBoss = NohitService.resolveBoss(message.guildId, diff, parsed.Boss)?.special;
     if (specialBoss){
         await NohitService.removeCompletedJourney(message.guildId, parsed.ID, diff.bias, true);
         if (judge){
@@ -129,7 +129,7 @@ async function run(message, args, client, user) {
                 await message.reply(msg);
             }
             try {
-                let member = await DiscordService.getMember(journey.UserID);
+                let member = await ModerationService.getUser(message.guildId, journey.UserID);
                 await DiscordService.displayRole(message.guildId, member, parts[0], await ModerationService.getAssignableRoles(message.guildId));
             }
             catch (e){

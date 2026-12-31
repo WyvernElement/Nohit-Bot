@@ -49,10 +49,10 @@ async function run(message, args, client, user){
         const result = await NohitService.mergeUserData(message.guildId, parse.User, parse.newUser, false);
         return message.reply(`**Successfully transferred all information related to <@${parse.OldID}> to <@${parse.ID}>.\nOld nohits were replaced, with ${result.deletes} deletions.\nUpdated ${result.nohits} nohits across ${result.journeys} journeys.**`);
     }
-    /*else if (args[2] === 'replacenew'){
+    else if (args[2] === 'replacenew'){
         const result = await NohitService.mergeUserData(message.guildId, parse.newUser, parse.User, true);
         return message.reply(`**Successfully transferred all information related to <@${parse.OldID}> to <@${parse.ID}>.\nNew nohits were replaced, with ${result.deletes} deletions.\nUpdated ${result.nohits} nohits across ${result.journeys} journeys.**`);
-    }*/ // Doesn't work but is probably useless anyways
+    }
     else if (parse.newUser.OwnedNohits.size > 0){
         return message.reply("Information can only be ported to an empty account.");
     }

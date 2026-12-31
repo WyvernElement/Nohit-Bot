@@ -95,6 +95,10 @@ ${dq} = Disqualified, needs redo
         }
     }
 
+    if (sortedNohits?.length + specials?.length === 3){ // 3 from the titles
+        response += "\n*I'm afraid nothing's been submitted to this journey.*"
+    }
+
     if (journey.Comment.length > 0){
         response += `\n\n**__Commentary:__**\n"${journey.Comment}"`;
     }

@@ -50,7 +50,8 @@ ${v} = Verified
 ${dq} = Disqualified, needs redo
 :question: = Submitted, yet to be reviewed\n`;
 
-    for (const nohit of await nohitsInSubmissionOrder(message.guildId, difficulty, journey.NohitIDs)){
+    const nohits = await nohitsInSubmissionOrder(message.guildId, difficulty, journey.NohitIDs);
+    for (const nohit of nohits){
         const [year, month, day] = nohit.Timestamp.slice(0, 10).split('-');
         const formattedDate = `${month}/${day}/${year}`;
         response += `\n${nohit.ID} - ${nohit.Boss} - ${verificationEmoji(nohit)} - *${formattedDate}*`;
@@ -65,6 +66,10 @@ ${dq} = Disqualified, needs redo
             const boss = NohitService.resolveBoss(message.guildId, difficulty, nohit.Boss);
             response += `\n${nohit.ID} - ${nohit.Boss} ${boss ? boss.emoji + ' ' : ""}- ${verificationEmoji(nohit)} - *${formattedDate}*`;
         }
+    }
+
+    if (nohits?.length + specials?.length === 0){
+        response += "\n*I'm afraid nothing's been submitted to this journey.*"
     }
 
     if (journey.Comment.length > 0){
