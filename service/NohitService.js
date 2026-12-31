@@ -4,6 +4,7 @@ const { Nohit } = require("../objects/Nohit");
 const { Difficulty } = require("../objects/Difficulty");
 const { Boss } = require("../objects/Boss");
 const {Journey} = require("../objects/Journey");
+const { User } = require("../objects/User");
 
 const DiscordService = require("../service/DiscordService.js");
 const ModerationService = require("../service/ModerationService");
@@ -1183,8 +1184,8 @@ class NohitService {
         }
 
         if (swap){
-            const temp = structuredClone(currentUser);
-            currentUser = structuredClone(replacingUser);
+            const temp = Object.assign(new User(), structuredClone(currentUser));
+            currentUser = Object.assign(new User(), structuredClone(replacingUser));
             replacingUser = temp;
         }
         await this.userData.removeUser(guild, currentUser.ID);
